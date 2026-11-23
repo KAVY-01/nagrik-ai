@@ -9,6 +9,18 @@ At the start of every session, before anything else:
 
 When work finishes: tick finished steps, add new ones, and add a dated line to the Log in `PROGRESS.md`.
 
+# Key notes (don't miss these)
+- Deadline: submit **Sun 29 Nov 2026** (hard: Mon 30). Finale Indore 14–15 Dec.
+- Code lives in `~/code/nagrik-ai` (not iCloud: node_modules breaks there).
+- Next.js **16**: read `node_modules/next/dist/docs/` before coding. `export const runtime` in routes breaks the build (cacheComponents is on).
+- Gemini via `@google/genai`; model set by `GEMINI_MODEL` env (default gemini-2.5-flash).
+- Supabase must be **Mumbai region**. Twilio = sandbox only for the hackathon.
+- Emergency category → reply "call 112", never route it to IMC.
+- Privacy (DPDP Act): blur faces/number plates and mask phone numbers before anything is shown publicly.
+- This Mac has no `gh` or Homebrew: create repos on github.com and push with git.
+- Repo is **private**; make it public only at submission, if Hack2skill requires it.
+- Remind the human: resident interviews · 30–50 real Indore photos by Thu 26 · IMC/councillor quote by Fri 27 · book TiE mentor early.
+
 # Rules
 - Never fake demos or statistics. Every number in the pitch needs a source link that opens.
 - API keys only in `.env.local` (git-ignored). Never in chat, code, or commits.
