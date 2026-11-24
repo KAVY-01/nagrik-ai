@@ -10,7 +10,7 @@ Team: Kavy + Sid (team size: confirm on dashboard).
 - [ ] Copy `.env.example` → `.env.local` and paste your own Gemini key (never commit it)
 - [ ] `npm install && npm run dev`, then test triage:
       `curl -F "text=गली में कचरे का ढेर लगा है" -F "image=@photo.jpg" localhost:3000/api/triage`
-- [ ] Create GitHub repo `nagrik-ai` and push (Kavy)
+- [ ] Push to GitHub: repo created at github.com/KAVY-01/nagrik-ai (private). Kavy: run `git push -u origin main` in a terminal and sign in. Then invite Sid (Settings → Collaborators)
 - [ ] Create Supabase project, **Mumbai region** (Wed: DB)
 - [ ] Download the 85-ward Indore GeoJSON (bharatlas.com/view/wards_indore, backup: datameet) (Wed)
 - [ ] Book a TiE mentor · start collecting 30–50 real Indore photos (needed by Thu)
