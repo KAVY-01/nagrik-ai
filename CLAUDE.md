@@ -3,7 +3,7 @@
 # Nagrik AI: session start (for Kavy and Sid)
 
 At the start of every session, before anything else:
-1. Read `PROGRESS.md` and show the **▶ Next steps** list as a short preview.
+1. Read `PROGRESS.md` (and `BUILD_PLAN.md` for how we build) and show the **▶ Next steps** list as a short preview.
 2. Check each step against the repo (files, git log, `.env.local` exists — never print its contents). Mark ones that look done as "✓ looks done, skip it" and tell the person not to worry about those.
 3. Ask which step they want to take on.
 
@@ -22,6 +22,7 @@ When work finishes: tick finished steps, add new ones, and add a dated line to t
 - Remind the human: resident interviews · 30–50 real Indore photos by Thu 26 · IMC/councillor quote by Fri 27 · book TiE mentor early.
 
 # Rules
+- Follow `BUILD_PLAN.md`: AI only perceives, code decides. One step at a time; run its "done when" check.
 - Never fake demos or statistics. Every number in the pitch needs a source link that opens.
 - API keys only in `.env.local` (git-ignored). Never in chat, code, or commits.
 - SLA hours in `src/lib/triage.ts` are placeholders until sourced from IMC.

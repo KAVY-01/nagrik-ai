@@ -5,6 +5,7 @@ BUILD 2036 hackathon (TiE Global Summit / Hack2skill), Frontier 06 "Rise of New 
 Team: Kavy + Sid (team size: confirm on dashboard).
 
 ## ▶ Next steps
+> Full step-by-step plan: [BUILD_PLAN.md](BUILD_PLAN.md).
 > Already done one of these? Don't worry about it. Skip it, tick it here, and move on.
 
 - [ ] Copy `.env.example` → `.env.local` and paste your own Gemini key (never commit it)
