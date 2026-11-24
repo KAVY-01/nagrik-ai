@@ -87,12 +87,30 @@ export async function triage(input: { text?: string; image?: MediaPart; audio?: 
   if (input.image) parts.push({ inlineData: input.image });
   if (input.audio) parts.push({ inlineData: input.audio });
 
-  const res = await ai.models.generateContent({
-    model: process.env.GEMINI_MODEL || "gemini-2.5-flash",
-    contents: [{ role: "user", parts }],
-    config: { responseMimeType: "application/json", responseJsonSchema, temperature: 0.1 },
-  });
-
-  const result = TriageSchema.parse(JSON.parse(res.text ?? "{}"));
-  return { ...result, ...ROUTING[result.category] };
+  // Try the main model, then fallbacks, on overload/timeout/rate-limit/invalid output.
+  const models = [
+    process.env.GEMINI_MODEL || "gemini-3.8-flash",
+    ...(process.env.GEMINI_FALLBACK_MODELS ?? "gemini-3.7-flash,gemini-3.5-flash").split(",").map((s) => s.trim()).filter(Boolean),
+  ];
+  const errors: string[] = [];
+  for (const model of models) {
+    try {
+      const res = await ai.models.generateContent({
+        model,
+        contents: [{ role: "user", parts }],
+        config: {
+          responseMimeType: "application/json", responseJsonSchema, temperature: 0.1,
+          abortSignal: AbortSignal.timeout(Number(process.env.GEMINI_TIMEOUT_MS ?? 30000)),
+        },
+      });
+      const result = TriageSchema.parse(JSON.parse(res.text ?? "{}"));
+      if (!input.audio) result.transcript = null; // transcripts only exist for voice notes
+      return { ...result, ...ROUTING[result.category], model, fallback_errors: errors };
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      errors.push(`${model}: ${msg.slice(0, 160)}`);
+      if (/\b(400|401|403)\b|API key/i.test(msg)) break; // our fault: don't retry
+    }
+  }
+  throw new Error(`All models failed → needs_review. ${errors.join(" | ")}`);
 }

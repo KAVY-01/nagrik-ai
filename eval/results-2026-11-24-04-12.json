@@ -1,0 +1,185 @@
+{
+  "model": "gemini-3.8-flash",
+  "date": "2026-11-24T04:12:10.675Z",
+  "correct": 7,
+  "total": 7,
+  "results": [
+    {
+      "id": "hinglish_pothole",
+      "text": "Bhaiya MG Road pe bada gaddha ho gaya hai, kal ek bike wala gir gaya",
+      "expected": "pothole_road",
+      "got": "pothole_road",
+      "ok": true,
+      "result": {
+        "category": "pothole_road",
+        "confidence": 0.95,
+        "severity": "high",
+        "summary_en": "A large pothole on MG Road caused a bike rider to fall yesterday.",
+        "summary_hi": "एमजी रोड पर एक बड़े गड्ढे के कारण कल एक बाइक सवार गिर गया।",
+        "transcript": null,
+        "location_hint": "MG Road",
+        "contains_faces_or_plates": false,
+        "department": "PWD",
+        "slaHours": 168,
+        "model": "gemini-3.5-flash",
+        "fallback_errors": [
+          "gemini-3.8-flash: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNA",
+          "gemini-3.7-flash: This operation was aborted"
+        ]
+      },
+      "ms": 44618
+    },
+    {
+      "id": "hindi_sewer",
+      "text": "हमारे घर के सामने नाली चोक है और गंदा पानी सड़क पर बह रहा है",
+      "expected": "sewer_drainage",
+      "got": "sewer_drainage",
+      "ok": true,
+      "result": {
+        "category": "sewer_drainage",
+        "confidence": 0.95,
+        "severity": "medium",
+        "summary_en": "Dirty water is overflowing onto the road due to a blocked drain in front of the house.",
+        "summary_hi": "घर के सामने नाली चोक होने की वजह से सड़क पर गंदा पानी बह रहा है।",
+        "transcript": null,
+        "location_hint": null,
+        "contains_faces_or_plates": false,
+        "department": "Water Work & Drainage",
+        "slaHours": 48,
+        "model": "gemini-3.5-flash",
+        "fallback_errors": [
+          "gemini-3.8-flash: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNA",
+          "gemini-3.7-flash: This operation was aborted"
+        ]
+      },
+      "ms": 39965
+    },
+    {
+      "id": "english_water",
+      "text": "Water pipeline burst near Palasia square, clean water wasting since morning",
+      "expected": "water_leak",
+      "got": "water_leak",
+      "ok": true,
+      "result": {
+        "category": "water_leak",
+        "confidence": 0.95,
+        "severity": "high",
+        "summary_en": "A clean water pipeline has burst near Palasia Square and water has been wasting since morning.",
+        "summary_hi": "पलासिया चौराहे के पास पानी की पाइपलाइन फटने से सुबह से साफ पानी बह रहा है।",
+        "transcript": null,
+        "location_hint": "Palasia square",
+        "contains_faces_or_plates": false,
+        "department": "Water Work & Drainage",
+        "slaHours": 48,
+        "model": "gemini-3.5-flash",
+        "fallback_errors": [
+          "gemini-3.8-flash: This operation was aborted",
+          "gemini-3.7-flash: This operation was aborted"
+        ]
+      },
+      "ms": 73925
+    },
+    {
+      "id": "emergency_accident",
+      "text": "accident hua hai yahan, ek aadmi ko bahut chot lagi hai, jaldi help bhejo",
+      "expected": "emergency",
+      "got": "emergency",
+      "ok": true,
+      "result": {
+        "category": "emergency",
+        "confidence": 0.98,
+        "severity": "high",
+        "summary_en": "An accident has occurred and a person is severely injured, requiring immediate assistance.",
+        "summary_hi": "यहाँ दुर्घटना हुई है और एक व्यक्ति गंभीर रूप से घायल है, तुरंत सहायता की आवश्यकता है।",
+        "transcript": "accident hua hai yahan, ek aadmi ko bahut chot lagi hai, jaldi help bhejo",
+        "location_hint": null,
+        "contains_faces_or_plates": false,
+        "department": null,
+        "slaHours": null,
+        "model": "gemini-3.5-flash",
+        "fallback_errors": [
+          "gemini-3.8-flash: This operation was aborted",
+          "gemini-3.7-flash: This operation was aborted"
+        ]
+      },
+      "ms": 69834
+    },
+    {
+      "id": "not_civic_spam",
+      "text": "Good morning! Have a blessed day 🌸",
+      "expected": "not_civic",
+      "got": "not_civic",
+      "ok": true,
+      "result": {
+        "category": "not_civic",
+        "confidence": 0.99,
+        "severity": "low",
+        "summary_en": "The user sent a good morning greeting which is not a civic complaint.",
+        "summary_hi": "उपयोगकर्ता ने सुप्रभात का संदेश भेजा है जो कि कोई नागरिक शिकायत नहीं है।",
+        "transcript": null,
+        "location_hint": null,
+        "contains_faces_or_plates": false,
+        "department": null,
+        "slaHours": null,
+        "model": "gemini-3.5-flash",
+        "fallback_errors": [
+          "gemini-3.8-flash: This operation was aborted",
+          "gemini-3.7-flash: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNA"
+        ]
+      },
+      "ms": 42793
+    },
+    {
+      "id": "voice_garbage_synth",
+      "audio": "media/voice_garbage_synth.aiff",
+      "expected": "garbage_dump",
+      "note": "synthetic macOS voice, replace with a real voice note",
+      "got": "garbage_dump",
+      "ok": true,
+      "result": {
+        "category": "garbage_dump",
+        "confidence": 0.95,
+        "severity": "medium",
+        "summary_en": "A pile of garbage has been lying in the street for three days near Vijay Nagar, Scheme 54, causing a bad smell.",
+        "summary_hi": "विजय नगर, स्कीम 54 के पास गली में तीन दिन से कचरे का ढेर पड़ा है और बदबू आ रही है।",
+        "transcript": "हमारी गली में तीन दिन से कचरे का ढेर पड़ा है, बहुत बदबू आ रही है। विजय नगर, स्कीम 54 के पास।",
+        "location_hint": "Vijay Nagar, Scheme 54",
+        "contains_faces_or_plates": false,
+        "department": "Health",
+        "slaHours": 24,
+        "model": "gemini-3.5-flash",
+        "fallback_errors": [
+          "gemini-3.8-flash: This operation was aborted",
+          "gemini-3.7-flash: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNA"
+        ]
+      },
+      "ms": 39988
+    },
+    {
+      "id": "voice_streetlight_synth",
+      "audio": "media/voice_streetlight_synth.aiff",
+      "expected": "streetlight",
+      "note": "synthetic macOS voice, replace with a real voice note",
+      "got": "streetlight",
+      "ok": true,
+      "result": {
+        "category": "streetlight",
+        "confidence": 0.98,
+        "severity": "medium",
+        "summary_en": "The streetlights in the neighborhood have been non-functional for a week, causing darkness at night.",
+        "summary_hi": "मोहल्ले की स्ट्रीट लाइट एक हफ्ते से बंद है और रात में बहुत अंधेरा रहता है।",
+        "transcript": "भैया हमारे मोहल्ले की स्ट्रीट लाइट एक हफ्ते से बंद है, रात को बहुत अंधेरा रहता है।",
+        "location_hint": null,
+        "contains_faces_or_plates": false,
+        "department": "Electrical & Mechanical",
+        "slaHours": 72,
+        "model": "gemini-3.5-flash",
+        "fallback_errors": [
+          "gemini-3.8-flash: {\"error\":{\"code\":429,\"message\":\"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https:",
+          "gemini-3.7-flash: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNA"
+        ]
+      },
+      "ms": 22693
+    }
+  ]
+}

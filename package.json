@@ -7,10 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "eval": "tsx scripts/eval.ts"
+    "eval": "tsx scripts/eval.mts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
+    "@turf/boolean-point-in-polygon": "^7.4.0",
+    "@turf/helpers": "^7.4.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",

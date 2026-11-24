@@ -58,7 +58,7 @@ for (const [i, c] of run.entries()) {
     });
     const ok = r.category === c.expected;
     if (ok) correct++;
-    console.log(`${ok ? "✅" : "❌"} ${c.id}  →  ${r.category} (${r.confidence.toFixed(2)})${ok ? "" : `  expected ${c.expected}`}  ${Date.now() - t0}ms`);
+    console.log(`${ok ? "✅" : "❌"} ${c.id}  →  ${r.category} (${r.confidence.toFixed(2)}) [${r.model}]${ok ? "" : `  expected ${c.expected}`}  ${Date.now() - t0}ms`);
     if (r.transcript) console.log(`     transcript: ${r.transcript}`);
     results.push({ ...c, got: r.category, ok, result: r, ms: Date.now() - t0 });
   } catch (e) {
@@ -68,7 +68,8 @@ for (const [i, c] of run.entries()) {
   if (i < run.length - 1) await new Promise((r) => setTimeout(r, delayMs));
 }
 
-const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-console.log(`\n${correct}/${run.length} correct (${((100 * correct) / Math.max(run.length, 1)).toFixed(0)}%) · model ${model}`);
+const used = [...new Set(results.map((r) => (r.result as { model?: string } | undefined)?.model).filter(Boolean))];
+const model = used.join(", ") || "none";
+console.log(`\n${correct}/${run.length} correct (${((100 * correct) / Math.max(run.length, 1)).toFixed(0)}%) · answered by: ${model}`);
 const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
 writeFileSync(join(EVAL, `results-${stamp}.json`), JSON.stringify({ model, date: new Date().toISOString(), correct, total: run.length, results }, null, 2));

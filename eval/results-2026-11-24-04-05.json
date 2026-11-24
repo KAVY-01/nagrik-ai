@@ -1,0 +1,59 @@
+{
+  "model": "gemini-3.8-flash",
+  "date": "2026-11-24T04:05:57.646Z",
+  "correct": 0,
+  "total": 7,
+  "results": [
+    {
+      "id": "hinglish_pothole",
+      "text": "Bhaiya MG Road pe bada gaddha ho gaya hai, kal ek bike wala gir gaya",
+      "expected": "pothole_road",
+      "ok": false,
+      "error": "ApiError: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNAVAILABLE\"}}"
+    },
+    {
+      "id": "hindi_sewer",
+      "text": "हमारे घर के सामने नाली चोक है और गंदा पानी सड़क पर बह रहा है",
+      "expected": "sewer_drainage",
+      "ok": false,
+      "error": "ApiError: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNAVAILABLE\"}}"
+    },
+    {
+      "id": "english_water",
+      "text": "Water pipeline burst near Palasia square, clean water wasting since morning",
+      "expected": "water_leak",
+      "ok": false,
+      "error": "ApiError: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNAVAILABLE\"}}"
+    },
+    {
+      "id": "emergency_accident",
+      "text": "accident hua hai yahan, ek aadmi ko bahut chot lagi hai, jaldi help bhejo",
+      "expected": "emergency",
+      "ok": false,
+      "error": "ApiError: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNAVAILABLE\"}}"
+    },
+    {
+      "id": "not_civic_spam",
+      "text": "Good morning! Have a blessed day 🌸",
+      "expected": "not_civic",
+      "ok": false,
+      "error": "ApiError: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNAVAILABLE\"}}"
+    },
+    {
+      "id": "voice_garbage_synth",
+      "audio": "media/voice_garbage_synth.aiff",
+      "expected": "garbage_dump",
+      "note": "synthetic macOS voice, replace with a real voice note",
+      "ok": false,
+      "error": "AbortError: This operation was aborted"
+    },
+    {
+      "id": "voice_streetlight_synth",
+      "audio": "media/voice_streetlight_synth.aiff",
+      "expected": "streetlight",
+      "note": "synthetic macOS voice, replace with a real voice note",
+      "ok": false,
+      "error": "ApiError: {\"error\":{\"code\":503,\"message\":\"This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.\",\"status\":\"UNAVAILABLE\"}}"
+    }
+  ]
+}
