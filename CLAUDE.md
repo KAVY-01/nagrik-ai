@@ -17,7 +17,7 @@ When work finishes: tick finished steps, add new ones, and add a dated line to t
 - Supabase must be **Mumbai region**. Twilio = sandbox only for the hackathon.
 - Emergency category → reply "call 112", never route it to IMC.
 - Privacy (DPDP Act): blur faces/number plates and mask phone numbers before anything is shown publicly.
-- GitHub: private repo `KAVY-01/nagrik-ai` (remote `origin`). This Mac has no `gh` or Homebrew.
+- GitHub: private repo `KAVY-01/nagrik-ai` (remote `origin` over SSH, key `~/.ssh/id_ed25519_github`). This Mac has no `gh` or Homebrew.
 - Repo is **private**; make it public only at submission, if Hack2skill requires it.
 - Remind the human: resident interviews · 30–50 real Indore photos by Thu 26 · IMC/councillor quote by Fri 27 · book TiE mentor early.
 
