@@ -1,0 +1,9 @@
+[
+  { "id": "hinglish_pothole", "text": "Bhaiya MG Road pe bada gaddha ho gaya hai, kal ek bike wala gir gaya", "expected": "pothole_road" },
+  { "id": "hindi_sewer", "text": "हमारे घर के सामने नाली चोक है और गंदा पानी सड़क पर बह रहा है", "expected": "sewer_drainage" },
+  { "id": "english_water", "text": "Water pipeline burst near Palasia square, clean water wasting since morning", "expected": "water_leak" },
+  { "id": "emergency_accident", "text": "accident hua hai yahan, ek aadmi ko bahut chot lagi hai, jaldi help bhejo", "expected": "emergency" },
+  { "id": "not_civic_spam", "text": "Good morning! Have a blessed day 🌸", "expected": "not_civic" },
+  { "id": "voice_garbage_synth", "audio": "media/voice_garbage_synth.aiff", "expected": "garbage_dump", "note": "synthetic macOS voice, replace with a real voice note" },
+  { "id": "voice_streetlight_synth", "audio": "media/voice_streetlight_synth.aiff", "expected": "streetlight", "note": "synthetic macOS voice, replace with a real voice note" }
+]
