@@ -14,7 +14,7 @@ Team: Kavy + Sid (team size: confirm on dashboard).
 - [x] 85-ward GeoJSON + `findWard(lat,lng)` (`npx tsx scripts/ward-check.mts`)
 - [ ] **Kavy/Sid: check ward-check results against the official IMC ward map** (Rajwada→58 Emli Bazaar, Vijay Nagar sq→29, Palasia sq→47)
 - [ ] Find a sourced ward→zone list for IMC (zones are NOT in the ward data; don't invent them)
-- [ ] Create Supabase project, **Mumbai region** → then Claude builds tables + `POST /api/complaints`
+- [x] Supabase (Mumbai) + tables + 85 wards loaded + `POST /api/complaints` (each person needs the 3 Supabase values in `.env.local`; ask Kavy)
 - [ ] Leaflet map page `/map`
 - [ ] Book a TiE mentor · collect 30–50 real Indore photos into `eval/photos/<category>/` (needed by Thu)
 
@@ -55,3 +55,4 @@ Stack: Next.js on Vercel · Supabase (Mumbai) · Gemini Flash · Twilio WhatsApp
 ## Log
 - **Tue 24 Nov**: Next.js 16 app scaffolded in `~/code/nagrik-ai`. `POST /api/triage` (Gemini Flash; text/photo/voice → 12 categories + department + target SLA) builds. Not yet tested live with a real key. SLA hours in `src/lib/triage.ts` are our placeholders, not official IMC numbers.
 - **Tue 24 Nov (cont.)**: `gemini-2.5-flash` is closed to new users → default now `gemini-3.8-flash` with automatic fallback to 3.7 → 3.5 (`GEMINI_FALLBACK_MODELS`), 30 s timeout per try; the answering model is recorded. Eval on 7 starter cases (5 text, 2 **synthetic** macOS Hindi voice): **7/7, but all answered by 3.5-flash** because 3.8 returned 503 "high demand" and 3.7 also failed; latency 23–74 s per case (mostly failed tries). Not a real accuracy number: easy hand-written cases, no photos yet. Ward data: 85 wards, CC0, OpenCity via bharatlas (see `src/data/SOURCES.md`); lookup verified only on 5 smoke points, not against the official map.
+- **Tue 24 Nov (DB)**: Supabase migrated (`npm run db:migrate`), 85 wards loaded (`npm run db:wards`); DB ward lookup matches code on 3 landmarks; RLS on for all tables; private `media` bucket. `POST /api/complaints` tested end to end on the local dev server: new complaint (NGR-0001, ward 58 → Health), duplicate within 50 m → +1, accident → 112 reply, Bhopal → outside IMC, no location → awaiting_location, synthetic Hindi voice + Vijay Nagar → NGR-0002 streetlight, ward 29, voice stored. One run failed when every model hit its free quota (429) or timed out; it worked on retry. Primary model now 3.5-flash. Test rows NGR-0001..0003 are in the DB: delete them before seeding real data.
