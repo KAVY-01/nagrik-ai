@@ -21,6 +21,8 @@ When work finishes: tick finished steps, add new ones, and add a dated line to t
 - Repo is **private**; make it public only at submission, if Hack2skill requires it.
 - Remind the human: resident interviews · 30–50 real Indore photos by Thu 26 · IMC/councillor quote by Fri 27 · book TiE mentor early.
 
+- Prototype first. Catches go in `POLISH_LATER.md`; remind the humans of it once the full loop works.
+
 # Rules
 - Follow `BUILD_PLAN.md`: AI only perceives, code decides. One step at a time; run its "done when" check.
 - Never fake demos or statistics. Every number in the pitch needs a source link that opens.
