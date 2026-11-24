@@ -25,7 +25,7 @@ export type Outcome =
   | { kind: "created"; publicId: string; id: string; status: string; category: string; department: string | null;
       wardNo: number | null; wardName: string | null; slaDueAt: string | null; reply: string };
 
-const hashPhone = (p?: string) =>
+export const hashPhone = (p?: string) =>
   p ? createHash("sha256").update(p + (process.env.PHONE_HASH_SALT ?? "")).digest("hex") : null;
 
 const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
@@ -126,4 +126,62 @@ export async function createComplaint(input: NewComplaint): Promise<Outcome> {
   return { kind: "created", id: row.id, publicId: row.public_id, status, category: t.category,
     department: t.department, wardNo: ward?.ward_no ?? null, wardName: ward?.ward_name ?? null,
     slaDueAt: row.sla_due_at ? new Date(row.sla_due_at).toISOString() : null, reply };
+}
+
+const fmtDue = (d: Date | string | null) =>
+  d ? new Date(d).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : null;
+
+/** WhatsApp follow-up: citizen sent a location pin for their latest complaint that was waiting for one. */
+export async function attachLocation(phone: string, lat: number, lng: number): Promise<string | null> {
+  const db = sql();
+  const [c] = await db`select id, public_id, category, confidence, department, sla_hours, summary_en from complaints
+                       where phone_hash = ${hashPhone(phone)} and status = 'awaiting_location'
+                         and created_at > now() - interval '24 hours'
+                       order by created_at desc limit 1`;
+  if (!c) return null; // no pending complaint → caller treats the pin as a fresh message
+  const ward = findWard(lat, lng);
+  if (!ward) return "📍 This location is outside Indore Municipal Corporation limits. Please send the location of the problem inside Indore.";
+
+  const [dup] = await db`
+    select id, public_id from complaints
+    where category = ${c.category} and parent_id is null and id <> ${c.id}
+      and status in ('open','in_progress','needs_confirmation')
+      and extensions.st_dwithin(location, extensions.st_point(${lng}, ${lat})::extensions.geography, ${DUPLICATE_RADIUS_M})
+    order by extensions.st_distance(location, extensions.st_point(${lng}, ${lat})::extensions.geography) limit 1`;
+  if (dup) {
+    const [{ upvotes }] = await db`update complaints set upvotes = upvotes + 1, updated_at = now() where id = ${dup.id} returning upvotes`;
+    await db`update complaints set parent_id = ${dup.id}, lat = ${lat}, lng = ${lng}, ward_no = ${ward.ward_no},
+             location = extensions.st_point(${lng}, ${lat})::extensions.geography, status = 'closed', updated_at = now()
+             where id = ${c.id}`;
+    await db`insert into events (complaint_id, type, payload) values (${dup.id}, 'duplicate', ${db.json({ from: c.public_id })})`;
+    return `👍 This was already reported as ${dup.public_id}. We added your report to it (${upvotes + 1} people so far).`;
+  }
+
+  const status = c.confidence < LOW_CONFIDENCE ? "needs_confirmation" : "open";
+  const [row] = await db`
+    update complaints set lat = ${lat}, lng = ${lng}, ward_no = ${ward.ward_no},
+      location = extensions.st_point(${lng}, ${lat})::extensions.geography,
+      sla_due_at = ${c.sla_hours ? db`now() + make_interval(hours => ${c.sla_hours})` : null},
+      status = ${status}, updated_at = now()
+    where id = ${c.id} returning sla_due_at`;
+  await db`insert into events (complaint_id, type, payload) values (${c.id}, 'location_added', ${db.json({ ward: ward.ward_no })})`;
+  if (status === "needs_confirmation")
+    return `🤔 Is this about *${String(c.category).replaceAll("_", " ")}*? Reply 1 = yes, 2 = no.`;
+  const due = fmtDue(row.sla_due_at);
+  return `✅ Complaint ${c.public_id} filed.\n${c.summary_en}\nWard ${ward.ward_no} (${ward.ward_name}) → ${c.department}.${due ? `\nTarget: ${due}` : ""}`;
+}
+
+/** WhatsApp follow-up: citizen answered "1" (yes) or "2" (no) to "Is this about X?". */
+export async function confirmCategory(phone: string, yes: boolean): Promise<string | null> {
+  const db = sql();
+  const [c] = await db`select id, public_id, department, sla_due_at, ward_no from complaints
+                       where phone_hash = ${hashPhone(phone)} and status = 'needs_confirmation'
+                         and created_at > now() - interval '24 hours'
+                       order by created_at desc limit 1`;
+  if (!c) return null;
+  await db`update complaints set status = ${yes ? "open" : "needs_review"}, updated_at = now() where id = ${c.id}`;
+  await db`insert into events (complaint_id, type, payload) values (${c.id}, 'citizen_confirm', ${db.json({ category_ok: yes })})`;
+  if (!yes) return `🙏 Thanks. A person will check ${c.public_id} and send it to the right department.`;
+  const due = fmtDue(c.sla_due_at);
+  return `✅ Complaint ${c.public_id} filed → ${c.department}, ward ${c.ward_no}.${due ? `\nTarget: ${due}` : ""}`;
 }

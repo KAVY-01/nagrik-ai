@@ -11,4 +11,5 @@ Prototype first. These are known catches to fix in the polish pass (Sat 28). Add
 - [ ] **Privacy**: check Google's terms on whether free-tier inputs are used to improve its products before sending real citizen photos.
 - [ ] **Media test**: only a voice note has been stored so far; no real photo through the full pipeline yet.
 - [ ] **Map on a real phone**: tested in a 375×812 emulator only; check on a real phone over HTTPS (needed for locate-me) after deploy. Swipe on the sheet handle not tested with a real finger.
+- [ ] **Twilio trial limits (big for the demo)**: sandbox number +1 737 221 2163, code `join twilio-trial`; only **100 free messages** and only **one verified recipient active at a time**. Judges can't text the bot themselves → the web Try-it page is how they test. For the finale: upgrade Twilio or move to Meta Cloud API.
 - [ ] **Sid's GitHub**: own account for commit credit (currently shared KAVY-01 login).

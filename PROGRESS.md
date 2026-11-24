@@ -16,7 +16,10 @@ Team: Kavy + Sid (team size: confirm on dashboard).
 - [ ] Find a sourced ward→zone list for IMC (zones are NOT in the ward data; don't invent them)
 - [x] Supabase (Mumbai) + tables + 85 wards loaded + `POST /api/complaints` (each person needs the 3 Supabase values in `.env.local`; ask Kavy)
 - [x] Live map `/map` (ward outlines, pins by category, filters, popups, 30 s refresh)
-- [ ] **Next: WhatsApp (Twilio sandbox)** → Kavy creates the Twilio account + joins sandbox
+- [x] Twilio account + WhatsApp sandbox (+1 737 221 2163, `join twilio-trial`)
+- [x] WhatsApp webhook `/api/whatsapp` (signature check, ack + reply after, location pin + 1/2 follow-ups)
+- [ ] Kavy: paste Twilio Auth Token in `.env.local` + join sandbox from phone
+- [ ] **Next: deploy to Vercel**, then set Twilio "When a message comes in" = `https://<vercel-url>/api/whatsapp`
 - [ ] Book a TiE mentor · collect 30–50 real Indore photos into `eval/photos/<category>/` (needed by Thu)
 
 ## What we're building
@@ -59,3 +62,4 @@ Stack: Next.js on Vercel · Supabase (Mumbai) · Gemini Flash · Twilio WhatsApp
 - **Tue 24 Nov (DB)**: Supabase migrated (`npm run db:migrate`), 85 wards loaded (`npm run db:wards`); DB ward lookup matches code on 3 landmarks; RLS on for all tables; private `media` bucket. `POST /api/complaints` tested end to end on the local dev server: new complaint (NGR-0001, ward 58 → Health), duplicate within 50 m → +1, accident → 112 reply, Bhopal → outside IMC, no location → awaiting_location, synthetic Hindi voice + Vijay Nagar → NGR-0002 streetlight, ward 29, voice stored. One run failed when every model hit its free quota (429) or timed out; it worked on retry. Primary model now 3.5-flash. Test rows NGR-0001..0003 are in the DB: delete them before seeding real data.
 - **Tue 24 Nov (map)**: `/map` built with Leaflet + OSM. Public API `/api/public/complaints` returns only safe fields (no phone hash, transcript or media; pins rounded to ~11 m; duplicates hidden). `/api/public/wards` serves the 85 ward outlines. Checked in the browser: map, 2 pins, stats and the NGR-0001 popup all render; no console errors. Not checked on a phone-sized screen yet.
 - **Tue 24 Nov (map v2)**: Mobile-first map: top bar + scrollable category chips, bottom sheet (peek/full, swipe on handle), Google-Maps-style place card when a pin is tapped (map flies the pin above the sheet), locate-me button, tappable stat tiles as filters, list view, Directions link. Speed: one canvas for all pins and wards, polling skips redraws when nothing changed and pauses in background tabs, tiles load when panning stops. Tested in the browser at 375×812 and desktop; no console errors.
+- **Tue 24 Nov (WhatsApp)**: Webhook built: checks Twilio's signature (unsigned → 403 verified locally), replies "checking…" at once, then does AI + DB work after the response and sends the result via Twilio's API. Handles photo, voice note (ogg), text, location pins (fills in a complaint waiting for location), and 1/2 replies to "is this about X?". Not tested with real WhatsApp yet: needs a public URL (Vercel).
