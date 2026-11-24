@@ -1,0 +1,129 @@
+import { createHash, randomUUID } from "node:crypto";
+import { triage, type MediaPart } from "./triage";
+import { findWard } from "./ward";
+import { looksLikeEmergency, EMERGENCY_REPLY } from "./emergency";
+import { sql, storage } from "./db";
+
+export const LOW_CONFIDENCE = 0.7;
+export const DUPLICATE_RADIUS_M = 50;
+
+export type NewComplaint = {
+  text?: string;
+  image?: MediaPart;
+  audio?: MediaPart;
+  lat?: number;
+  lng?: number;
+  channel: "whatsapp" | "web";
+  phone?: string;
+};
+
+export type Outcome =
+  | { kind: "emergency"; reply: string }
+  | { kind: "not_civic"; reply: string }
+  | { kind: "outside_imc"; reply: string }
+  | { kind: "duplicate"; publicId: string; upvotes: number; reply: string }
+  | { kind: "created"; publicId: string; id: string; status: string; category: string; department: string | null;
+      wardNo: number | null; wardName: string | null; slaDueAt: string | null; reply: string };
+
+const hashPhone = (p?: string) =>
+  p ? createHash("sha256").update(p + (process.env.PHONE_HASH_SALT ?? "")).digest("hex") : null;
+
+const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+
+/** The whole pipeline. AI only fills the triage fields; every decision below is plain code. */
+export async function createComplaint(input: NewComplaint): Promise<Outcome> {
+  const db = sql();
+
+  // 1. Emergency keyword pre-check (before spending an AI call)
+  if (looksLikeEmergency(input.text)) return { kind: "emergency", reply: EMERGENCY_REPLY };
+
+  // 2. AI triage (perception only)
+  const t0 = Date.now();
+  const kinds = [input.text && "text", input.image && "image", input.audio && "audio"].filter(Boolean) as string[];
+  let t;
+  try {
+    t = await triage(input);
+  } catch (e) {
+    await db`insert into ai_logs (task, input_kinds, output, ok, ms)
+             values ('triage', ${kinds}, ${db.json({ error: String(e) })}, false, ${Date.now() - t0})`;
+    throw e;
+  }
+  const logAi = (complaintId: string | null) =>
+    db`insert into ai_logs (complaint_id, task, model, input_kinds, output, ok, ms)
+       values (${complaintId}, 'triage', ${t.model}, ${kinds}, ${db.json(JSON.parse(JSON.stringify(t)))}, true, ${Date.now() - t0})`;
+
+  if (t.category === "emergency" || looksLikeEmergency(t.transcript)) {
+    await logAi(null);
+    return { kind: "emergency", reply: EMERGENCY_REPLY };
+  }
+  if (t.category === "not_civic") {
+    await logAi(null);
+    return { kind: "not_civic", reply: "🙏 This doesn't look like a civic complaint. Send a photo or voice note of the problem (garbage, pothole, streetlight, drain, water leak…)." };
+  }
+
+  // 3. Location → ward (code only; AI's location_hint is never used here)
+  const hasLoc = Number.isFinite(input.lat) && Number.isFinite(input.lng);
+  const ward = hasLoc ? findWard(input.lat!, input.lng!) : null;
+  if (hasLoc && !ward) {
+    await logAi(null);
+    return { kind: "outside_imc", reply: "📍 This location is outside Indore Municipal Corporation limits, so we can't file it with IMC." };
+  }
+
+  // 4. Duplicate check: same category, still open, within 50 m → +1 on the existing one
+  if (hasLoc) {
+    const [dup] = await db`
+      select id, public_id from complaints
+      where category = ${t.category} and parent_id is null
+        and status in ('open','in_progress','needs_confirmation')
+        and extensions.st_dwithin(location, extensions.st_point(${input.lng!}, ${input.lat!})::extensions.geography, ${DUPLICATE_RADIUS_M})
+      order by extensions.st_distance(location, extensions.st_point(${input.lng!}, ${input.lat!})::extensions.geography)
+      limit 1`;
+    if (dup) {
+      const [{ upvotes }] = await db`update complaints set upvotes = upvotes + 1, updated_at = now()
+                                     where id = ${dup.id} returning upvotes`;
+      await db`insert into events (complaint_id, type, payload)
+               values (${dup.id}, 'duplicate', ${db.json({ channel: input.channel, phone_hash: hashPhone(input.phone) })})`;
+      await logAi(dup.id);
+      return { kind: "duplicate", publicId: dup.public_id, upvotes,
+        reply: `👍 This was already reported as ${dup.public_id}. We added your report to it (${upvotes + 1} people so far).` };
+    }
+  }
+
+  // 5. Status: decided by rules, not by the AI
+  const status = !hasLoc ? "awaiting_location" : t.confidence < LOW_CONFIDENCE ? "needs_confirmation" : "open";
+
+  const [row] = await db`
+    insert into complaints (category, confidence, severity, summary_en, summary_hi, transcript, location_hint,
+                            lat, lng, location, ward_no, department, sla_hours, sla_due_at, status, channel,
+                            phone_hash, has_faces_or_plates, model)
+    values (${t.category}, ${t.confidence}, ${t.severity}, ${t.summary_en}, ${t.summary_hi}, ${t.transcript},
+            ${t.location_hint}, ${input.lat ?? null}, ${input.lng ?? null},
+            ${hasLoc ? db`extensions.st_point(${input.lng!}, ${input.lat!})::extensions.geography` : null},
+            ${ward?.ward_no ?? null}, ${t.department}, ${t.slaHours},
+            ${t.slaHours ? db`now() + make_interval(hours => ${t.slaHours})` : null},
+            ${status}, ${input.channel}, ${hashPhone(input.phone)}, ${t.contains_faces_or_plates}, ${t.model})
+    returning id, public_id, sla_due_at`;
+
+  // 6. Store media privately
+  for (const [kind, part] of [["before", input.image], ["voice", input.audio]] as const) {
+    if (!part) continue;
+    const path = `${row.id}/${kind}-${randomUUID()}.${EXT[part.mimeType] ?? part.mimeType.split("/")[1] ?? "bin"}`;
+    const { error } = await storage().upload(path, Buffer.from(part.data, "base64"), { contentType: part.mimeType });
+    if (error) throw new Error(`storage upload failed: ${error.message}`);
+    await db`insert into media (complaint_id, kind, storage_path, mime) values (${row.id}, ${kind}, ${path}, ${part.mimeType})`;
+  }
+  await db`insert into events (complaint_id, type, payload) values (${row.id}, 'created', ${db.json({ channel: input.channel, status })})`;
+  await logAi(row.id);
+
+  const due = row.sla_due_at ? new Date(row.sla_due_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : null;
+  const reply =
+    status === "awaiting_location"
+      ? `📝 Got it: ${t.summary_en}\nPlease share your location 📍 so we can send it to the right ward.`
+      : status === "needs_confirmation"
+      ? `🤔 Is this about *${t.category.replaceAll("_", " ")}*? Reply 1 = yes, 2 = no.`
+      : `✅ Complaint ${row.public_id} filed.\n${t.summary_en}\nWard ${ward!.ward_no} (${ward!.ward_name}) → ${t.department}.${due ? `\nTarget: ${due}` : ""}`;
+
+  return { kind: "created", id: row.id, publicId: row.public_id, status, category: t.category,
+    department: t.department, wardNo: ward?.ward_no ?? null, wardName: ward?.ward_name ?? null,
+    slaDueAt: row.sla_due_at ? new Date(row.sla_due_at).toISOString() : null, reply };
+}
