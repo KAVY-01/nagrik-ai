@@ -1,0 +1,164 @@
+{
+  "model": "gemini-3.1-flash-lite",
+  "date": "2026-11-26T17:07:52.146Z",
+  "correct": 7,
+  "total": 7,
+  "results": [
+    {
+      "id": "hinglish_pothole",
+      "text": "Bhaiya MG Road pe bada gaddha ho gaya hai, kal ek bike wala gir gaya",
+      "expected": "pothole_road",
+      "got": "pothole_road",
+      "ok": true,
+      "result": {
+        "category": "pothole_road",
+        "confidence": 0.98,
+        "severity": "high",
+        "summary_en": "A large pothole on MG Road caused a bike accident yesterday.",
+        "summary_hi": "MG Road par ek bada gaddha hai jiske karan kal ek bike gir gayi.",
+        "transcript": null,
+        "location_hint": "MG Road",
+        "contains_faces_or_plates": false,
+        "department": "PWD",
+        "slaHours": 168,
+        "model": "gemini-3.1-flash-lite",
+        "fallback_errors": []
+      },
+      "ms": 4031
+    },
+    {
+      "id": "hindi_sewer",
+      "text": "हमारे घर के सामने नाली चोक है और गंदा पानी सड़क पर बह रहा है",
+      "expected": "sewer_drainage",
+      "got": "sewer_drainage",
+      "ok": true,
+      "result": {
+        "category": "sewer_drainage",
+        "confidence": 0.98,
+        "severity": "high",
+        "summary_en": "The sewer is blocked and dirty water is overflowing onto the road in front of the house.",
+        "summary_hi": "घर के सामने नाली चोक है और गंदा पानी सड़क पर बह रहा है।",
+        "transcript": null,
+        "location_hint": null,
+        "contains_faces_or_plates": false,
+        "department": "Water Work & Drainage",
+        "slaHours": 48,
+        "model": "gemini-3.1-flash-lite",
+        "fallback_errors": []
+      },
+      "ms": 4872
+    },
+    {
+      "id": "english_water",
+      "text": "Water pipeline burst near Palasia square, clean water wasting since morning",
+      "expected": "water_leak",
+      "got": "water_leak",
+      "ok": true,
+      "result": {
+        "category": "water_leak",
+        "confidence": 0.98,
+        "severity": "medium",
+        "summary_en": "A water pipeline has burst near Palasia square, causing clean water to be wasted.",
+        "summary_hi": "पलासिया चौराहे के पास पानी की पाइपलाइन फट गई है, जिससे साफ पानी बर्बाद हो रहा है।",
+        "transcript": null,
+        "location_hint": "Palasia square",
+        "contains_faces_or_plates": false,
+        "department": "Water Work & Drainage",
+        "slaHours": 48,
+        "model": "gemini-3.1-flash-lite",
+        "fallback_errors": []
+      },
+      "ms": 9073
+    },
+    {
+      "id": "emergency_accident",
+      "text": "accident hua hai yahan, ek aadmi ko bahut chot lagi hai, jaldi help bhejo",
+      "expected": "emergency",
+      "got": "emergency",
+      "ok": true,
+      "result": {
+        "category": "emergency",
+        "confidence": 1,
+        "severity": "high",
+        "summary_en": "An accident has occurred with a person seriously injured requiring immediate assistance.",
+        "summary_hi": "यहाँ एक दुर्घटना हुई है, एक व्यक्ति गंभीर रूप से घायल है और उसे तत्काल सहायता की आवश्यकता है।",
+        "transcript": null,
+        "location_hint": null,
+        "contains_faces_or_plates": false,
+        "department": null,
+        "slaHours": null,
+        "model": "gemini-3.1-flash-lite",
+        "fallback_errors": []
+      },
+      "ms": 4438
+    },
+    {
+      "id": "not_civic_spam",
+      "text": "Good morning! Have a blessed day 🌸",
+      "expected": "not_civic",
+      "got": "not_civic",
+      "ok": true,
+      "result": {
+        "category": "not_civic",
+        "confidence": 1,
+        "severity": "low",
+        "summary_en": "The message is a greeting and does not contain a civic complaint.",
+        "summary_hi": "यह संदेश केवल एक अभिवादन है और इसमें कोई नागरिक शिकायत नहीं है।",
+        "transcript": null,
+        "location_hint": null,
+        "contains_faces_or_plates": false,
+        "department": null,
+        "slaHours": null,
+        "model": "gemini-3.1-flash-lite",
+        "fallback_errors": []
+      },
+      "ms": 3388
+    },
+    {
+      "id": "voice_garbage_synth",
+      "audio": "media/voice_garbage_synth.aiff",
+      "expected": "garbage_dump",
+      "note": "synthetic macOS voice, replace with a real voice note",
+      "got": "garbage_dump",
+      "ok": true,
+      "result": {
+        "category": "garbage_dump",
+        "confidence": 0.95,
+        "severity": "medium",
+        "summary_en": "A pile of garbage has been accumulating in the street for three days, causing a foul smell.",
+        "summary_hi": "गली में तीन दिन से कचरे का ढेर पड़ा है, जिससे बहुत बदबू आ रही है।",
+        "transcript": "हमारी गली में तीन दिन से कचरे का ढेर पड़ा है, बहुत बदबू आ रही है। विजयनगर स्कीम 54 के पास।",
+        "location_hint": "Vijay Nagar Scheme 54",
+        "contains_faces_or_plates": false,
+        "department": "Health",
+        "slaHours": 24,
+        "model": "gemini-3.1-flash-lite",
+        "fallback_errors": []
+      },
+      "ms": 2092
+    },
+    {
+      "id": "voice_streetlight_synth",
+      "audio": "media/voice_streetlight_synth.aiff",
+      "expected": "streetlight",
+      "note": "synthetic macOS voice, replace with a real voice note",
+      "got": "streetlight",
+      "ok": true,
+      "result": {
+        "category": "streetlight",
+        "confidence": 1,
+        "severity": "medium",
+        "summary_en": "The streetlight in the neighborhood has been non-functional for a week.",
+        "summary_hi": "मोहल्ले की स्ट्रीट लाइट एक हफ्ते से बंद है।",
+        "transcript": "भैया हमारे मोहल्ले की स्ट्रीट लाइट एक हफ्ते से बंद है, रात को बहुत अंधेरा रहता है।",
+        "location_hint": null,
+        "contains_faces_or_plates": false,
+        "department": "Electrical & Mechanical",
+        "slaHours": 72,
+        "model": "gemini-3.1-flash-lite",
+        "fallback_errors": []
+      },
+      "ms": 1889
+    }
+  ]
+}

@@ -16,4 +16,6 @@ Prototype first. These are known catches to fix in the polish pass (Sat 28). Add
 - [ ] **Meta Graph API version**: set to v23.0 (from Meta's own get-started sample); docs also mention v26.0. Confirm/bump via `META_GRAPH_VERSION`.
 - [ ] **Meta government/political use rules**: WhatsApp Business terms link "government and political use restrictions". Read before any real launch with IMC.
 - [ ] **Vercel 2FA**: Vercel prompted to set up an authenticator app; do it (the account holds all keys).
+- [ ] **Vercel: META_WA_TOKEN / META_APP_SECRET / META_VERIFY_TOKEN were saved as "Config" (readable), not "Secret"**. Re-add them as Secret type (Vercel flags them "Needs Attention").
+- [ ] **Lite vs Flash accuracy**: switched to gemini-3.5-flash-lite (Flash models gave 503 overload; Lite answers in 2–5 s). Both Lite models 7/7 on starter cases; compare on the real photo eval.
 - [ ] **Sid's GitHub**: own account for commit credit (currently shared KAVY-01 login).

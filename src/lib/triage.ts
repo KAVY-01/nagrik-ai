@@ -89,8 +89,8 @@ export async function triage(input: { text?: string; image?: MediaPart; audio?: 
 
   // Try the main model, then fallbacks, on overload/timeout/rate-limit/invalid output.
   const models = [
-    process.env.GEMINI_MODEL || "gemini-3.8-flash",
-    ...(process.env.GEMINI_FALLBACK_MODELS ?? "gemini-3.7-flash,gemini-3.5-flash").split(",").map((s) => s.trim()).filter(Boolean),
+    process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+    ...(process.env.GEMINI_FALLBACK_MODELS ?? "gemini-3.1-flash-lite,gemini-3.5-flash").split(",").map((s) => s.trim()).filter(Boolean),
   ];
   const errors: string[] = [];
   for (const model of models) {
@@ -100,7 +100,7 @@ export async function triage(input: { text?: string; image?: MediaPart; audio?: 
         contents: [{ role: "user", parts }],
         config: {
           responseMimeType: "application/json", responseJsonSchema, temperature: 0.1,
-          abortSignal: AbortSignal.timeout(Number(process.env.GEMINI_TIMEOUT_MS ?? 30000)),
+          abortSignal: AbortSignal.timeout(Number(process.env.GEMINI_TIMEOUT_MS ?? 15000)),
         },
       });
       const result = TriageSchema.parse(JSON.parse(res.text ?? "{}"));
