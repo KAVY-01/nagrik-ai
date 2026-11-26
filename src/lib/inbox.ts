@@ -19,8 +19,13 @@ export const normalisePhone = (p: string) => "+" + p.replace(/^whatsapp:/, "").r
 const GREETING = /^(hi|hii+|hello|hey|namaste|namaskar|help|start|join .*)$/i;
 
 /** Is this message answerable instantly (no AI, no DB)? */
-export const quickReply = (m: Incoming): string | null =>
-  !m.media.length && m.lat === undefined && GREETING.test((m.text ?? "").trim()) ? HELP : null;
+export const quickReply = (m: Incoming): string | null => {
+  if (m.media.length || m.lat !== undefined) return null;
+  const t = (m.text ?? "").trim();
+  if (/^[12]$/.test(t)) return null;                        // answer to "is this about X?"
+  // Greetings, or too short to be a complaint (".", "ok", "👍") → instructions, no AI call
+  return GREETING.test(t) || t.replace(/[^\p{L}\p{N}]/gu, "").length < 3 ? HELP : null;
+};
 
 /** True when the AI will run, so it's worth sending "checking…" first. */
 export const isSlow = (m: Incoming) => m.media.length > 0 || (!!m.text && !/^[12]$/.test(m.text.trim()) && m.lat === undefined);
