@@ -41,3 +41,11 @@ yarn-error.log*
 next-env.d.ts
 
 !.env.example
+
+# Real photos can show people, homes, vehicles: keep them off GitHub (share via Drive)
+eval/inbox/
+eval/photos/**/*.jpg
+eval/photos/**/*.jpeg
+eval/photos/**/*.png
+eval/photos/**/*.heic
+eval/photos/**/*.webp
