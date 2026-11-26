@@ -19,7 +19,8 @@ Team: Kavy + Sid (team size: confirm on dashboard).
 - [x] Twilio account + WhatsApp sandbox (+1 737 221 2163, `join twilio-trial`)
 - [x] WhatsApp webhook `/api/whatsapp` (signature check, ack + reply after, location pin + 1/2 follow-ups)
 - [x] Twilio Auth Token saved; deployed to Vercel: https://nagrik-ai-ochre.vercel.app (map: /map)
-- [ ] **BLOCKER: Twilio trial won't let us set the sandbox webhook (redirects to Upgrade).** Plan: switch to Meta WhatsApp Cloud API (free test number, up to 5 test phones). Kavy: create Meta developer app Wed morning (~10 min, Claude guides). Twilio code kept as backup.
+- [x] Meta WhatsApp Cloud API: app "Nagrik AI" (2666182303886777), test number +1 555-174-0332, webhook https://nagrik-ai-ochre.vercel.app/api/meta-whatsapp subscribed to `messages`. Twilio kept as backup.
+- [ ] Kavy/Sid: add your WhatsApp numbers as recipients (Meta → Step 1. Try it out → To), then send a real complaint
 - [ ] Try-it web page `/try` (no blocker, can build any time)
 - [ ] Officer page + truth-check (Fri plan)
 - [ ] Book a TiE mentor · collect 30–50 real Indore photos into `eval/photos/<category>/` (needed by Thu)
@@ -66,3 +67,4 @@ Stack: Next.js on Vercel · Supabase (Mumbai) · Gemini Flash · Twilio WhatsApp
 - **Tue 24 Nov (map v2)**: Mobile-first map: top bar + scrollable category chips, bottom sheet (peek/full, swipe on handle), Google-Maps-style place card when a pin is tapped (map flies the pin above the sheet), locate-me button, tappable stat tiles as filters, list view, Directions link. Speed: one canvas for all pins and wards, polling skips redraws when nothing changed and pauses in background tabs, tiles load when panning stops. Tested in the browser at 375×812 and desktop; no console errors.
 - **Tue 24 Nov (WhatsApp)**: Webhook built: checks Twilio's signature (unsigned → 403 verified locally), replies "checking…" at once, then does AI + DB work after the response and sends the result via Twilio's API. Handles photo, voice note (ogg), text, location pins (fills in a complaint waiting for location), and 1/2 replies to "is this about X?". Not tested with real WhatsApp yet: needs a public URL (Vercel).
 - **Tue 24 Nov (deploy)**: Live on Vercel (Mumbai region). Checked: /, /map, /api/public/* = 200 in <1 s, DB connected, /api/whatsapp rejects unsigned (403). Twilio sandbox webhook setting is behind "Upgrade" on the new trial console → WhatsApp not connected yet. Decision pending: Meta Cloud API (recommended) vs paid Twilio.
+- **Thu 26 Nov**: Meta app created (personal FB login needed; business-only login blocked developers.facebook.com). Token + app secret saved locally and in Vercel. Vercel had silently **blocked every deploy since 24 Nov** because commits were authored by an email not on KAVY-01 → repo now commits as KAVY-01 <kavy.webs@gmail.com>; deploys work. Live: verify handshake OK, webhook registered and active via Graph API. Not yet tested with a real WhatsApp message.
