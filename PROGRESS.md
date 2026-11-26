@@ -20,7 +20,8 @@ Team: Kavy + Sid (team size: confirm on dashboard).
 - [x] WhatsApp webhook `/api/whatsapp` (signature check, ack + reply after, location pin + 1/2 follow-ups)
 - [x] Twilio Auth Token saved; deployed to Vercel: https://nagrik-ai-ochre.vercel.app (map: /map)
 - [x] Meta WhatsApp Cloud API: app "Nagrik AI" (2666182303886777), test number +1 555-174-0332, webhook https://nagrik-ai-ochre.vercel.app/api/meta-whatsapp subscribed to `messages`. Twilio kept as backup.
-- [ ] Kavy/Sid: add your WhatsApp numbers as recipients (Meta → Step 1. Try it out → To), then send a real complaint
+- [x] First real WhatsApp complaint end to end (photo → AI → NGR-0005 pothole 0.95 → location → "outside IMC" correctly). Kavy's number is a Meta test recipient; Sid still to be added.
+- [ ] **Next: AI accuracy test on Hyderabad photos** → drop them in `eval/inbox/`
 - [ ] Try-it web page `/try` (no blocker, can build any time)
 - [ ] Officer page + truth-check (Fri plan)
 - [ ] Book a TiE mentor · collect 30–50 real Indore photos into `eval/photos/<category>/` (needed by Thu)
@@ -68,3 +69,4 @@ Stack: Next.js on Vercel · Supabase (Mumbai) · Gemini Flash · Twilio WhatsApp
 - **Tue 24 Nov (WhatsApp)**: Webhook built: checks Twilio's signature (unsigned → 403 verified locally), replies "checking…" at once, then does AI + DB work after the response and sends the result via Twilio's API. Handles photo, voice note (ogg), text, location pins (fills in a complaint waiting for location), and 1/2 replies to "is this about X?". Not tested with real WhatsApp yet: needs a public URL (Vercel).
 - **Tue 24 Nov (deploy)**: Live on Vercel (Mumbai region). Checked: /, /map, /api/public/* = 200 in <1 s, DB connected, /api/whatsapp rejects unsigned (403). Twilio sandbox webhook setting is behind "Upgrade" on the new trial console → WhatsApp not connected yet. Decision pending: Meta Cloud API (recommended) vs paid Twilio.
 - **Thu 26 Nov**: Meta app created (personal FB login needed; business-only login blocked developers.facebook.com). Token + app secret saved locally and in Vercel. Vercel had silently **blocked every deploy since 24 Nov** because commits were authored by an email not on KAVY-01 → repo now commits as KAVY-01 <kavy.webs@gmail.com>; deploys work. Live: verify handshake OK, webhook registered and active via Graph API. Not yet tested with a real WhatsApp message.
+- **Thu 26 Nov (WhatsApp works)**: Real photo via WhatsApp → gemini-3.5-flash-lite in 4.6 s → pothole_road 0.95 → NGR-0005 awaiting location → Hyderabad pin → "outside IMC limits". Flash models were all 503 overloaded → switched to Flash-Lite first (7/7 on starter cases, 2–5 s). Short texts (".", "ok") now get help text without an AI call.
