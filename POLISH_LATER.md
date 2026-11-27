@@ -18,4 +18,6 @@ Prototype first. These are known catches to fix in the polish pass (Sat 28). Add
 - [ ] **Vercel 2FA**: Vercel prompted to set up an authenticator app; do it (the account holds all keys).
 - [ ] **Vercel: META_WA_TOKEN / META_APP_SECRET / META_VERIFY_TOKEN were saved as "Config" (readable), not "Secret"**. Re-add them as Secret type (Vercel flags them "Needs Attention").
 - [ ] **Lite vs Flash accuracy**: switched to gemini-3.5-flash-lite (Flash models gave 503 overload; Lite answers in 2–5 s). Both Lite models 7/7 on starter cases; compare on the real photo eval.
+- [ ] **Prompt tuning from photo eval** (eval/RESULTS.md): pothole vs drain/manhole and rubble vs garbage confusions; wrong answers still had 0.75–0.95 confidence, so consider always asking the citizen to confirm the category (one tap) instead of relying on the 0.7 threshold. Re-run `npm run eval -- photo` after changes.
+- [ ] **More eval categories**: no photos yet for water leak, toilet, dead animal, dustbin, garbage van.
 - [ ] **Sid's GitHub**: own account for commit credit (currently shared KAVY-01 login).

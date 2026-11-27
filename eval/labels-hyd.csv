@@ -1,0 +1,36 @@
+photo,proposed_label,sure,what_claude_sees
+p01,garbage_dump,yes,night: open ground with scattered waste
+p02,streetlight,no,pole with tangled wires; is a light out?
+p03,streetlight,no,pole with lamp and tangled wires; lamp looks off
+p04,pothole_road,yes,patched pothole next to manhole
+p05,pothole_road,yes,pothole with loose gravel
+p06,pothole_road,no,road dug up / big mound of debris blocking road (could be dangerous_other)
+p07,pothole_road,no,same dug-up road scene
+p08,pothole_road,no,blurry road with patches near a wall
+p09,pothole_road,yes,lane with patched potholes
+p10,garbage_dump,yes,waste dumped along a wall
+p11,garbage_dump,no,construction rubble on the roadside
+p12,garbage_dump,yes,garbage along wall with a dog
+p13,pothole_road,yes,broken road surface at night
+p14,pothole_road,yes,pothole in road near manhole
+p15,streetlight,no,tree in front of a dim light (light blocked by tree?)
+p16,streetlight,no,blurry tree; unclear problem
+p17,garbage_dump,yes,roadside debris and waste
+p18,garbage_dump,no,lakeside at night with debris (lake encroachment/dumping?)
+p19,garbage_dump,no,lakebed with dumped soil/rubble
+p20,garbage_dump,no,dirt road with debris by a wall
+p21,garbage_dump,no,construction debris (blurry; finger in shot)
+p22,sewer_drainage,no,broken drain cover on the road
+p23,not_civic,yes,traffic jam on a busy road
+p24,garbage_dump,yes,large waste dump on open plot
+p25,garbage_dump,yes,large waste dump on open plot
+p26,garbage_dump,yes,large waste dump on open plot
+p27,garbage_dump,yes,waste dump (blurry)
+p28,dangerous_other,no,broken/collapsed concrete structure and rubble
+p29,dangerous_other,no,same broken structure
+p30,dangerous_other,no,open pit in road with cones and tape
+p31,sewer_drainage,yes,broken/open manhole on the road
+p32,garbage_dump,yes,construction rubble piled at a pole
+p33,pothole_road,yes,pothole in a lane
+p34,streetlight,no,pole with a lamp that looks off
+p35,garbage_dump,no,blurry roadside dumping
