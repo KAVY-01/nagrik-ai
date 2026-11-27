@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import Link from "next/link";
+import { ATTRIBUTION, TILE_OPTIONS, TILE_URL } from "@/lib/tiles";
 import type { FeatureCollection, MultiPolygon } from "geojson";
 import { CATEGORY_INFO, STATUS_LABEL } from "@/lib/categories";
 import type { PublicComplaint } from "@/app/api/public/complaints/route";
@@ -27,6 +29,8 @@ export default function ComplaintMap() {
   const selLayer = useRef<L.LayerGroup | null>(null);
   const meLayer = useRef<L.LayerGroup | null>(null);
   const lastJson = useRef("");
+  const deepLinked = useRef(false);
+  const pendingFocus = useRef<PublicComplaint | null>(null);
 
   const [data, setData] = useState<PublicComplaint[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -58,9 +62,7 @@ export default function ComplaintMap() {
     L.control.attribution({ position: "topright", prefix: false })
       .addAttribution('© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Wards: OpenCity (CC0)')
       .addTo(m);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19, updateWhenIdle: true, keepBuffer: 4, detectRetina: false,
-    }).addTo(m);
+    L.tileLayer(TILE_URL, TILE_OPTIONS).addTo(m);
     pinLayer.current = L.layerGroup().addTo(m);
     selLayer.current = L.layerGroup().addTo(m);
     meLayer.current = L.layerGroup().addTo(m);
@@ -72,7 +74,7 @@ export default function ComplaintMap() {
       .then((fc: FeatureCollection<MultiPolygon, WardProps>) => {
         const wl = L.geoJSON(fc, {
           // uses the map's canvas renderer (set via preferCanvas/renderer above)
-          style: { color: "#475569", weight: 1, opacity: 0.5, fillOpacity: 0.03, fillColor: "#64748b" },
+          style: { color: "#1f3d2b", weight: 1, opacity: 0.35, fillOpacity: 0.02, fillColor: "#1f3d2b" },
           onEachFeature: (f, layer) => {
             if (!isMobile()) layer.bindTooltip(`Ward ${f.properties.ward_no} · ${f.properties.ward_name}`, { sticky: true, direction: "top" });
           },
@@ -98,6 +100,12 @@ export default function ComplaintMap() {
           setUpdated(d.generated_at);
           const json = JSON.stringify(d.complaints);
           if (json !== lastJson.current) { lastJson.current = json; setData(d.complaints); }
+          if (!deepLinked.current) {
+            deepLinked.current = true; // /map?focus=NGR-0009 opens that complaint
+            const id = new URLSearchParams(window.location.search).get("focus");
+            const c = id ? (d.complaints as PublicComplaint[]).find((x) => x.public_id === id) : undefined;
+            if (c) { pendingFocus.current = c; setStatus("all"); setSelectedId(c.public_id); }
+          }
         })
         .catch(() => alive && setError("Offline: retrying…"));
     };
@@ -145,7 +153,7 @@ export default function ComplaintMap() {
       L.circleMarker([c.lat, c.lng], {
         renderer: renderer.current!,
         radius: Math.min(8 + c.upvotes * 2, 18),
-        color: c.overdue ? "#dc2626" : "#ffffff",
+        color: c.overdue ? "#c2502d" : "#fbf8f2",
         weight: c.overdue ? 3 : 2,
         fillColor: color,
         fillOpacity: c.status === "closed" ? 0.35 : 0.95,
@@ -154,6 +162,7 @@ export default function ComplaintMap() {
         .on("click", () => { setSelectedId(c.public_id); setExpanded(false); focus(c); })
         .addTo(layer);
     }
+    if (pendingFocus.current) { const c = pendingFocus.current; pendingFocus.current = null; setTimeout(() => focus(c), 250); }
   }, [visible, focus]);
 
   // ---- Selected ring
@@ -162,7 +171,7 @@ export default function ComplaintMap() {
     if (!layer) return;
     layer.clearLayers();
     if (selected) L.circleMarker([selected.lat, selected.lng], {
-      renderer: renderer.current!, radius: 22, color: "#111827", weight: 2, fill: false, interactive: false,
+      renderer: renderer.current!, radius: 22, color: "#1f3d2b", weight: 2.5, fill: false, interactive: false,
     }).addTo(layer);
   }, [selected]);
 
@@ -174,8 +183,8 @@ export default function ComplaintMap() {
         setLocating(false);
         const ll: L.LatLngTuple = [p.coords.latitude, p.coords.longitude];
         meLayer.current?.clearLayers();
-        L.circle(ll, { radius: p.coords.accuracy, color: "#2563eb", weight: 0, fillOpacity: 0.12, interactive: false, renderer: renderer.current! }).addTo(meLayer.current!);
-        L.circleMarker(ll, { radius: 7, color: "#fff", weight: 3, fillColor: "#2563eb", fillOpacity: 1, interactive: false, renderer: renderer.current! }).addTo(meLayer.current!);
+        L.circle(ll, { radius: p.coords.accuracy, color: "#1f3d2b", weight: 0, fillOpacity: 0.12, interactive: false, renderer: renderer.current! }).addTo(meLayer.current!);
+        L.circleMarker(ll, { radius: 7, color: "#fff", weight: 3, fillColor: "#1f3d2b", fillOpacity: 1, interactive: false, renderer: renderer.current! }).addTo(meLayer.current!);
         map.current?.flyTo(ll, 15, { duration: 0.6 });
       },
       () => { setLocating(false); setError("Couldn't get your location. Allow location access and try again."); },
@@ -207,34 +216,34 @@ export default function ComplaintMap() {
   const sel = selected && CATEGORY_INFO[selected.category];
 
   return (
-    <div className="fixed inset-0 overflow-hidden bg-neutral-200 font-sans text-neutral-900 [-webkit-tap-highlight-color:transparent]">
+    <div className="fixed inset-0 overflow-hidden bg-sand-light font-sans text-ink [-webkit-tap-highlight-color:transparent]">
       <div ref={mapEl} className="absolute inset-0 z-0" />
 
       {/* ---------- Top bar (mobile): title + category chips, like Google Maps ---------- */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-[1000] pt-[max(env(safe-area-inset-top),10px)] sm:hidden">
-        <div className="pointer-events-auto mx-3 flex items-center gap-2 rounded-full bg-white px-4 py-2.5 shadow-md ring-1 ring-black/5">
-          <span className="relative flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" /></span>
-          <span className="text-[15px] font-semibold">Nagrik AI</span>
-          <span className="text-sm text-neutral-500">· Indore live</span>
-          <span className="ml-auto text-sm tabular-nums text-neutral-600">{stats.active} active</span>
+        <div className="pointer-events-auto mx-3 flex items-center gap-2 rounded-full bg-ivory px-4 py-2.5 shadow-md ring-1 ring-forest/10">
+          <span className="relative flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-marigold opacity-60" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-marigold" /></span>
+          <Link href="/" className="font-serif text-[19px] leading-none text-forest">Nagrik AI</Link>
+          <span className="text-sm text-muted">· Indore live</span>
+          <span className="ml-auto text-sm tabular-nums text-muted">{stats.active} active</span>
         </div>
         <Chips cats={cats} allCats={allCats} toggle={toggleCat} reset={() => setCats(new Set(Object.keys(CATEGORY_INFO)))} className="pointer-events-auto mt-2 px-3" />
       </div>
 
       {/* ---------- Panel: bottom sheet on phones, floating card on desktop ---------- */}
       <section
-        className={`absolute inset-x-0 bottom-0 z-[1000] flex flex-col rounded-t-2xl bg-white shadow-[0_-4px_24px_rgba(0,0,0,0.15)] transition-[max-height] duration-300 ease-out
+        className={`absolute inset-x-0 bottom-0 z-[1000] flex flex-col rounded-t-2xl bg-ivory shadow-[0_-4px_24px_rgba(0,0,0,0.15)] transition-[max-height] duration-300 ease-out
           ${expanded ? "max-h-[75dvh]" : "max-h-[45dvh]"}
-          sm:inset-x-auto sm:bottom-auto sm:left-3 sm:top-3 sm:max-h-[calc(100dvh-24px)] sm:w-[360px] sm:rounded-xl sm:shadow-lg sm:ring-1 sm:ring-black/5`}
+          sm:inset-x-auto sm:bottom-auto sm:left-3 sm:top-3 sm:max-h-[calc(100dvh-24px)] sm:w-[360px] sm:rounded-xl sm:shadow-lg sm:ring-1 sm:ring-forest/10`}
       >
         {/* Locate-me FAB rides on top of the sheet on phones; bottom-right on desktop */}
         <button onClick={locate} aria-label="Show my location"
-          className="fixed bottom-6 right-4 z-[1001] grid h-12 w-12 place-items-center rounded-full bg-white shadow-md ring-1 ring-black/5 active:scale-95 max-sm:absolute max-sm:-top-16 max-sm:bottom-auto max-sm:right-3">
-          <svg viewBox="0 0 24 24" className={`h-6 w-6 ${locating ? "animate-pulse text-blue-600" : "text-neutral-700"}`} fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="4" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
+          className="fixed bottom-6 right-4 z-[1001] grid h-12 w-12 place-items-center rounded-full bg-ivory shadow-md ring-1 ring-forest/10 active:scale-95 max-sm:absolute max-sm:-top-16 max-sm:bottom-auto max-sm:right-3">
+          <svg viewBox="0 0 24 24" className={`h-6 w-6 ${locating ? "animate-pulse text-forest" : "text-ink"}`} fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="4" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
         </button>
 
         <div onPointerDown={onDown} onPointerUp={onUp} className="flex cursor-grab touch-none justify-center pb-1 pt-2.5 sm:hidden" role="button" aria-label={expanded ? "Collapse panel" : "Expand panel"}>
-          <span className="h-1.5 w-10 rounded-full bg-neutral-300" />
+          <span className="h-1.5 w-10 rounded-full bg-sand" />
         </div>
 
         <div className="overflow-y-auto overscroll-contain px-4 pb-[max(env(safe-area-inset-bottom),16px)] sm:pt-4">
@@ -245,9 +254,9 @@ export default function ComplaintMap() {
                 <span className="mt-1 h-3.5 w-3.5 shrink-0 rounded-full ring-2 ring-white" style={{ background: sel.color, boxShadow: `0 0 0 1px ${sel.color}` }} />
                 <div className="min-w-0 flex-1">
                   <h2 className="text-lg font-semibold leading-tight">{sel.label}</h2>
-                  <p className="text-sm text-neutral-500">{sel.hi} · {selected.public_id}</p>
+                  <p className="text-sm text-muted">{sel.hi} · {selected.public_id}</p>
                 </div>
-                <button onClick={() => setSelectedId(null)} aria-label="Close" className="-mr-2 -mt-1 grid h-10 w-10 place-items-center rounded-full text-xl text-neutral-500 active:bg-neutral-100">×</button>
+                <button onClick={() => setSelectedId(null)} aria-label="Close" className="-mr-2 -mt-1 grid h-10 w-10 place-items-center rounded-full text-xl text-muted active:bg-sand-light">×</button>
               </div>
 
               <div className="mt-3 flex flex-wrap gap-1.5 text-xs">
@@ -259,17 +268,17 @@ export default function ComplaintMap() {
               </div>
 
               <p className="mt-3 text-[15px] leading-snug">{selected.summary_en}</p>
-              <p className="mt-1 text-[15px] leading-snug text-neutral-600">{selected.summary_hi}</p>
+              <p className="mt-1 text-[15px] leading-snug text-muted">{selected.summary_hi}</p>
 
-              <dl className="mt-4 divide-y divide-neutral-100 text-sm">
+              <dl className="mt-4 divide-y divide-forest/10 text-sm">
                 <Row k="Ward">{selected.ward_no ? `${selected.ward_no} · ${selected.ward_name}` : "—"}</Row>
                 <Row k="Department">{selected.department ?? "—"}</Row>
                 <Row k="Reported">{ago(selected.created_at)} · {fmt(selected.created_at)}</Row>
-                <Row k="Fix by"><span className={selected.overdue ? "font-medium text-red-600" : ""}>{fmt(selected.sla_due_at)}</span></Row>
+                <Row k="Fix by"><span className={selected.overdue ? "font-medium text-alert" : ""}>{fmt(selected.sla_due_at)}</span></Row>
               </dl>
 
               <a href={`https://www.google.com/maps/dir/?api=1&destination=${selected.lat},${selected.lng}`} target="_blank" rel="noopener noreferrer"
-                className="mt-4 flex h-11 items-center justify-center rounded-full bg-blue-600 text-sm font-medium text-white active:bg-blue-700">
+                className="mt-4 flex h-11 items-center justify-center rounded-full bg-forest text-sm font-medium text-white active:bg-forest-soft">
                 Directions
               </a>
             </div>
@@ -278,16 +287,16 @@ export default function ComplaintMap() {
             <div className="space-y-4">
               <div className="hidden sm:block">
                 <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-                  <h1 className="text-base font-semibold">Nagrik AI · Indore</h1>
+                  <span className="h-2.5 w-2.5 rounded-full bg-marigold" />
+                  <h1 className="font-serif text-2xl leading-none text-forest"><Link href="/">Nagrik AI</Link> <span className="font-sans text-sm text-muted">· Indore</span></h1>
                 </div>
-                <p className="text-xs text-neutral-500">Live civic complaints across 85 IMC wards</p>
+                <p className="text-xs text-muted">Live civic complaints across 85 IMC wards</p>
               </div>
 
               <div className="grid grid-cols-4 gap-2 text-center">
-                {([["Active", stats.active, ""], ["Overdue", stats.overdue, stats.overdue ? "text-red-600" : ""], ["Closed", stats.closed, ""], ["Reports", stats.reports, ""]] as const).map(([k, v, cls]) => (
+                {([["Active", stats.active, ""], ["Overdue", stats.overdue, stats.overdue ? "text-alert" : ""], ["Closed", stats.closed, ""], ["Reports", stats.reports, ""]] as const).map(([k, v, cls]) => (
                   <button key={k} onClick={() => setStatus(k === "Active" ? "active" : k === "Overdue" ? "overdue" : k === "Closed" ? "closed" : "all")}
-                    className={`rounded-xl py-2 active:scale-95 ${(status === k.toLowerCase() || (k === "Reports" && status === "all")) ? "bg-neutral-900 text-white" : "bg-neutral-100"}`}>
+                    className={`rounded-xl py-2 active:scale-95 ${(status === k.toLowerCase() || (k === "Reports" && status === "all")) ? "bg-forest text-sand-light" : "bg-sand-light"}`}>
                     <div className={`text-xl font-semibold tabular-nums ${status === k.toLowerCase() || (k === "Reports" && status === "all") ? "" : cls}`}>{v}</div>
                     <div className="text-[11px] opacity-70">{k}</div>
                   </button>
@@ -297,14 +306,14 @@ export default function ComplaintMap() {
               <Chips cats={cats} allCats={allCats} toggle={toggleCat} reset={() => setCats(new Set(Object.keys(CATEGORY_INFO)))} className="hidden sm:block" wrap />
 
               <div className={`${expanded ? "block" : "hidden"} space-y-3 sm:block`}>
-                <label className="block text-xs font-medium text-neutral-500">Department
-                  <select value={dept} onChange={(e) => setDept(e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 text-[15px] text-neutral-900">
+                <label className="block text-xs font-medium text-muted">Department
+                  <select value={dept} onChange={(e) => setDept(e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-forest/15 bg-ivory px-3 text-[15px] text-ink">
                     <option value="all">All departments</option>
                     {departments.map((d) => <option key={d}>{d}</option>)}
                   </select>
                 </label>
-                <label className="block text-xs font-medium text-neutral-500">Status
-                  <select value={status} onChange={(e) => setStatus(e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 text-[15px] text-neutral-900">
+                <label className="block text-xs font-medium text-muted">Status
+                  <select value={status} onChange={(e) => setStatus(e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-forest/15 bg-ivory px-3 text-[15px] text-ink">
                     <option value="active">Active</option>
                     <option value="overdue">Overdue</option>
                     <option value="resolved_pending">Fixed, awaiting citizen</option>
@@ -314,27 +323,27 @@ export default function ComplaintMap() {
                   </select>
                 </label>
 
-                <ul className="divide-y divide-neutral-100">
+                <ul className="divide-y divide-forest/10">
                   {visible.slice(0, 30).map((c) => (
                     <li key={c.public_id}>
-                      <button onClick={() => { setSelectedId(c.public_id); setExpanded(false); focus(c); }} className="flex w-full items-center gap-3 py-2.5 text-left active:bg-neutral-50">
+                      <button onClick={() => { setSelectedId(c.public_id); setExpanded(false); focus(c); }} className="flex w-full items-center gap-3 py-2.5 text-left active:bg-sand-light">
                         <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: CATEGORY_INFO[c.category]?.color }} />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-medium">{c.summary_en}</span>
-                          <span className="block text-xs text-neutral-500">Ward {c.ward_no ?? "—"} · {ago(c.created_at)}{c.overdue ? " · " : ""}{c.overdue && <b className="text-red-600">overdue</b>}</span>
+                          <span className="block text-xs text-muted">Ward {c.ward_no ?? "—"} · {ago(c.created_at)}{c.overdue ? " · " : ""}{c.overdue && <b className="text-alert">overdue</b>}</span>
                         </span>
                       </button>
                     </li>
                   ))}
-                  {visible.length === 0 && <li className="py-4 text-center text-sm text-neutral-500">No complaints match these filters.</li>}
+                  {visible.length === 0 && <li className="py-4 text-center text-sm text-muted">No complaints match these filters.</li>}
                 </ul>
               </div>
 
-              <button onClick={() => setExpanded((x) => !x)} className="flex h-11 w-full items-center justify-center rounded-full border border-neutral-300 text-sm font-medium active:bg-neutral-50 sm:hidden">
+              <button onClick={() => setExpanded((x) => !x)} className="flex h-11 w-full items-center justify-center rounded-full border border-forest/15 text-sm font-medium active:bg-sand-light sm:hidden">
                 {expanded ? "Show less" : `Filters & list (${visible.length})`}
               </button>
 
-              <p className="text-xs text-neutral-500">
+              <p className="text-xs text-muted">
                 Red ring = past target time · bigger pin = more reports{updated && <> · updated {ago(updated)}</>}
               </p>
             </div>
@@ -344,10 +353,10 @@ export default function ComplaintMap() {
       </section>
 
       {/* Desktop zoom buttons */}
-      <div className="absolute bottom-24 right-4 z-[1000] hidden flex-col overflow-hidden rounded-xl bg-white shadow-md ring-1 ring-black/5 sm:flex">
-        <button onClick={() => map.current?.zoomIn()} aria-label="Zoom in" className="h-10 w-10 text-xl active:bg-neutral-100">+</button>
-        <span className="h-px bg-neutral-200" />
-        <button onClick={() => map.current?.zoomOut()} aria-label="Zoom out" className="h-10 w-10 text-xl active:bg-neutral-100">−</button>
+      <div className="absolute bottom-24 right-4 z-[1000] hidden flex-col overflow-hidden rounded-xl bg-ivory shadow-md ring-1 ring-forest/10 sm:flex">
+        <button onClick={() => map.current?.zoomIn()} aria-label="Zoom in" className="h-10 w-10 text-xl active:bg-sand-light">+</button>
+        <span className="h-px bg-sand-light" />
+        <button onClick={() => map.current?.zoomOut()} aria-label="Zoom out" className="h-10 w-10 text-xl active:bg-sand-light">−</button>
       </div>
     </div>
   );
@@ -366,7 +375,7 @@ function Chips({ cats, allCats, toggle, reset, className = "", wrap = false }: {
           const on = cats.has(k) && !allCats;
           return (
             <button key={k} onClick={() => toggle(k)}
-              className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm shadow-sm ring-1 transition-colors ${on ? "bg-neutral-900 text-white ring-neutral-900" : "bg-white text-neutral-800 ring-black/10"} ${!allCats && !cats.has(k) ? "opacity-60" : ""}`}>
+              className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm shadow-sm ring-1 transition-colors ${on ? "bg-forest text-sand-light ring-forest" : "bg-ivory text-ink ring-forest/15"} ${!allCats && !cats.has(k) ? "opacity-60" : ""}`}>
               <span className="h-2.5 w-2.5 rounded-full" style={{ background: v.color }} />
               {v.label}
             </button>
@@ -378,14 +387,14 @@ function Chips({ cats, allCats, toggle, reset, className = "", wrap = false }: {
 }
 
 function Badge({ tone, children }: { tone: "red" | "green" | "amber" | "blue" | "neutral"; children: React.ReactNode }) {
-  const t = { red: "bg-red-50 text-red-700", green: "bg-emerald-50 text-emerald-700", amber: "bg-amber-50 text-amber-800", blue: "bg-blue-50 text-blue-700", neutral: "bg-neutral-100 text-neutral-700" }[tone];
+  const t = { red: "bg-red-50 text-red-700", green: "bg-emerald-50 text-emerald-700", amber: "bg-amber-50 text-amber-800", blue: "bg-blue-50 text-blue-700", neutral: "bg-sand-light text-ink" }[tone];
   return <span className={`rounded-full px-2.5 py-1 font-medium first-letter:uppercase ${t}`}>{children}</span>;
 }
 
 function Row({ k, children }: { k: string; children: React.ReactNode }) {
   return (
     <div className="flex gap-3 py-2">
-      <dt className="w-24 shrink-0 text-neutral-500">{k}</dt>
+      <dt className="w-24 shrink-0 text-muted">{k}</dt>
       <dd className="min-w-0 flex-1">{children}</dd>
     </div>
   );

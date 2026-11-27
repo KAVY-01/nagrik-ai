@@ -22,4 +22,6 @@ Prototype first. These are known catches to fix in the polish pass (Sat 28). Add
 - [ ] **More eval categories**: no photos yet for water leak, toilet, dead animal, dustbin, garbage van.
 - [ ] **Abuse protection on /api/complaints** (public, calls Gemini): add a simple rate limit per IP and mark /try entries as demo (`channel=web`) so they can be filtered or cleared.
 - [ ] **Test data cleanup**: NGR-0001…0007 are test complaints; delete before seeding real demo data.
+- [ ] **Remove "Coming next" tags** on step 03 (home + /try) once the officer page + fix-check is built.
+- [ ] **OSM tile usage**: fine for a demo; for real traffic use a tile provider with a key (CARTO now needs one).
 - [ ] **Sid's GitHub**: own account for commit credit (currently shared KAVY-01 login).

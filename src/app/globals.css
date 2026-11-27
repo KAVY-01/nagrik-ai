@@ -1,32 +1,72 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* Nagrik AI palette: forest + sand, one unexpected accent (marigold). Light-only by design. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-forest: #1f3d2b;
+  --color-forest-deep: #14281c;
+  --color-forest-soft: #2c5440;
+  --color-sand: #e8dcc4;
+  --color-sand-light: #f4eee2;
+  --color-ivory: #fbf8f2;
+  --color-ink: #16211a;
+  --color-muted: #6b6a5e;
+  --color-marigold: #e8a33d;
+  --color-marigold-deep: #c9821f;
+  --color-alert: #c2502d;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-instrument-serif);
+  --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html { color-scheme: light; background: #f4eee2; }
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: #f4eee2;
+  color: #16211a;
   font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
+::selection { background: #e8a33d55; }
+
+/* App-like screens: no rubber-band / pull-to-refresh reloads, no tap flash */
+.app-screen { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+html:has(.app-screen), body:has(.app-screen) { overscroll-behavior: none; overflow: hidden; height: 100%; }
+
+/* Motion */
+@keyframes rise { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheet { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; transform: none; } }
+.anim-rise { animation: rise 320ms var(--ease-out-soft) both; }
+.anim-fade { animation: fade 220ms ease-out both; }
+.anim-sheet { animation: sheet 360ms var(--ease-out-soft) both; }
+.anim-pop { animation: pop 220ms var(--ease-out-soft) both; transform-origin: bottom left; }
+@media (prefers-reduced-motion: reduce) {
+  .anim-rise, .anim-fade, .anim-sheet, .anim-pop { animation: none; }
+}
+
+/* Subtle paper grain for large sand surfaces */
+.grain {
+  background-image:
+    radial-gradient(rgba(31, 61, 43, 0.05) 1px, transparent 1px),
+    radial-gradient(rgba(31, 61, 43, 0.03) 1px, transparent 1px);
+  background-size: 22px 22px, 13px 13px;
+  background-position: 0 0, 7px 9px;
+}
+
+/* Leaflet polish: mute the busy OSM colours into the sand palette */
+.leaflet-tile-pane { filter: grayscale(0.9) sepia(0.28) saturate(0.9) brightness(1.04) contrast(0.9); }
+.leaflet-container { font-family: var(--font-geist-sans), system-ui, sans-serif; background: #ece5d6; }
+.leaflet-container .leaflet-control-attribution { background: #fbf8f2cc; color: #6b6a5e; font-size: 10px; border-radius: 8px 0 0 0; }
+.leaflet-container .leaflet-control-attribution a { color: #1f3d2b; }
+.leaflet-container .leaflet-bar { border: none; box-shadow: 0 4px 14px rgba(20, 40, 28, 0.12); border-radius: 12px; overflow: hidden; }
+.leaflet-container .leaflet-bar a { background: #fbf8f2; color: #1f3d2b; border-bottom-color: #e8dcc4; }
+.leaflet-tooltip { background: #14281c; color: #f4eee2; border: none; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.18); font-size: 12px; }
+.leaflet-tooltip-top:before { border-top-color: #14281c; }
 
 /* Map: on phones, keep Leaflet's attribution below the floating top bar + chips */
 @media (max-width: 639px) {
   .leaflet-container .leaflet-top.leaflet-right { top: calc(max(env(safe-area-inset-top), 10px) + 100px); }
-  .leaflet-container .leaflet-control-attribution { font-size: 10px; border-radius: 6px 0 0 6px; }
+  .leaflet-container .leaflet-control-attribution { border-radius: 8px 0 0 8px; }
 }
