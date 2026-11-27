@@ -24,4 +24,6 @@ Prototype first. These are known catches to fix in the polish pass (Sat 28). Add
 - [ ] **Test data cleanup**: NGR-0001…0007 are test complaints; delete before seeding real demo data.
 - [ ] **Remove "Coming next" tags** on step 03 (home + /try) once the officer page + fix-check is built.
 - [ ] **OSM tile usage**: fine for a demo; for real traffic use a tile provider with a key (CARTO now needs one).
+- [ ] **Photo licences**: home uses 5 CC BY-SA photos from Wikimedia Commons, credited in the footer (shown greyscale via CSS, files unaltered). Keep credits if images change.
+- [ ] **Home page copy to confirm**: department-to-category mapping and "12 hours to 7 days" target (placeholders until IMC SLAs are sourced).
 - [ ] **Sid's GitHub**: own account for commit credit (currently shared KAVY-01 login).

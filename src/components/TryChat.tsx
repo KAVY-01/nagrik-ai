@@ -38,7 +38,7 @@ const SAMPLES = [
   "Big pothole near the bus stop, two bikes slipped today",
 ];
 const WELCOME =
-  "Namaste 🙏 I'm Nagrik AI for Indore.\nSend a *photo*, *voice note* or *message* about the problem, then share the *location*.\n\nफोटो, वॉइस नोट या मैसेज भेजें, फिर लोकेशन शेयर करें।";
+  "Namaste! I'm Nagrik AI for Indore.\nSend a *photo*, *voice note* or *message* about the problem, then share the *location*.\n\nफोटो, वॉइस नोट या मैसेज भेजें, फिर लोकेशन शेयर करें।";
 
 const clock = () => new Date().toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
 const md = (s: string) => s.split(/(\*[^*]+\*)/g).map((p, i) => (p.startsWith("*") && p.endsWith("*") ? <b key={i} className="font-semibold">{p.slice(1, -1)}</b> : p));
@@ -115,8 +115,8 @@ export default function TryChat() {
 
   const next = () => {
     if (hasContent() && draft.current.pin) return void file();
-    if (hasContent()) botSay("Got it 📝 Now share the *location* of the problem.\nTap ＋ → *Location*.");
-    else if (draft.current.pin) botSay("Got your location 📍 Now send a *photo*, *voice note* or *message* about the problem.");
+    if (hasContent()) botSay("Got it. Now share the *location* of the problem.\nTap ＋ → *Location*.");
+    else if (draft.current.pin) botSay("Got your location. Now send a *photo*, *voice note* or *message* about the problem.");
   };
 
   const file = async () => {
@@ -141,7 +141,7 @@ export default function TryChat() {
       draft.current = d; // keep it so the person can just retry
       setMsgs((xs) => xs.filter((m) => m.id !== typingId).concat({
         id: seq.current++, at: clock(), from: "bot", type: "text",
-        text: busyAi ? "The AI is busy right now 😕 Send the location again in a few seconds to retry." : "Something went wrong on our side. Send the location again to retry.",
+        text: busyAi ? "The AI is busy right now. Send the location again in a few seconds to retry." : "Something went wrong on our side. Send the location again to retry.",
       }));
     } finally {
       setBusy(false);
@@ -187,7 +187,7 @@ export default function TryChat() {
       recRef.current = r;
       setRec(r);
     } catch {
-      botSay("I couldn't use your microphone 🎤 Allow mic access in the browser, or type the problem instead.", 0);
+      botSay("I couldn't use your microphone. Allow mic access in the browser, or type the problem instead.", 0);
     }
   };
 
@@ -200,7 +200,7 @@ export default function TryChat() {
   const myLocation = () =>
     navigator.geolocation?.getCurrentPosition(
       (p) => setPickPin({ lat: p.coords.latitude, lng: p.coords.longitude, label: "My location" }),
-      () => botSay("Couldn't get your location 📍 Tap the map instead.", 0),
+      () => botSay("Couldn't get your location. Tap the map instead.", 0),
       { enableHighAccuracy: true, timeout: 10000 },
     );
 
@@ -214,14 +214,14 @@ export default function TryChat() {
   const showSamples = msgs.length === 1 && !busy;
 
   return (
-    <div className="app-screen relative flex h-full flex-col overflow-hidden bg-sand-light">
+    <div data-ui className="app-screen relative flex h-full flex-col overflow-hidden bg-sand-light">
       {/* Header */}
       <header className="relative z-10 flex items-center gap-3 bg-forest px-4 pb-3 pt-[max(env(safe-area-inset-top),14px)] text-sand-light shadow-[0_1px_0_rgba(0,0,0,0.15)]">
         <Link href="/" className="-ml-1 grid h-9 w-9 place-items-center rounded-full text-sand/80 transition hover:bg-white/10 active:scale-95" aria-label="Home">
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M15 18l-6-6 6-6" /></svg>
         </Link>
         <div className="relative">
-          <div className="grid h-10 w-10 place-items-center rounded-full bg-sand font-serif text-xl text-forest">न</div>
+          <div className="grid h-10 w-10 place-items-center rounded-full bg-sand font-display text-xl text-forest">न</div>
           <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-marigold ring-2 ring-forest" />
         </div>
         <div className="min-w-0 flex-1">
@@ -234,15 +234,15 @@ export default function TryChat() {
       </header>
 
       {/* Messages */}
-      <div ref={scrollRef} className="grain flex-1 space-y-2.5 overflow-y-auto overscroll-contain px-3 pb-4 pt-4">
-        <div className="mx-auto mb-1 w-fit rounded-full bg-ivory/80 px-3 py-1 text-center text-[11px] text-muted ring-1 ring-forest/10 backdrop-blur">
+      <div ref={scrollRef} className="flex-1 space-y-2.5 overflow-y-auto overscroll-contain px-3 pb-4 pt-4">
+        <div className="mx-auto mb-1 w-fit rounded-full bg-ivory px-3 py-1 text-center text-[12px] text-muted">
           Test chat · complaints appear on the public live map
         </div>
         {msgs.map((m) => <Bubble key={m.id} m={m} />)}
 
         {showSamples && (
           <div className="anim-rise space-y-1.5 pt-2" style={{ animationDelay: "250ms" }}>
-            <div className="pr-1 text-right text-[11px] font-medium uppercase tracking-wider text-muted">Try one</div>
+            <div className="pr-1 text-right text-[13px] font-semibold text-muted">Or try one of these</div>
             {SAMPLES.map((s) => (
               <div key={s} className="flex justify-end">
                 <button onClick={() => sendText(s)}
@@ -270,7 +270,7 @@ export default function TryChat() {
       <input ref={galRef} type="file" accept="image/*" className="hidden" onChange={(e) => { void onPhoto(e.target.files?.[0]); e.target.value = ""; }} />
 
       {/* Composer */}
-      <div className="relative z-10 flex items-end gap-2 border-t border-forest/10 bg-sand-light/95 px-2.5 pb-[max(env(safe-area-inset-bottom),10px)] pt-2.5 backdrop-blur">
+      <div className="relative z-10 flex items-end gap-2 bg-sand px-2.5 pb-[max(env(safe-area-inset-bottom),10px)] pt-2.5">
         {rec ? (
           <div className="anim-fade flex h-12 flex-1 items-center gap-3 rounded-full bg-ivory px-4 ring-1 ring-forest/10">
             <span className="relative flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-alert/60" /><span className="relative h-2.5 w-2.5 rounded-full bg-alert" /></span>
@@ -312,11 +312,11 @@ export default function TryChat() {
 
       {/* Location sheet */}
       {mapOpen && (
-        <div className="anim-fade absolute inset-0 z-40 flex flex-col justify-end bg-forest-deep/40 backdrop-blur-[2px]" onClick={() => setMapOpen(false)}>
-          <div className="anim-sheet rounded-t-[28px] bg-ivory px-4 pb-[max(env(safe-area-inset-bottom),16px)] pt-3 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-sand" />
+        <div className="anim-fade absolute inset-0 z-40 flex flex-col justify-end bg-forest-deep/50 md:items-center md:justify-center md:p-6" onClick={() => setMapOpen(false)}>
+          <div role="dialog" aria-label="Share location" className="anim-sheet w-full rounded-t-[28px] bg-ivory px-4 pb-[max(env(safe-area-inset-bottom),16px)] pt-3 shadow-2xl md:max-w-[520px] md:rounded-[24px] md:px-5 md:pb-5" onClick={(e) => e.stopPropagation()}>
+            <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-sand md:hidden" />
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-serif text-2xl leading-none text-forest">Where is it?</h3>
+              <h3 className="font-display text-[26px] leading-none tracking-[-0.02em] text-forest">Where is it?</h3>
               <button onClick={myLocation} className="flex h-9 items-center gap-1.5 rounded-full bg-forest/5 px-3 text-sm font-medium text-forest ring-1 ring-forest/15 transition active:scale-95">
                 <PinIcon className="h-4 w-4" /> My location
               </button>
@@ -358,7 +358,7 @@ function Bubble({ m }: { m: Msg }) {
           {m.url
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={m.url} alt="Your photo" className="max-h-72 rounded-[16px] object-cover" />
-            : <div className="px-2.5 py-1.5">📷 Photo</div>}
+            : <div className="px-2.5 py-1.5">Photo</div>}
           <div className="px-1.5">{time}</div>
         </div>
       </div>
@@ -369,7 +369,7 @@ function Bubble({ m }: { m: Msg }) {
       <div className={wrap}>
         <div className={`${base} w-64`}>
           {m.url ? <audio src={m.url} controls className="h-9 w-full" /> : null}
-          <div className="mt-1 text-[12px] text-sand/80">🎤 Voice note · {fmtSecs(m.secs)} {time}</div>
+          <div className="mt-1 text-[12px] text-sand/80">Voice note · {fmtSecs(m.secs)} {time}</div>
         </div>
       </div>
     );
@@ -378,8 +378,7 @@ function Bubble({ m }: { m: Msg }) {
     return (
       <div className={wrap}>
         <div className={`${base} w-60 p-1`}>
-          <div className="relative h-24 overflow-hidden rounded-[16px] bg-[radial-gradient(circle_at_60%_45%,#e8dcc4_0,#d9ccb0_45%,#c9bb9c_100%)]">
-            <div className="absolute inset-0 opacity-40 [background-image:linear-gradient(#ffffff55_1px,transparent_1px),linear-gradient(90deg,#ffffff55_1px,transparent_1px)] [background-size:18px_18px]" />
+          <div className="relative h-24 overflow-hidden rounded-[16px] bg-sand">
             <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[70%]"><PinIcon className="h-8 w-8 text-alert drop-shadow" /></div>
           </div>
           <div className="px-2.5 pb-1 pt-2 text-[14px] font-medium">{m.pin.label ?? "Pinned location"}</div>
@@ -398,10 +397,10 @@ function Bubble({ m }: { m: Msg }) {
       <div className={wrap}>
         <div className="w-[min(86%,340px)] overflow-hidden rounded-[22px] rounded-bl-md bg-ivory shadow-[0_10px_30px_-12px_rgba(20,40,28,0.35)] ring-1 ring-forest/10">
           <div className="relative bg-forest px-4 pb-4 pt-3.5 text-sand-light">
-            <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.12em] text-sand/70">
-              <span>Complaint filed</span><span className="rounded-full bg-marigold px-2 py-0.5 font-mono text-[11px] tracking-normal text-forest-deep">{o.publicId}</span>
+            <div className="flex items-center justify-between text-[13px] font-semibold text-sand/80">
+              <span>Complaint filed</span><span className="bg-marigold px-2 py-0.5 text-[12px] font-semibold tabular-nums tracking-normal text-forest-deep">{o.publicId}</span>
             </div>
-            <div className="mt-2 font-serif text-[26px] leading-none">{info?.label ?? o.category}</div>
+            <div className="mt-2 font-display text-[28px] leading-none tracking-[-0.02em]">{info?.label ?? o.category}</div>
             <div className="mt-1 text-[13px] text-sand/75">{info?.hi}</div>
             {/* ticket notch */}
             <span className="absolute -bottom-2.5 -left-2.5 h-5 w-5 rounded-full bg-sand-light" />
@@ -435,7 +434,7 @@ function MapLink({ id, card }: { id?: string; card?: boolean }) {
   );
 }
 function Fact({ k, v }: { k: string; v: string }) {
-  return <div className="min-w-0"><dt className="text-[10px] font-medium uppercase tracking-wider text-muted">{k}</dt><dd className="truncate font-medium text-ink">{v}</dd></div>;
+  return <div className="min-w-0"><dt className="text-[12px] text-muted">{k}</dt><dd className="truncate font-medium text-ink">{v}</dd></div>;
 }
 function AttachBtn({ icon, label, tone, onClick }: { icon: React.ReactNode; label: string; tone: string; onClick: () => void }) {
   return (

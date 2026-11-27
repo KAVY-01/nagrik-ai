@@ -7,7 +7,7 @@ const TryChat = dynamic(() => import("./TryChat"), {
   loading: () => (
     <div className="flex h-full flex-col bg-sand-light">
       <div className="h-[68px] bg-forest" />
-      <div className="grain flex-1" />
+      <div className="flex-1" />
     </div>
   ),
 });

@@ -59,6 +59,11 @@ export default function ComplaintMap() {
       maxBoundsViscosity: 0.8,
       minZoom: 11,
     }).setView(INDORE, isMobile() ? 11.5 : 12);
+    // Fit the 85 wards into the part of the map the panel doesn't cover (panel left on tablet/laptop, sheet below on phones)
+    const IMC_BOUNDS: L.LatLngBoundsExpression = [[22.625, 75.769], [22.821, 75.987]];
+    m.fitBounds(IMC_BOUNDS, isMobile()
+      ? { paddingTopLeft: [12, 120], paddingBottomRight: [12, Math.round(window.innerHeight * 0.38)] }
+      : { paddingTopLeft: [396, 24], paddingBottomRight: [72, 24] });
     L.control.attribution({ position: "topright", prefix: false })
       .addAttribution('© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Wards: OpenCity (CC0)')
       .addTo(m);
@@ -223,7 +228,7 @@ export default function ComplaintMap() {
       <div className="pointer-events-none absolute inset-x-0 top-0 z-[1000] pt-[max(env(safe-area-inset-top),10px)] sm:hidden">
         <div className="pointer-events-auto mx-3 flex items-center gap-2 rounded-full bg-ivory px-4 py-2.5 shadow-md ring-1 ring-forest/10">
           <span className="relative flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-marigold opacity-60" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-marigold" /></span>
-          <Link href="/" className="font-serif text-[19px] leading-none text-forest">Nagrik AI</Link>
+          <Link href="/" className="font-display text-[19px] leading-none text-forest">Nagrik AI</Link>
           <span className="text-sm text-muted">· Indore live</span>
           <span className="ml-auto text-sm tabular-nums text-muted">{stats.active} active</span>
         </div>
@@ -288,7 +293,7 @@ export default function ComplaintMap() {
               <div className="hidden sm:block">
                 <div className="flex items-center gap-2">
                   <span className="h-2.5 w-2.5 rounded-full bg-marigold" />
-                  <h1 className="font-serif text-2xl leading-none text-forest"><Link href="/">Nagrik AI</Link> <span className="font-sans text-sm text-muted">· Indore</span></h1>
+                  <h1 className="font-display text-2xl leading-none text-forest"><Link href="/">Nagrik AI</Link> <span className="font-sans text-sm text-muted">· Indore</span></h1>
                 </div>
                 <p className="text-xs text-muted">Live civic complaints across 85 IMC wards</p>
               </div>

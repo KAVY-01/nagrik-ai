@@ -1,20 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Figtree, League_Spartan } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-const serif = Instrument_Serif({ variable: "--font-instrument-serif", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
+const text = Figtree({ variable: "--font-figtree", subsets: ["latin"], weight: ["400", "600"] });
+const display = League_Spartan({ variable: "--font-league", subsets: ["latin"], weight: ["700"] });
 
 export const metadata: Metadata = {
   title: "Nagrik AI · Indore",
-  description: "Report a civic problem in Indore on WhatsApp. AI sorts it, code routes it to the right IMC department, and fixes get checked.",
+  description: "Report a civic problem in Indore on WhatsApp. AI sorts it, code routes it to the right IMC department, and every complaint is tracked on a live board.",
 };
 export const viewport: Viewport = { themeColor: "#1f3d2b" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${serif.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${text.variable} ${display.variable} h-full antialiased`}>
+      <head>
+        {/* Reveal animations only when script runs; without it everything is simply visible. */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+      </head>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

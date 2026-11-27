@@ -1,49 +1,57 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import TryChatLoader from "@/components/TryChatLoader";
+import rajwada from "../../../public/img/rajwada-indore-2.jpg";
 
 export const metadata: Metadata = {
-  title: "Try Nagrik AI · Indore",
+  title: "Try the bot · Nagrik AI",
   description: "Chat with the Nagrik AI bot: send a photo, voice note or message about a civic problem in Indore and see where it goes.",
 };
 export const viewport: Viewport = { themeColor: "#1f3d2b", viewportFit: "cover" };
 
 const STEPS = [
-  ["01", "Send it like a text", "A photo, a voice note in Hindi or Hinglish, or a message. No app, no form, no login."],
-  ["02", "AI reads it, code routes it", "Sorted into 12 categories, then sent to the right IMC department and ward. The AI never decides the location."],
-  ["03", "Fixes get proven", "An officer's “after” photo has to match the spot, the time and the problem before a complaint can close."],
+  ["Send it like a text", "A photo, a voice note in Hindi or Hinglish, or a message."],
+  ["Drop a pin in Indore", "Tap the map, use your location, or pick Rajwada or Palasia."],
+  ["Watch it land", "You get a ticket with the ward, the department and a target time."],
 ];
 
 export default function TryPage() {
   return (
-    <main className="app-screen h-dvh bg-sand-light text-ink lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-20 lg:px-[max(5vw,40px)]">
-      <section className="hidden max-w-xl lg:block">
-        <Link href="/" className="inline-flex items-center gap-2 text-sm font-medium text-forest/80 transition hover:text-forest">
-          <span className="grid h-7 w-7 place-items-center rounded-full bg-forest font-serif text-sand">न</span>Nagrik AI · Indore
-        </Link>
-        <h1 className="mt-8 text-[56px] font-semibold leading-[0.98] tracking-[-0.035em] text-forest xl:text-[68px]">
-          Report a civic problem the way you <span className="font-serif font-normal italic text-marigold-deep">text a friend.</span>
-        </h1>
-        <p className="mt-6 max-w-md text-lg leading-relaxed text-muted">
-          This is the same bot that runs on WhatsApp. Try it here: send something, drop a pin in Indore, and watch it land with the right department.
-        </p>
-        <ol className="mt-12 space-y-7 border-l border-forest/15 pl-6">
-          {STEPS.map(([n, title, body]) => (
-            <li key={n} className="relative">
-              <span className="absolute -left-[31px] top-1 h-2.5 w-2.5 rounded-full bg-forest ring-4 ring-sand-light" />
-              <div className="flex items-center gap-2 font-mono text-[11px] tracking-widest text-marigold-deep">{n}{n === "03" && <span className="rounded-full bg-marigold/15 px-2 py-0.5 font-sans text-[10px] font-semibold tracking-normal">Coming next</span>}</div>
-              <div className="mt-0.5 text-[17px] font-semibold text-forest">{title}</div>
-              <div className="mt-1 text-[15px] leading-relaxed text-muted">{body}</div>
+    <main className="app-screen h-dvh bg-sand-light p-0 text-ink md:grid md:place-items-center md:p-4 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-2 lg:p-2.5">
+      {/* Laptop: the story column, as tiles */}
+      <section className="hidden h-full min-h-0 grid-rows-[60px_minmax(0,1fr)_auto] gap-2 lg:grid">
+        <div className="grid grid-cols-[60px_1fr] gap-2">
+          <Link href="/" aria-label="Nagrik AI home" className="press grid place-items-center bg-forest font-display text-[26px] text-sand">न</Link>
+          <div className="flex items-center gap-7 bg-sand px-6 text-[17px] font-semibold text-forest-deep">
+            <Link href="/" className="hover:underline underline-offset-4">Home</Link>
+            <Link href="/map" className="hover:underline underline-offset-4">Live map</Link>
+          </div>
+        </div>
+        <div className="grid min-h-0 grid-cols-2 gap-2">
+          <div className="flex flex-col justify-end bg-ivory p-6">
+            <h1 className="font-display text-[clamp(52px,5.4vw,88px)] leading-[0.9] tracking-[-0.045em] text-forest">Try the bot</h1>
+            <p className="mt-5 max-w-md text-[17px] leading-relaxed text-ink">
+              This is the same bot that runs on WhatsApp. Send something, drop a pin in Indore and watch it reach the right department.
+            </p>
+          </div>
+          <div className="relative overflow-hidden">
+            <Image src={rajwada} alt="The carved facade of Rajwada palace in Indore" fill priority sizes="30vw" className="object-cover object-[50%_35%] grayscale" />
+          </div>
+        </div>
+        <ol className="grid grid-cols-3 gap-2">
+          {STEPS.map(([t, b], i) => (
+            <li key={t} className={`${i === 2 ? "bg-marigold" : i === 1 ? "bg-sand" : "bg-ivory"} p-5`}>
+              <div className="text-[20px] font-semibold leading-tight text-forest-deep">{t}</div>
+              <p className="mt-2 text-[17px] leading-snug text-forest-deep">{b}</p>
             </li>
           ))}
         </ol>
-        <Link href="/map" className="group mt-12 inline-flex h-12 items-center gap-2 rounded-full bg-forest px-6 text-[15px] font-medium text-sand-light transition hover:bg-forest-soft">
-          Open the live map <span className="transition group-hover:translate-x-0.5">→</span>
-        </Link>
       </section>
 
-      <div className="h-dvh lg:h-[min(840px,calc(100dvh-64px))] lg:w-[410px] lg:overflow-hidden lg:rounded-[44px] lg:bg-forest-deep lg:p-2.5 lg:shadow-[0_40px_90px_-30px_rgba(20,40,28,0.6)]">
-        <div className="h-full overflow-hidden lg:rounded-[36px]">
+      {/* The chat: full screen on phones, a centred panel on tablets, a tall column on laptops */}
+      <div className="h-dvh w-full md:h-[min(900px,calc(100dvh-32px))] md:max-w-[560px] md:overflow-hidden md:bg-forest-deep md:p-2 lg:h-[calc(100dvh-20px)] lg:max-w-none">
+        <div className="h-full overflow-hidden">
           <TryChatLoader />
         </div>
       </div>
