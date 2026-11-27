@@ -22,7 +22,8 @@ Team: Kavy + Sid (team size: confirm on dashboard).
 - [x] Meta WhatsApp Cloud API: app "Nagrik AI" (2666182303886777), test number +1 555-174-0332, webhook https://nagrik-ai-ochre.vercel.app/api/meta-whatsapp subscribed to `messages`. Twilio kept as backup.
 - [x] First real WhatsApp complaint end to end (photo → AI → NGR-0005 pothole 0.95 → location → "outside IMC" correctly). Kavy's number is a Meta test recipient; Sid still to be added.
 - [x] Photo accuracy test: 24/35 (69%) on 35 Hyderabad photos; 16/17 (94%) on clear photos. Details in `eval/RESULTS.md`.
-- [ ] **Next: Try-it web page `/try`** (judges can't use the WhatsApp test number)
+- [x] Try-it page `/try`: photo (shrunk in browser), voice note (recorded as WAV), text, map pin or sample spots; shows the WhatsApp-style reply.
+- [ ] **Next: officer page + truth-check** (Fri plan)
 - [ ] Try-it web page `/try` (no blocker, can build any time)
 - [ ] Officer page + truth-check (Fri plan)
 - [ ] Book a TiE mentor · collect 30–50 real Indore photos into `eval/photos/<category>/` (needed by Thu)
@@ -72,3 +73,4 @@ Stack: Next.js on Vercel · Supabase (Mumbai) · Gemini Flash · Twilio WhatsApp
 - **Thu 26 Nov**: Meta app created (personal FB login needed; business-only login blocked developers.facebook.com). Token + app secret saved locally and in Vercel. Vercel had silently **blocked every deploy since 24 Nov** because commits were authored by an email not on KAVY-01 → repo now commits as KAVY-01 <kavy.webs@gmail.com>; deploys work. Live: verify handshake OK, webhook registered and active via Graph API. Not yet tested with a real WhatsApp message.
 - **Thu 26 Nov (WhatsApp works)**: Real photo via WhatsApp → gemini-3.5-flash-lite in 4.6 s → pothole_road 0.95 → NGR-0005 awaiting location → Hyderabad pin → "outside IMC limits". Flash models were all 503 overloaded → switched to Flash-Lite first (7/7 on starter cases, 2–5 s). Short texts (".", "ok") now get help text without an AI call.
 - **Fri 27 Nov**: Eval on 35 real Hyderabad photos (labels proposed by Claude, accepted by Kavy): 24/35 overall, 16/17 clear, 8/18 ambiguous, gemini-3.5-flash-lite, ~2 s per photo. Results in eval/RESULTS.md.
+- **Fri 27 Nov (Try-it)**: /try built. Tested locally: text → NGR-0006 drain, ward 58 → Water Work & Drainage; photo → NGR-0007; WAV voice → merged into NGR-0002 (duplicate). Phone layout checked at 375×812. Mic recording not tested on a real phone yet.

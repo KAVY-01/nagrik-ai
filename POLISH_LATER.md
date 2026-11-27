@@ -20,4 +20,6 @@ Prototype first. These are known catches to fix in the polish pass (Sat 28). Add
 - [ ] **Lite vs Flash accuracy**: switched to gemini-3.5-flash-lite (Flash models gave 503 overload; Lite answers in 2–5 s). Both Lite models 7/7 on starter cases; compare on the real photo eval.
 - [ ] **Prompt tuning from photo eval** (eval/RESULTS.md): pothole vs drain/manhole and rubble vs garbage confusions; wrong answers still had 0.75–0.95 confidence, so consider always asking the citizen to confirm the category (one tap) instead of relying on the 0.7 threshold. Re-run `npm run eval -- photo` after changes.
 - [ ] **More eval categories**: no photos yet for water leak, toilet, dead animal, dustbin, garbage van.
+- [ ] **Abuse protection on /api/complaints** (public, calls Gemini): add a simple rate limit per IP and mark /try entries as demo (`channel=web`) so they can be filtered or cleared.
+- [ ] **Test data cleanup**: NGR-0001…0007 are test complaints; delete before seeding real demo data.
 - [ ] **Sid's GitHub**: own account for commit credit (currently shared KAVY-01 login).
