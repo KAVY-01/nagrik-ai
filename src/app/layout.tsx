@@ -1,9 +1,8 @@
 import type { Metadata, Viewport } from "next";
-import { Big_Shoulders, Public_Sans } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 
-const text = Public_Sans({ variable: "--font-text", subsets: ["latin"], weight: ["400", "600"] });
-const display = Big_Shoulders({ variable: "--font-disp", subsets: ["latin"], weight: ["800"] });
+const text = Inter({ variable: "--font-text", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Nagrik AI · Indore",
@@ -15,7 +14,7 @@ export const viewport: Viewport = { themeColor: "#111111" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${text.variable} ${display.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${text.variable} h-full antialiased`}>
       <head>
         {/* Reveal animations only when script runs; without it everything is simply visible. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />

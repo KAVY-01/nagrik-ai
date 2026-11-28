@@ -15,14 +15,14 @@
   --color-marigold-deep: #8c8c89;
   --color-alert: #c0281b;
   --font-sans: var(--font-text);
-  --font-display: var(--font-disp);
-  --font-serif: var(--font-disp); /* legacy class name in app screens → display face */
+  --font-display: var(--font-text);
+  --font-serif: var(--font-text); /* legacy class name in app screens → display face */
   --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-html { color-scheme: light; background: #f2f2f1; }
+html { color-scheme: light; background: #ffffff; }
 body {
-  background: #f2f2f1;
+  background: #ffffff;
   color: #0d0d0d;
   font-family: var(--font-text), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -67,7 +67,7 @@ html:has(.app-screen), body:has(.app-screen) { overscroll-behavior: none; overfl
 :root { --t-small: 14px; --t-body: clamp(17px, 1rem + 0.25vw, 19px); --t-lead: clamp(20px, 1.1rem + 0.7vw, 26px); --t-head: clamp(48px, 1.2rem + 5.4vw, 104px); --t-display: clamp(96px, 13vw, 210px); }
 .t-small { font-size: var(--t-small); } .t-body { font-size: var(--t-body); } .t-lead { font-size: var(--t-lead); } .t-head { font-size: var(--t-head); } .t-display { font-size: var(--t-display); }
 @media (max-width: 767px) { :root { --t-display: 17vw; --t-head: 13vw; } }
-.disp { font-family: var(--font-disp), "Arial Narrow", sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: -0.005em; line-height: 0.88; }
+.disp { font-family: var(--font-text), system-ui, sans-serif; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
 
 /* ---- Home board motion (only with JS; without it everything is visible) ---- */
 .js [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity 640ms var(--ease-out-soft), transform 720ms var(--ease-out-soft); transition-delay: var(--d, 0ms); }
@@ -92,3 +92,6 @@ html:has(.app-screen), body:has(.app-screen) { overscroll-behavior: none; overfl
   .js [data-reveal] { opacity: 1; transform: none; transition: none; }
   .shutter, .shutter > img, .drift { animation: none; }
 }
+
+/* Chat: ChatGPT-like system type */
+.gpt { font-family: var(--font-text), ui-sans-serif, -apple-system, "Segoe UI", Arial, "Noto Sans Devanagari", sans-serif; }

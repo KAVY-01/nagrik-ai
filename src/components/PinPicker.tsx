@@ -37,5 +37,5 @@ export default function PinPicker({ value, onChange }: { value: { lat: number; l
     }
   }, [value]);
 
-  return <div ref={el} className="h-[min(42dvh,300px)] w-full overflow-hidden bg-sand" />;
+  return <div ref={el} className="h-[min(42dvh,300px)] w-full overflow-hidden rounded-2xl ring-1 ring-forest/10" />;
 }

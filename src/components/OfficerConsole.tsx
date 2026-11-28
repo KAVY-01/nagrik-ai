@@ -51,13 +51,13 @@ export default function OfficerConsole() {
     return (
       <main className="grid min-h-dvh place-items-center bg-sand-light p-4 text-ink">
         <form className="w-full max-w-sm bg-ivory p-6" onSubmit={(e) => { e.preventDefault(); const p = passInput.trim(); try { sessionStorage.setItem(PASS_KEY, p); } catch {} setPass(p); }}>
-          <Link href="/" className="disp text-[30px] text-ink">Nagrik AI</Link>
+          <Link href="/" className="font-display text-[28px] tracking-[-0.03em] text-forest">Nagrik AI</Link>
           <h1 className="mt-6 text-[22px] font-semibold text-forest-deep">Officer sign-in</h1>
           <p className="mt-1 text-[15px] text-muted">Demo access with a shared passcode. A real deployment would use IMC staff logins.</p>
           <input autoFocus type="password" value={passInput} onChange={(e) => setPassInput(e.target.value)} placeholder="Passcode"
             className="mt-5 h-12 w-full bg-sand-light px-4 text-[17px] outline-none ring-1 ring-forest/15 focus:ring-forest/40" />
           {err && <p className="mt-2 text-[15px] text-alert">{err}</p>}
-          <button className="press mt-4 h-12 w-full bg-forest text-[17px] font-semibold text-sand-light">Open the queue</button>
+          <button className="press rounded-full mt-4 h-12 w-full bg-forest text-[17px] font-semibold text-sand-light">Open the queue</button>
         </form>
       </main>
     );
@@ -66,9 +66,9 @@ export default function OfficerConsole() {
   return (
     <main className="min-h-dvh bg-sand-light text-ink">
       <header className="sticky top-0 z-20 grid grid-cols-[56px_1fr_auto] gap-2 bg-sand-light p-2">
-        <Link href="/" className="grid place-items-center bg-forest disp text-[22px] text-sand" aria-label="Home">न</Link>
+        <Link href="/" className="grid place-items-center bg-forest font-display text-[22px] text-sand" aria-label="Home">न</Link>
         <div className="flex items-center bg-sand px-4 text-[17px] font-semibold text-forest-deep">Officer queue</div>
-        <button onClick={() => { try { sessionStorage.removeItem(PASS_KEY); } catch {} setPass(null); }} className="press bg-ivory px-4 text-[15px] font-semibold text-forest">Sign out</button>
+        <button onClick={() => { try { sessionStorage.removeItem(PASS_KEY); } catch {} setPass(null); }} className="press rounded-full bg-ivory px-4 text-[15px] font-semibold text-forest">Sign out</button>
       </header>
 
       <div className="px-2 pb-2">
@@ -97,7 +97,7 @@ export default function OfficerConsole() {
                     : <span className="grid h-20 w-20 shrink-0 place-items-center bg-sand text-[13px] text-muted">No photo</span>}
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-2">
-                      <span className="truncate disp text-[20px] text-forest">{info?.label ?? c.category}</span>
+                      <span className="truncate font-display text-[20px] tracking-[-0.02em] text-forest">{info?.label ?? c.category}</span>
                       <span className="shrink-0 text-[13px] tabular-nums text-muted">{c.public_id}</span>
                     </span>
                     <span className="mt-0.5 block truncate text-[15px] text-ink">{c.summary_en}</span>
@@ -162,9 +162,9 @@ function Detail({ c, pass, onBack, onDone }: { c: OfficerComplaint; pass: string
 
   return (
     <section className="bg-ivory p-4 md:p-6">
-      <button onClick={onBack} className="press mb-3 text-[15px] font-semibold text-forest lg:hidden">← Back to the queue</button>
+      <button onClick={onBack} className="press rounded-full mb-3 text-[15px] font-semibold text-forest lg:hidden">← Back to the queue</button>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="disp text-[30px] leading-none text-forest">{info?.label ?? c.category}</h2>
+        <h2 className="font-display text-[30px] leading-none tracking-[-0.03em] text-forest">{info?.label ?? c.category}</h2>
         <span className="text-[15px] tabular-nums text-muted">{c.public_id}</span>
       </div>
       <p className="mt-2 text-[17px] leading-relaxed">{c.summary_en}</p>
@@ -178,14 +178,14 @@ function Detail({ c, pass, onBack, onDone }: { c: OfficerComplaint; pass: string
       <a href={`https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-[16px] font-semibold text-forest underline underline-offset-4">Directions to the spot</a>
 
       <div className="mt-5 grid grid-cols-2 gap-2">
-        <figure className="bg-sand">
+        <figure className="overflow-hidden rounded-2xl bg-sand-light">
           {c.before_url
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={c.before_url} alt="Citizen's photo" className="aspect-[4/3] w-full object-cover" />
             : <div className="grid aspect-[4/3] place-items-center text-[15px] text-muted">No photo from the citizen</div>}
           <figcaption className="p-2 text-[13px] text-forest-deep">Before (citizen)</figcaption>
         </figure>
-        <figure className="bg-sand">
+        <figure className="overflow-hidden rounded-2xl bg-sand-light">
           {preview || c.after_url
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={preview ?? c.after_url!} alt="After photo" className="aspect-[4/3] w-full object-cover" />
@@ -196,11 +196,11 @@ function Detail({ c, pass, onBack, onDone }: { c: OfficerComplaint; pass: string
 
       {c.status !== "closed" && c.status !== "resolved_pending" && (
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <button onClick={() => cam.current?.click()} className="press h-12 bg-forest text-[16px] font-semibold text-sand-light">Take photo</button>
-          <button onClick={() => gal.current?.click()} className="press h-12 bg-sand text-[16px] font-semibold text-forest-deep">From gallery</button>
-          <input ref={cam} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
-          <input ref={gal} type="file" accept="image/*" className="hidden" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
-          <button disabled={!preview || busy} onClick={submit} className="press col-span-2 h-12 bg-marigold text-[17px] font-semibold text-forest-deep disabled:opacity-50">
+          <button onClick={() => cam.current?.click()} className="press rounded-full h-12 bg-forest text-[16px] font-semibold text-sand-light">Take photo</button>
+          <button onClick={() => gal.current?.click()} className="press rounded-full h-12 bg-sand text-[16px] font-semibold text-forest-deep">From gallery</button>
+          <input ref={cam} type="file" accept="image/*" capture="environment" className="rounded-full hidden" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
+          <input ref={gal} type="file" accept="image/*" className="rounded-full hidden" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
+          <button disabled={!preview || busy} onClick={submit} className="press rounded-full col-span-2 h-12 bg-marigold text-[17px] font-semibold text-forest-deep disabled:opacity-50">
             {busy ? "Checking the photo…" : "Mark fixed and run the check"}
           </button>
           <p className="col-span-2 text-[13px] text-muted">We use the photo&apos;s GPS and time, or your phone&apos;s location, plus an AI comparison with the citizen&apos;s photo. Allow location when asked.</p>
@@ -212,10 +212,10 @@ function Detail({ c, pass, onBack, onDone }: { c: OfficerComplaint; pass: string
         <div className={`mt-4 p-4 ${check.ok ? "bg-forest text-sand-light" : "bg-alert text-ivory"}`}>
           <div className="text-[20px] font-semibold">{check.ok ? (c.status === "closed" ? "Fixed and confirmed by the citizen" : "Check passed. Waiting for the citizen to confirm.") : "Flagged for a supervisor"}</div>
           <ul className="mt-3 space-y-1.5 text-[15px]">
-            <li><b className={check.place.ok ? "" : "text-alert"}>{check.place.ok ? "Pass" : "Fail"}</b> Place: {check.place.meters === null ? "no location" : `${check.place.meters} m from the complaint`} ({check.place.source.replaceAll("_", " ")})</li>
-            <li><b className={check.time.ok ? "" : "text-alert"}>{check.time.ok ? "Pass" : "Fail"}</b> Time: taken {fmt(check.time.takenAt)} ({check.time.source.replaceAll("_", " ")})</li>
-            <li><b className={check.ai.ok ? "" : "text-alert"}>{check.ai.ok ? "Pass" : "Fail"}</b> AI: {check.ai.fixed ? "looks fixed" : "not visibly fixed"}{check.ai.samePlace === false ? ", different spot" : check.ai.samePlace ? ", same spot" : ""} ({Math.round(check.ai.confidence * 100)}%). {check.ai.reason}</li>
-            {check.reuse && <li><b className={check.reuse.ok ? "" : "text-alert"}>{check.reuse.ok ? "Pass" : "Fail"}</b> New photo: {check.reuse.ok ? "not used before" : `already used for ${check.reuse.matchId}`}</li>}
+            <li><b className={check.place.ok ? "text-[#0b7a5c]" : "text-alert"}>{check.place.ok ? "Pass" : "Fail"}</b> Place: {check.place.meters === null ? "no location" : `${check.place.meters} m from the complaint`} ({check.place.source.replaceAll("_", " ")})</li>
+            <li><b className={check.time.ok ? "text-[#0b7a5c]" : "text-alert"}>{check.time.ok ? "Pass" : "Fail"}</b> Time: taken {fmt(check.time.takenAt)} ({check.time.source.replaceAll("_", " ")})</li>
+            <li><b className={check.ai.ok ? "text-[#0b7a5c]" : "text-alert"}>{check.ai.ok ? "Pass" : "Fail"}</b> AI: {check.ai.fixed ? "looks fixed" : "not visibly fixed"}{check.ai.samePlace === false ? ", different spot" : check.ai.samePlace ? ", same spot" : ""} ({Math.round(check.ai.confidence * 100)}%). {check.ai.reason}</li>
+            {check.reuse && <li><b className={check.reuse.ok ? "text-[#0b7a5c]" : "text-alert"}>{check.reuse.ok ? "Pass" : "Fail"}</b> New photo: {check.reuse.ok ? "not used before" : `already used for ${check.reuse.matchId}`}</li>}
           </ul>
           {result && <p className="mt-3 text-[13px] opacity-80">{result.notified === "whatsapp" ? "The citizen was asked on WhatsApp." : result.notified === "web" ? "The citizen will see it in their chat." : ""}</p>}
         </div>

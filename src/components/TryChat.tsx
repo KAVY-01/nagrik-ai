@@ -31,7 +31,6 @@ const TOKENS = "nagrik-try-tokens-v1"; // { "NGR-0012": "token" } for complaints
 const readTokens = (): Record<string, string> => { try { return JSON.parse(sessionStorage.getItem(TOKENS) || "{}"); } catch { return {}; } };
 const saveToken = (id: string, t: string) => { try { sessionStorage.setItem(TOKENS, JSON.stringify({ ...readTokens(), [id]: t })); } catch {} };
 const MAX_REC = 60;
-const MENU_SHADOW = "shadow-[0_18px_40px_-14px_rgba(0,0,0,0.45)]"; // taste-skill-ignore: a real overlay menu floats
 const SPOTS: Pin[] = [
   { label: "Rajwada", lat: 22.7186, lng: 75.8551 },
   { label: "Vijay Nagar", lat: 22.7533, lng: 75.8937 },
@@ -277,122 +276,135 @@ export default function TryChat() {
   const showSamples = msgs.length === 1 && !busy;
 
   return (
-    <div data-ui className="app-screen relative flex h-full flex-col overflow-hidden bg-sand-light text-ink">
-      {/* Header: plain bar, wordmark, one status line */}
-      <header className="relative z-10 flex items-center gap-3 bg-ivory px-4 pb-3 pt-[max(env(safe-area-inset-top),14px)]">
-        <Link href="/" className="-ml-2 grid h-10 w-10 place-items-center text-ink transition hover:bg-sand-light active:scale-95" aria-label="Home">
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="square"><path d="M15 18l-6-6 6-6" /></svg>
+    <div data-ui className="gpt app-screen relative flex h-full flex-col overflow-hidden bg-white text-[#0d0d0d]">
+      {/* Header */}
+      <header className="relative z-10 flex items-center gap-2 bg-white px-3 pb-2 pt-[max(env(safe-area-inset-top),10px)]">
+        <Link href="/" className="grid h-10 w-10 place-items-center rounded-full text-[#0d0d0d] transition hover:bg-[#f4f4f4] active:scale-95" aria-label="Home">
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
         </Link>
         <div className="min-w-0 flex-1">
-          <div className="truncate font-display text-[26px] uppercase leading-[0.9] tracking-[-0.005em]">Nagrik AI</div>
-          <div className="mt-0.5 flex items-center gap-1.5 truncate text-[13px] text-muted">
-            <span className={`h-2 w-2 shrink-0 ${busy || rec ? "bg-alert" : "bg-ink"}`} />
-            {busy ? "Checking your complaint" : rec ? "Listening" : "Indore · replies in seconds"}
+          <div className="truncate text-[17px] font-semibold leading-tight">Nagrik AI</div>
+          <div className="flex items-center gap-1.5 truncate text-[13px] text-[#5d5d5d]">
+            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${busy || rec ? "bg-[#d9461f]" : "bg-[#10a37f]"}`} />
+            {busy ? "Checking your complaint…" : rec ? "Listening…" : "Indore · replies in seconds"}
           </div>
         </div>
-        <AppInstall className="press shrink-0 bg-ink px-3 py-2 text-[13px] font-semibold text-ivory" />
-        <button onClick={restart} disabled={busy} className="press shrink-0 bg-sand-light px-3 py-2 text-[13px] font-semibold text-ink transition hover:bg-sand disabled:opacity-40">
+        <AppInstall className="shrink-0 rounded-full bg-[#0d0d0d] px-3.5 py-2 text-[13px] font-medium text-white transition hover:bg-[#2f2f2f] active:scale-95" />
+        <button onClick={restart} disabled={busy} className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#e5e5e5] px-3.5 py-2 text-[13px] font-medium transition hover:bg-[#f4f4f4] active:scale-95 disabled:opacity-40">
+          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
           New chat
         </button>
       </header>
 
-      {/* Transcript */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain px-4 pb-6 pt-5 md:px-6">
-        <p className="mb-6 text-[13px] text-muted">Test chat. Complaints filed here appear on the public live map.</p>
-        <div className="flex flex-col gap-5">
-          {msgs.map((m) => <Turn key={m.id} m={m} onFix={answerFix} />)}
-        </div>
-
-        {showSamples && (
-          <div className="anim-rise mt-8 flex flex-col items-end gap-2" style={{ animationDelay: "250ms" }}>
-            <p className="text-[13px] text-muted">Or send one of these</p>
-            {SAMPLES.map((s) => (
-              <button key={s} onClick={() => sendText(s)}
-                className="press max-w-[88%] bg-ivory px-4 py-3 text-left text-[15px] leading-snug text-ink transition hover:bg-sand">
-                {s}
-              </button>
-            ))}
+      {/* Conversation */}
+      <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain">
+        <div className="mx-auto w-full max-w-[760px] px-4 pb-8 pt-4 md:px-6">
+          <p className="mx-auto mb-6 w-fit rounded-full bg-[#f4f4f4] px-3.5 py-1.5 text-center text-[12.5px] text-[#5d5d5d]">Test chat · complaints filed here appear on the public live map</p>
+          <div className="flex flex-col gap-6">
+            {msgs.map((m) => <Turn key={m.id} m={m} onFix={answerFix} />)}
           </div>
-        )}
+
+          {showSamples && (
+            <div className="anim-rise mt-8" style={{ animationDelay: "250ms" }}>
+              <p className="mb-3 text-[13px] font-medium text-[#5d5d5d]">Try one of these</p>
+              <div className="flex flex-wrap gap-2">
+                {SAMPLES.map((s) => (
+                  <button key={s} onClick={() => sendText(s)}
+                    className="rounded-[20px] border border-[#e5e5e5] bg-white px-4 py-2.5 text-left text-[14.5px] leading-snug text-[#0d0d0d] transition hover:bg-[#f4f4f4] active:scale-[0.98]">
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Attach menu */}
       {attachOpen && (
         <>
-          <button aria-label="Close menu" className="anim-fade absolute inset-0 z-20 bg-ink/10" onClick={() => setAttachOpen(false)} />
-          <div className={`anim-pop absolute bottom-[calc(72px+env(safe-area-inset-bottom))] left-3 z-30 grid w-[min(330px,calc(100%-24px))] grid-cols-3 gap-px bg-ink ${MENU_SHADOW}`}>
-            <AttachBtn label="Camera" onClick={() => camRef.current?.click()} icon={<CamIcon />} />
-            <AttachBtn label="Gallery" onClick={() => galRef.current?.click()} icon={<GalleryIcon />} />
-            <AttachBtn label="Location" onClick={() => { setAttachOpen(false); setPickPin(draft.current.pin ?? null); setTimeout(() => setMapOpen(true), 60); }} icon={<PinIcon />} />
+          <button aria-label="Close menu" className="anim-fade absolute inset-0 z-20" onClick={() => setAttachOpen(false)} />
+          <div className="anim-pop absolute bottom-[calc(92px+env(safe-area-inset-bottom))] left-1/2 z-30 w-[min(728px,calc(100%-24px))] -translate-x-1/2">
+            <div className="w-[230px] rounded-2xl border border-[#e5e5e5] bg-white p-1.5 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.18)]">
+              <AttachBtn label="Take a photo" onClick={() => camRef.current?.click()} icon={<CamIcon className="h-5 w-5" />} />
+              <AttachBtn label="Photo from gallery" onClick={() => galRef.current?.click()} icon={<GalleryIcon />} />
+              <AttachBtn label="Share location" onClick={() => { setAttachOpen(false); setPickPin(draft.current.pin ?? null); setTimeout(() => setMapOpen(true), 60); }} icon={<PinIcon className="h-5 w-5" />} />
+            </div>
           </div>
         </>
       )}
       <input ref={camRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { void onPhoto(e.target.files?.[0]); e.target.value = ""; }} />
       <input ref={galRef} type="file" accept="image/*" className="hidden" onChange={(e) => { void onPhoto(e.target.files?.[0]); e.target.value = ""; }} />
 
-      {/* Composer */}
-      <div className="relative z-10 flex items-end gap-2 bg-ivory px-3 pb-[max(env(safe-area-inset-bottom),12px)] pt-3">
-        {rec ? (
-          <div className="anim-fade flex h-12 flex-1 items-center gap-3 bg-sand-light px-4">
-            <span className="h-2.5 w-2.5 animate-pulse bg-alert" />
-            <span className="tabular-nums text-[16px] font-semibold text-ink">{fmtSecs(recSecs)}</span>
-            <span className="truncate text-[14px] text-muted">Speak in any language</span>
-            <button onClick={() => void stopRec(false)} className="ml-auto text-[14px] font-semibold text-ink underline underline-offset-4 active:opacity-60">Cancel</button>
-          </div>
-        ) : (
-          <div className="flex min-h-12 flex-1 items-end bg-sand-light transition focus-within:bg-sand">
-            <button onClick={() => setAttachOpen((o) => !o)} disabled={busy} aria-label="Attach photo or location"
-              className={`grid h-12 w-12 shrink-0 place-items-center text-ink transition active:scale-90 disabled:opacity-40 ${attachOpen ? "rotate-45" : ""}`}>
-              <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="square"><path d="M12 5v14M5 12h14" /></svg>
+      {/* Composer: one rounded box, send button inside */}
+      <div className="relative z-10 bg-white px-3 pb-[max(env(safe-area-inset-bottom),10px)] pt-1 md:px-6">
+        <div className="mx-auto w-full max-w-[760px]">
+          <div className="flex min-h-[56px] items-end gap-1 rounded-[28px] border border-[#e5e5e5] bg-white p-2 shadow-[0_4px_20px_-6px_rgba(0,0,0,0.12)] transition focus-within:border-[#cfcfcf]">
+            {rec ? (
+              <div className="anim-fade flex h-10 flex-1 items-center gap-3 pl-3">
+                <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#d9461f]" />
+                <span className="tabular-nums text-[15px] font-medium">{fmtSecs(recSecs)}</span>
+                <span className="truncate text-[14px] text-[#5d5d5d]">Speak in any language</span>
+                <button onClick={() => void stopRec(false)} className="ml-auto rounded-full px-3 py-1.5 text-[14px] font-medium transition hover:bg-[#f4f4f4]">Cancel</button>
+              </div>
+            ) : (
+              <>
+                <button onClick={() => setAttachOpen((o) => !o)} disabled={busy} aria-label="Attach photo or location"
+                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-[#0d0d0d] transition hover:bg-[#f4f4f4] active:scale-90 disabled:opacity-40 ${attachOpen ? "rotate-45 bg-[#f4f4f4]" : ""}`}>
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+                </button>
+                <textarea
+                  ref={inputRef}
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendText(); } }}
+                  rows={1}
+                  enterKeyHint="send"
+                  placeholder="Describe the problem"
+                  className="max-h-[160px] min-h-10 flex-1 resize-none bg-transparent px-1 py-2 text-[16px] leading-6 text-[#0d0d0d] outline-none placeholder:text-[#8f8f8f]"
+                />
+                <button onClick={() => camRef.current?.click()} disabled={busy} aria-label="Take a photo"
+                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-[#0d0d0d] transition hover:bg-[#f4f4f4] active:scale-90 disabled:opacity-40">
+                  <CamIcon className="h-5 w-5" />
+                </button>
+              </>
+            )}
+            <button
+              onClick={() => (rec ? void stopRec() : text.trim() ? sendText() : void startRec())}
+              disabled={busy}
+              aria-label={rec ? "Send voice note" : text.trim() ? "Send" : "Record a voice note"}
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#0d0d0d] text-white transition duration-200 hover:bg-[#2f2f2f] active:scale-90 disabled:bg-[#d7d7d7]"
+            >
+              {rec || text.trim() ? <SendIcon /> : <MicIcon />}
             </button>
-            <textarea
-              ref={inputRef}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendText(); } }}
-              rows={1}
-              enterKeyHint="send"
-              placeholder="Describe the problem"
-              className="max-h-[120px] min-h-12 flex-1 resize-none bg-transparent py-3 text-[16px] leading-6 text-ink outline-none placeholder:text-muted"
-            />
-            <button onClick={() => camRef.current?.click()} disabled={busy} aria-label="Take a photo"
-              className="grid h-12 w-11 shrink-0 place-items-center text-ink transition active:scale-90 disabled:opacity-40">
-              <CamIcon className="h-[22px] w-[22px]" />
-            </button>
           </div>
-        )}
-        <button
-          onClick={() => (rec ? void stopRec() : text.trim() ? sendText() : void startRec())}
-          disabled={busy}
-          aria-label={rec ? "Send voice note" : text.trim() ? "Send" : "Record a voice note"}
-          className="grid h-12 w-12 shrink-0 place-items-center bg-ink text-ivory transition duration-200 hover:bg-forest-soft active:scale-90 disabled:opacity-40"
-        >
-          {rec || text.trim() ? <SendIcon /> : <MicIcon />}
-        </button>
+          <p className="py-2 text-center text-[12px] text-[#8f8f8f]">The AI can be wrong. Unsure cases ask you, and flagged fixes go to a person.</p>
+        </div>
       </div>
 
       {/* Location sheet */}
       {mapOpen && (
-        <div className="anim-fade absolute inset-0 z-40 flex flex-col justify-end bg-ink/50 md:items-center md:justify-center md:p-6" onClick={() => setMapOpen(false)}>
-          <div role="dialog" aria-label="Share location" className="anim-sheet w-full bg-ivory px-4 pb-[max(env(safe-area-inset-bottom),16px)] pt-4 md:max-w-[520px] md:px-5 md:pb-5" onClick={(e) => e.stopPropagation()}>
+        <div className="anim-fade absolute inset-0 z-40 flex flex-col justify-end bg-black/40 md:items-center md:justify-center md:p-6" onClick={() => setMapOpen(false)}>
+          <div role="dialog" aria-label="Share location" className="anim-sheet w-full rounded-t-[28px] bg-white px-4 pb-[max(env(safe-area-inset-bottom),16px)] pt-3 md:max-w-[520px] md:rounded-[28px] md:px-5 md:pb-5 md:pt-5" onClick={(e) => e.stopPropagation()}>
+            <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[#e5e5e5] md:hidden" />
             <div className="flex items-center justify-between gap-2">
-              <h3 className="font-display text-[34px] uppercase leading-[0.9]">Where is it?</h3>
-              <button onClick={myLocation} className="press flex h-10 items-center gap-1.5 bg-sand-light px-3 text-[14px] font-semibold text-ink transition hover:bg-sand">
+              <h3 className="text-[20px] font-semibold">Where is it?</h3>
+              <button onClick={myLocation} className="flex h-9 items-center gap-1.5 rounded-full border border-[#e5e5e5] px-3.5 text-[14px] font-medium transition hover:bg-[#f4f4f4] active:scale-95">
                 <PinIcon className="h-4 w-4" /> My location
               </button>
             </div>
-            <p className="mb-3 mt-2 text-[15px] text-muted">Tap the map where the problem is, or pick a spot in Indore.</p>
+            <p className="mb-3 mt-1 text-[14px] text-[#5d5d5d]">Tap the map where the problem is, or pick a spot in Indore.</p>
             <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {SPOTS.map((s) => (
                 <button key={s.label} onClick={() => setPickPin(s)}
-                  className={`press h-10 shrink-0 px-3.5 text-[14px] font-semibold transition ${pickPin?.label === s.label ? "bg-ink text-ivory" : "bg-sand-light text-ink hover:bg-sand"}`}>
+                  className={`h-9 shrink-0 rounded-full px-3.5 text-[14px] font-medium transition active:scale-95 ${pickPin?.label === s.label ? "bg-[#0d0d0d] text-white" : "border border-[#e5e5e5] hover:bg-[#f4f4f4]"}`}>
                   {s.label}
                 </button>
               ))}
             </div>
-            <PinPicker value={pickPin} onChange={(p) => setPickPin(p)} />
+            <div className="overflow-hidden rounded-2xl"><PinPicker value={pickPin} onChange={(p) => setPickPin(p)} /></div>
             <button disabled={!pickPin} onClick={() => pickPin && sendPin(pickPin)}
-              className="press mt-3 h-12 w-full bg-ink text-[16px] font-semibold text-ivory transition disabled:bg-sand disabled:text-muted">
+              className="mt-3 h-12 w-full rounded-full bg-[#0d0d0d] text-[15px] font-medium text-white transition hover:bg-[#2f2f2f] active:scale-[0.99] disabled:bg-[#e5e5e5] disabled:text-[#8f8f8f]">
               {pickPin ? `Send ${pickPin.label ?? "this location"}` : "Tap the map to drop a pin"}
             </button>
           </div>
@@ -402,78 +414,75 @@ export default function TryChat() {
   );
 }
 
-/* One turn of the transcript. Bot = plain type on white. Citizen = black block, right. */
+/* One message. The citizen's in a soft grey rounded bubble on the right; the bot's as clean text on the left. */
 function Turn({ m, onFix }: { m: Msg; onFix: (id: string, fixed: boolean) => void }) {
   const mine = m.from === "me";
-  const row = `anim-rise flex flex-col ${mine ? "items-end" : "items-start"}`;
-  const meta = m.at ? <span className="mt-1.5 text-[12px] tabular-nums text-muted">{mine ? "You" : "Nagrik AI"} · {m.at}</span> : null;
-  const block = "max-w-[86%] bg-ink px-4 py-3 text-[16px] leading-[1.45] text-ivory";
-  const said = "max-w-[92%] whitespace-pre-line text-[17px] leading-[1.5] text-ink md:max-w-[80%]";
+  const row = `anim-rise flex ${mine ? "justify-end" : "justify-start gap-3"}`;
+  const bubble = "max-w-[80%] rounded-[24px] bg-[#f4f4f4] px-5 py-2.5 text-[16px] leading-[1.55] text-[#0d0d0d]";
+  const avatar = <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#e5e5e5] text-[13px] font-semibold">न</span>;
+  const said = "min-w-0 max-w-[88%] whitespace-pre-line pt-1 text-[16px] leading-[1.65] text-[#0d0d0d]";
 
   if (m.type === "typing")
-    return <div className={row}><div className="flex items-center gap-3 text-[16px] text-muted"><Dots /> Checking your complaint</div></div>;
+    return <div className={row}>{avatar}<div className="flex items-center gap-2 pt-2 text-[15px] text-[#5d5d5d]"><span className="h-3 w-3 animate-pulse rounded-full bg-[#0d0d0d]" /> Checking your complaint…</div></div>;
 
   if (m.type === "image")
     return (
       <div className={row}>
         {m.url
           // eslint-disable-next-line @next/next/no-img-element
-          ? <img src={m.url} alt="Your photo" className="max-h-80 w-[min(78%,320px)] bg-sand object-cover" />
-          : <div className={block}>Photo sent</div>}
-        {meta}
+          ? <img src={m.url} alt="Your photo" className="max-h-80 w-[min(70%,300px)] rounded-[20px] bg-[#f4f4f4] object-cover" />
+          : <div className={bubble}>Photo sent</div>}
       </div>
     );
 
   if (m.type === "audio")
     return (
       <div className={row}>
-        <div className={`${block} w-[min(78%,300px)]`}>
-          {m.url ? <audio src={m.url} controls className="h-9 w-full invert" /> : null}
-          <div className="mt-1 text-[13px] text-ivory/70">Voice note · {fmtSecs(m.secs)}</div>
+        <div className={`${bubble} w-[min(78%,300px)] px-3 py-2.5`}>
+          {m.url ? <audio src={m.url} controls className="h-9 w-full" /> : null}
+          <div className="mt-1 px-2 text-[13px] text-[#5d5d5d]">Voice note · {fmtSecs(m.secs)}</div>
         </div>
-        {meta}
       </div>
     );
 
   if (m.type === "location")
     return (
       <div className={row}>
-        <div className="w-[min(78%,300px)] bg-ink text-ivory">
-          <div className="relative h-24 bg-forest-soft">
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[70%]"><PinIcon className="h-8 w-8 text-ivory" /></div>
+        <div className="w-[min(78%,280px)] overflow-hidden rounded-[20px] bg-[#f4f4f4]">
+          <div className="relative h-24 bg-[#e9e9e9]">
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[70%]"><PinIcon className="h-8 w-8 text-[#0d0d0d]" /></div>
           </div>
           <div className="px-4 pb-3 pt-2.5">
-            <div className="text-[16px] font-semibold">{m.pin.label ?? "Pinned location"}</div>
-            <div className="text-[13px] tabular-nums text-ivory/70">{m.pin.lat.toFixed(4)}, {m.pin.lng.toFixed(4)}</div>
+            <div className="text-[15px] font-semibold">{m.pin.label ?? "Pinned location"}</div>
+            <div className="text-[13px] tabular-nums text-[#5d5d5d]">{m.pin.lat.toFixed(4)}, {m.pin.lng.toFixed(4)}</div>
           </div>
         </div>
-        {meta}
       </div>
     );
 
   if (m.type === "fix")
     return (
       <div className={row}>
-        <div className="w-[min(92%,400px)] bg-ivory">
+        {avatar}
+        <div className="w-[min(88%,420px)] overflow-hidden rounded-[24px] border border-[#e5e5e5] bg-white">
           {m.afterUrl
             // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={m.afterUrl} alt="The officer's photo after the fix" className="aspect-[4/3] w-full bg-sand object-cover" />
+            ? <img src={m.afterUrl} alt="The officer's photo after the fix" className="aspect-[4/3] w-full bg-[#f4f4f4] object-cover" />
             : null}
-          <div className="px-4 py-4">
-            <div className="font-display text-[30px] uppercase leading-[0.9]">{m.publicId} marked fixed</div>
-            <p className="mt-2 text-[15px] leading-snug">The department&apos;s photo passed our check: same spot, taken after your complaint.{m.reason ? ` ${m.reason}` : ""}</p>
-            <p className="mt-3 text-[17px] font-semibold">Is it really fixed? क्या सच में ठीक हुआ?</p>
+          <div className="p-5">
+            <div className="text-[18px] font-semibold">{m.publicId} is marked fixed</div>
+            <p className="mt-1.5 text-[15px] leading-relaxed text-[#3d3d3d]">The department&apos;s photo passed our check: same spot, taken after your complaint.{m.reason ? ` ${m.reason}` : ""}</p>
+            <p className="mt-3 text-[16px] font-semibold">Is it really fixed? क्या सच में ठीक हुआ?</p>
             {m.answered ? (
-              <p className="mt-2 text-[15px] text-muted">You answered: {m.answered === "yes" ? "Yes, fixed" : "Not fixed"}</p>
+              <p className="mt-2 text-[15px] text-[#5d5d5d]">You answered: {m.answered === "yes" ? "Yes, fixed" : "Not fixed"}</p>
             ) : (
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                <button onClick={() => onFix(m.publicId, true)} className="press h-12 bg-ink text-[16px] font-semibold text-ivory hover:bg-forest-soft">Yes, fixed</button>
-                <button onClick={() => onFix(m.publicId, false)} className="press h-12 bg-sand text-[16px] font-semibold text-ink hover:bg-[#d6d6d3]">Not fixed</button>
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                <button onClick={() => onFix(m.publicId, true)} className="h-11 rounded-full bg-[#0d0d0d] text-[15px] font-medium text-white transition hover:bg-[#2f2f2f] active:scale-[0.98]">Yes, fixed</button>
+                <button onClick={() => onFix(m.publicId, false)} className="h-11 rounded-full border border-[#e5e5e5] text-[15px] font-medium transition hover:bg-[#f4f4f4] active:scale-[0.98]">Not fixed</button>
               </div>
             )}
           </div>
         </div>
-        {meta}
       </div>
     );
 
@@ -482,60 +491,63 @@ function Turn({ m, onFix }: { m: Msg; onFix: (id: string, fixed: boolean) => voi
     const info = o.category ? CATEGORY_INFO[o.category] : undefined;
     const due = o.slaDueAt ? new Date(o.slaDueAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : null;
     if (o.kind !== "created")
-      return <div className={row}><div className={said}>{md(o.reply)}{o.kind === "duplicate" && <MapLink id={o.publicId} />}</div>{meta}</div>;
+      return <div className={row}>{avatar}<div className={said}>{md(o.reply)}{o.kind === "duplicate" && <MapLink id={o.publicId} />}</div></div>;
     return (
       <div className={row}>
-        {/* The ticket: the complaint's number is the headline */}
-        <div className="w-[min(92%,400px)] bg-ink text-ivory">
-          <div className="px-4 pb-4 pt-4">
-            <div className="text-[13px] text-ivory/70">Complaint filed</div>
-            <div className="mt-1 font-display text-[64px] uppercase leading-[0.85] tabular-nums">{o.publicId}</div>
-            <div className="mt-3 font-display text-[26px] uppercase leading-[0.95]">{info?.label ?? o.category}</div>
-            <div className="text-[14px] text-ivory/70">{info?.hi}</div>
-          </div>
-          <div className="bg-forest-soft px-4 py-4">
-            <p className="text-[15px] leading-snug">{o.reply.split("\n")[1] ?? ""}</p>
-            <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-[14px]">
+        {avatar}
+        <div className="min-w-0 flex-1">
+          <p className="pt-1 text-[16px] leading-[1.65]">Your complaint is filed. Here&apos;s your ticket.</p>
+          <div className="mt-3 w-full max-w-[460px] overflow-hidden rounded-[24px] border border-[#e5e5e5] bg-white">
+            <div className="flex items-start justify-between gap-3 p-5">
+              <div className="min-w-0">
+                <div className="text-[13px] font-medium text-[#5d5d5d]">Complaint</div>
+                <div className="text-[30px] font-semibold leading-tight tracking-[-0.01em] tabular-nums">{o.publicId}</div>
+              </div>
+              <span className="mt-1 shrink-0 rounded-full bg-[#e7f6f0] px-3 py-1 text-[13px] font-medium text-[#0b7a5c]">Open</span>
+            </div>
+            <div className="px-5">
+              <div className="text-[17px] font-semibold">{info?.label ?? o.category} <span className="font-normal text-[#5d5d5d]">· {info?.hi}</span></div>
+              <p className="mt-1 text-[15px] leading-relaxed text-[#3d3d3d]">{o.reply.split("\n")[1] ?? ""}</p>
+            </div>
+            <dl className="m-3 mt-4 grid grid-cols-2 gap-x-4 gap-y-3 rounded-[18px] bg-[#f7f7f7] p-4 text-[14px]">
               <Fact k="Ward" v={o.wardNo ? `${o.wardNo} · ${o.wardName}` : o.wardName ?? "—"} />
               <Fact k="Department" v={o.department ?? "—"} />
               <Fact k="Fix by" v={due ?? "—"} />
-              <Fact k="Status" v="Open" />
+              <Fact k="Updates" v="Here and on the map" />
             </dl>
+            <MapLink id={o.publicId} card />
           </div>
-          <MapLink id={o.publicId} card />
         </div>
-        {meta}
       </div>
     );
   }
-  if (mine) return <div className={row}><div className={`${block} whitespace-pre-line`}>{md(m.text)}</div>{meta}</div>;
-  return <div className={row}><div className={said}>{md(m.text)}</div>{meta}</div>;
+  if (mine) return <div className={row}><div className={`${bubble} whitespace-pre-line`}>{md(m.text)}</div></div>;
+  return <div className={row}>{avatar}<div className={said}>{md(m.text)}</div></div>;
 }
 
 function MapLink({ id, card }: { id?: string; card?: boolean }) {
   return (
     <Link href={`/map${id ? `?focus=${id}` : ""}`}
       className={card
-        ? "group flex items-center justify-between bg-ivory px-4 py-3.5 text-[15px] font-semibold text-ink transition hover:bg-sand-light"
-        : "mt-2 block text-[15px] font-semibold text-ink underline underline-offset-4"}>
-      See it on the live map <span aria-hidden className="transition group-hover:translate-x-1">→</span>
+        ? "group mx-3 mb-3 flex h-11 items-center justify-center gap-1.5 rounded-full border border-[#e5e5e5] text-[15px] font-medium transition hover:bg-[#f4f4f4]"
+        : "mt-2 inline-flex items-center gap-1 rounded-full border border-[#e5e5e5] px-3.5 py-1.5 text-[14px] font-medium transition hover:bg-[#f4f4f4]"}>
+      See it on the live map <span aria-hidden className="transition group-hover:translate-x-0.5">→</span>
     </Link>
   );
 }
 function Fact({ k, v }: { k: string; v: string }) {
-  return <div className="min-w-0"><dt className="text-[13px] text-ivory/65">{k}</dt><dd className="font-semibold leading-snug">{v}</dd></div>;
+  return <div className="min-w-0"><dt className="text-[12.5px] text-[#5d5d5d]">{k}</dt><dd className="font-medium leading-snug">{v}</dd></div>;
 }
 function AttachBtn({ icon, label, onClick }: { icon: React.ReactNode; label: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} className="flex flex-col items-center gap-2 bg-ivory py-4 text-ink transition hover:bg-sand-light active:scale-95">
+    <button onClick={onClick} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[14.5px] font-medium transition hover:bg-[#f4f4f4] active:scale-[0.98]">
       {icon}
-      <span className="text-[14px] font-semibold">{label}</span>
+      {label}
     </button>
   );
 }
-const Dots = () => <span className="flex gap-1">{[0, 1, 2].map((i) => <span key={i} className="h-1.5 w-1.5 animate-pulse bg-ink" style={{ animationDelay: `${i * 120}ms` }} />)}</span>;
-const MicIcon = () => <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z" /></svg>;
-const SendIcon = () => <svg viewBox="0 0 24 24" className="h-6 w-6 translate-x-0.5" fill="currentColor"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z" /></svg>;
+const MicIcon = () => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2Z" /></svg>;
+const SendIcon = () => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg>;
 const CamIcon = ({ className = "h-6 w-6" }: { className?: string }) => <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>;
-const GalleryIcon = () => <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3" /><path d="m4 17 5-5 4 4 3-3 4 4" /><circle cx="15.5" cy="9" r="1.5" /></svg>;
+const GalleryIcon = () => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3" /><path d="m4 17 5-5 4 4 3-3 4 4" /><circle cx="15.5" cy="9" r="1.5" /></svg>;
 const PinIcon = ({ className = "h-6 w-6" }: { className?: string }) => <svg viewBox="0 0 24 24" className={className} fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z" /></svg>;

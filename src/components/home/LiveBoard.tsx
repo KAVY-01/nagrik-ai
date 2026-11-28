@@ -4,21 +4,24 @@ import Link from "next/link";
 import { CATEGORY_INFO } from "@/lib/categories";
 import type { PublicComplaint } from "@/app/api/public/complaints/route";
 
+// One clear status per complaint, in plain words.
 const STATUS: Record<string, { label: string; cls: string }> = {
-  open: { label: "Open", cls: "bg-sand text-ink" },
-  needs_confirmation: { label: "Checking", cls: "bg-sand text-ink" },
-  in_progress: { label: "Working", cls: "bg-sand text-ink" },
-  resolved_pending: { label: "Fixed?", cls: "bg-sand text-ink" },
-  closed: { label: "Closed", cls: "bg-forest-soft text-ivory" },
-  flagged: { label: "Flagged", cls: "bg-alert text-ivory" },
-  needs_review: { label: "Review", cls: "bg-sand text-ink" },
+  open: { label: "Open", cls: "bg-[#f4f4f4] text-[#3d3d3d]" },
+  needs_confirmation: { label: "Open", cls: "bg-[#f4f4f4] text-[#3d3d3d]" },
+  needs_review: { label: "Open", cls: "bg-[#f4f4f4] text-[#3d3d3d]" },
+  in_progress: { label: "Being fixed", cls: "bg-[#eef4ff] text-[#1d4ed8]" },
+  resolved_pending: { label: "Awaiting confirmation", cls: "bg-[#fff4e5] text-[#a15c07]" },
+  closed: { label: "Fixed", cls: "bg-[#e7f6f0] text-[#0b7a5c]" },
+  flagged: { label: "Fix rejected", cls: "bg-[#fdecea] text-[#b42318]" },
 };
+const OVERDUE = { label: "Overdue", cls: "bg-[#fdecea] text-[#b42318]" };
+
 const ago = (iso: string) => {
   const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
   return m < 60 ? `${Math.max(m, 1)} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`;
 };
 
-/** The live thing: real complaints from the database, set like a departure board. Tap a row to open it. */
+/** Real complaints from the database as a clean list: what, where, when, status. Tap a row for details. */
 export default function LiveBoard() {
   const [rows, setRows] = useState<PublicComplaint[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -28,59 +31,79 @@ export default function LiveBoard() {
     let alive = true;
     const load = () => fetch("/api/public/complaints", { cache: "no-store" })
       .then((r) => r.json())
-      .then((d) => { if (alive && Array.isArray(d.complaints)) setRows(d.complaints.slice(0, 9)); else if (alive) setFailed(true); })
+      .then((d) => { if (alive && Array.isArray(d.complaints)) setRows(d.complaints.slice(0, 6)); else if (alive) setFailed(true); })
       .catch(() => alive && setFailed(true));
     load();
     const id = setInterval(load, 30_000);
     return () => { alive = false; clearInterval(id); };
   }, []);
 
-  const list = rows ?? [];
-  const openId = open ?? list[Math.min(3, list.length - 1)]?.public_id ?? null;
-
   return (
-    <div data-ui className="overflow-hidden bg-ink">
-      <ul className="flex flex-col gap-1" aria-live="polite">
-        {rows === null && !failed && Array.from({ length: 6 }, (_, i) => (
-          <li key={i} className="h-16 bg-[#1c1c1c] lg:h-[72px]" />
+    <div className="overflow-hidden rounded-3xl border border-[#e5e5e5] bg-white">
+      <ul aria-live="polite">
+        {rows === null && !failed && Array.from({ length: 4 }, (_, i) => (
+          <li key={i} className="flex items-center gap-4 border-b border-[#f0f0f0] px-5 py-4 last:border-0">
+            <span className="h-10 w-10 animate-pulse rounded-full bg-[#f4f4f4]" />
+            <span className="h-4 w-1/2 animate-pulse rounded-full bg-[#f4f4f4]" />
+          </li>
         ))}
         {failed && (
-          <li className="t-body bg-forest px-5 py-6 text-sand-light">
-            The live board couldn&apos;t load right now. <Link href="/map" className="underline underline-offset-4">Open the map</Link>.
+          <li className="px-5 py-6 text-[15px] text-[#5d5d5d]">
+            Couldn&apos;t load complaints right now. <Link href="/map" className="font-medium text-[#0d0d0d] underline underline-offset-4">Open the map</Link>
           </li>
         )}
-        {list.map((c) => {
+        {rows?.length === 0 && <li className="px-5 py-6 text-[15px] text-[#5d5d5d]">No open complaints right now.</li>}
+        {rows?.map((c) => {
           const info = CATEGORY_INFO[c.category];
-          const st = c.overdue ? { label: "Overdue", cls: "bg-alert text-ivory" } : STATUS[c.status] ?? STATUS.open;
-          const isOpen = c.public_id === openId;
+          const st = c.overdue ? OVERDUE : STATUS[c.status] ?? STATUS.open;
+          const isOpen = c.public_id === open;
+          const where = [c.ward_no ? `Ward ${c.ward_no}` : null, c.ward_name].filter(Boolean).join(", ");
           return (
-            <li key={c.public_id}>
-              <button
-                onClick={() => setOpen(c.public_id)}
-                aria-expanded={isOpen}
-                className={`press grid w-full grid-cols-[1fr_auto] items-center gap-x-4 px-4 text-left lg:grid-cols-12 lg:px-5 ${isOpen ? "bg-ivory py-5 text-ink lg:min-h-[216px] lg:items-start lg:py-6" : "h-16 bg-[#1c1c1c] text-ivory hover:bg-forest-soft lg:h-[72px]"}`}
-              >
-                <span className={"disp truncate text-[clamp(24px,2.4vw,36px)] lg:col-span-4"}>
-                  {info?.label ?? c.category}
+            <li key={c.public_id} className="border-b border-[#f0f0f0] last:border-0">
+              <button onClick={() => setOpen(isOpen ? null : c.public_id)} aria-expanded={isOpen}
+                className="flex w-full items-center gap-4 px-4 py-4 text-left transition hover:bg-[#fafafa] md:px-5">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#f4f4f4]" aria-hidden>
+                  <CatIcon cat={c.category} />
                 </span>
-                <span className="hidden tabular-nums lg:col-span-2 lg:block t-body">{c.public_id}</span>
-                <span className="hidden truncate lg:col-span-2 lg:block t-body">Ward {c.ward_no ?? "—"}</span>
-                <span className="hidden truncate lg:col-span-3 lg:block t-body">{c.department ?? "—"}</span>
-                <span className={`justify-self-end px-3 py-1.5 t-small font-semibold lg:col-span-1 ${st.cls}`}>{st.label}</span>
-                {isOpen && (
-                  <span className="t-body col-span-2 mt-3 block leading-relaxed lg:col-span-12 lg:mt-5 lg:max-w-3xl">
-                    {c.summary_en}
-                    <span className="mt-1 block">
-                      {c.public_id} · Ward {c.ward_no} {c.ward_name ? `(${c.ward_name})` : ""} · {c.department} · reported {ago(c.created_at)}
-                      {c.upvotes > 0 ? ` · ${c.upvotes + 1} people reported it` : ""}
-                    </span>
-                  </span>
-                )}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[16px] font-medium">{info?.label ?? c.category}</span>
+                  <span className="block truncate text-[14px] text-[#5d5d5d]">{where || "Indore"} · {ago(c.created_at)}</span>
+                </span>
+                <span className={`shrink-0 rounded-full px-3 py-1 text-[13px] font-medium ${st.cls}`}>{st.label}</span>
               </button>
+              {isOpen && (
+                <div className="anim-fade px-4 pb-5 pl-[72px] text-[15px] leading-relaxed md:px-5 md:pl-[76px]">
+                  <p>{c.summary_en}</p>
+                  <p className="mt-1 text-[14px] text-[#5d5d5d]">
+                    {c.public_id} · Sent to {c.department ?? "the zonal office"}{c.upvotes > 0 ? ` · ${c.upvotes + 1} people reported it` : ""}
+                  </p>
+                  <Link href={`/map?focus=${c.public_id}`} className="mt-3 inline-flex rounded-full border border-[#e5e5e5] px-3.5 py-1.5 text-[14px] font-medium transition hover:bg-[#f4f4f4]">Show on map →</Link>
+                </div>
+              )}
             </li>
           );
         })}
       </ul>
     </div>
+  );
+}
+
+/** Simple line icon per problem type. */
+function CatIcon({ cat }: { cat: string }) {
+  const d: Record<string, string> = {
+    pothole_road: "M3 18h18M6 14l3-6h6l3 6M10 14h4",
+    garbage_dump: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",
+    dustbin_overflow: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13",
+    garbage_vehicle: "M3 16V7h11v9M14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
+    streetlight: "M12 21V9M8 9h8l-1-4H9L8 9Z",
+    water_leak: "M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z",
+    sewer_drainage: "M4 12h16M4 12a8 8 0 0 0 16 0M8 12v4M12 12v6M16 12v4",
+    public_toilet: "M8 4h8v6H8zM6 10h12l-2 10H8L6 10Z",
+    dead_animal: "M4 14c3-4 13-4 16 0M7 14v4M17 14v4M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
+  };
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d[cat] ?? "M12 3 2 20h20L12 3ZM12 10v4M12 17h.01"} />
+    </svg>
   );
 }
