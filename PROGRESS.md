@@ -28,7 +28,7 @@ Team: Kavy + Sid (team size: confirm on dashboard).
 - [x] Privacy blur: faces + number plates on every public photo (map card, citizen's after photo); no blurred copy → no photo
 - [x] Web form rate limit: 6 per 10 min, 30 per day per IP
 - [x] README (architecture diagram, sourced problem, evidence), DEMO.md (3-minute script)
-- [ ] **Kavy: send "hi" to +1 555-174-0332** to confirm the bot replies with the new token
+- [x] Bot confirmed working with the long-lived token (28 Nov, 11:40)
 - [x] Reused-photo check: officer fix photos fingerprinted; reuse → flagged (eval/FIXCHECK-INDORE.md)
 - [x] Installable web app + Android "Share → Nagrik AI" from the gallery (manifest share_target + public/sw.js → /try). iPhone can't do this for web apps.
 - [ ] **Kavy/Sid: test on a real Android phone:** open the site in Chrome → Install app (or ⋮ → Add to Home screen) → Gallery → Share → Nagrik AI
@@ -91,3 +91,4 @@ Stack: Next.js on Vercel · Supabase (Mumbai) · Gemini Flash · Twilio WhatsApp
 - 28 Nov: Privacy blur (Gemini finds faces/plates, sharp pixelates; tested on Hyderabad photos, plates unreadable) wired into filing, fix upload, map card and citizen view. Per-IP rate limit on web form (migration 004). README rewritten for judges + DEMO.md.
 - 28 Nov: Tested our AI fix check on Smart City Indore's before/after photos (eval/FIXCHECK-INDORE.md): AI 'same place' unreliable alone; site reuses one after photo for two streets → added photo fingerprint reuse check (migration 005).
 - 28 Nov: Share-from-gallery on Android (installable app, service worker catches the shared photo, opens it in the chat; photo stays on the phone until sent). Tested in headless Chrome: installable, no manifest errors, photo + text arrive in chat.
+- 28 Nov: Welcome message: namaste emoji removed, full Hindi version added (WhatsApp + /try).
