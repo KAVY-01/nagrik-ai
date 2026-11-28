@@ -273,113 +273,189 @@ export default function TryChat() {
     setMsgs(welcome());
   };
 
-  const showSamples = msgs.length === 1 && !busy;
+  // Where the citizen is in the flow: describe → location → ticket
+  const described = msgs.some((m) => m.from === "me" && (m.type === "text" || m.type === "image" || m.type === "audio"));
+  const located = msgs.some((m) => m.type === "location");
+  const filed = msgs.some((m) => m.type === "result" && m.out.kind === "created");
+  const stepNow = filed ? 3 : !described ? 0 : !located ? 1 : 2;
+  const STEPS = [
+    ["Describe the problem", "Photo, voice note or text"],
+    ["Share the location", "Tap ＋ → Share location"],
+    ["Get your ticket", busy ? "Filing it now…" : "Ward, department and fix-by time"],
+  ] as const;
+  const empty = msgs.length === 1 && !busy && !rec;
+
+  const composer = (
+    <div className="w-full">
+      <div className="flex min-h-[56px] items-end gap-1 rounded-[28px] border border-[#e5e5e5] bg-white p-2 shadow-[0_4px_20px_-6px_rgba(0,0,0,0.12)] transition focus-within:border-[#cfcfcf]">
+        {rec ? (
+          <div className="anim-fade flex h-10 flex-1 items-center gap-3 pl-3">
+            <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#d9461f]" />
+            <span className="tabular-nums text-[15px] font-medium">{fmtSecs(recSecs)}</span>
+            <span className="truncate text-[14px] text-[#5d5d5d]">Speak in any language</span>
+            <button onClick={() => void stopRec(false)} className="ml-auto rounded-full px-3 py-1.5 text-[14px] font-medium transition hover:bg-[#f4f4f4]">Cancel</button>
+          </div>
+        ) : (
+          <>
+            <button onClick={() => setAttachOpen((o) => !o)} disabled={busy} aria-label="Attach photo or location"
+              className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-[#0d0d0d] transition hover:bg-[#f4f4f4] active:scale-90 disabled:opacity-40 ${attachOpen ? "rotate-45 bg-[#f4f4f4]" : ""}`}>
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+            </button>
+            <textarea
+              ref={inputRef}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendText(); } }}
+              rows={1}
+              enterKeyHint="send"
+              placeholder={stepNow === 1 ? "Tap ＋ to share the location" : "Describe the problem"}
+              className="max-h-[160px] min-h-10 flex-1 resize-none bg-transparent px-1 py-2 text-[16px] leading-6 text-[#0d0d0d] outline-none placeholder:text-[#8f8f8f]"
+            />
+            <button onClick={() => camRef.current?.click()} disabled={busy} aria-label="Take a photo"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-[#0d0d0d] transition hover:bg-[#f4f4f4] active:scale-90 disabled:opacity-40">
+              <CamIcon className="h-5 w-5" />
+            </button>
+          </>
+        )}
+        <button
+          onClick={() => (rec ? void stopRec() : text.trim() ? sendText() : void startRec())}
+          disabled={busy}
+          aria-label={rec ? "Send voice note" : text.trim() ? "Send" : "Record a voice note"}
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#0d0d0d] text-white transition duration-200 hover:bg-[#2f2f2f] active:scale-90 disabled:bg-[#d7d7d7]"
+        >
+          {rec || text.trim() ? <SendIcon /> : <MicIcon />}
+        </button>
+      </div>
+    </div>
+  );
+
+  const samples = (
+    <div className="flex flex-wrap justify-center gap-2">
+      {SAMPLES.map((s) => (
+        <button key={s} onClick={() => sendText(s)}
+          className="rounded-full border border-[#e5e5e5] bg-white px-4 py-2 text-left text-[14px] leading-snug text-[#3d3d3d] transition hover:bg-[#f4f4f4] active:scale-[0.98]">
+          {s}
+        </button>
+      ))}
+    </div>
+  );
 
   return (
-    <div data-ui className="gpt app-screen relative flex h-full flex-col overflow-hidden bg-white text-[#0d0d0d]">
-      {/* Header */}
-      <header className="relative z-10 flex items-center gap-2 bg-white px-3 pb-2 pt-[max(env(safe-area-inset-top),10px)]">
-        <Link href="/" className="grid h-10 w-10 place-items-center rounded-full text-[#0d0d0d] transition hover:bg-[#f4f4f4] active:scale-95" aria-label="Home">
-          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+    <div data-ui className="gpt app-screen relative flex h-full overflow-hidden bg-white text-[#0d0d0d]">
+      {/* Sidebar (laptops): who this is, and where you are in the 3 steps */}
+      <aside className="hidden w-[272px] shrink-0 flex-col bg-[#f9f9f9] p-3 lg:flex">
+        <Link href="/" className="flex items-center gap-2.5 rounded-lg px-2 py-2 transition hover:bg-[#ececec]">
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-[#0d0d0d] text-[14px] font-semibold text-white">न</span>
+          <span className="text-[16px] font-semibold">Nagrik AI</span>
         </Link>
-        <div className="min-w-0 flex-1">
-          <div className="truncate text-[17px] font-semibold leading-tight">Nagrik AI</div>
-          <div className="flex items-center gap-1.5 truncate text-[13px] text-[#5d5d5d]">
-            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${busy || rec ? "bg-[#d9461f]" : "bg-[#10a37f]"}`} />
-            {busy ? "Checking your complaint…" : rec ? "Listening…" : "Indore · replies in seconds"}
-          </div>
-        </div>
-        <AppInstall className="shrink-0 rounded-full bg-[#0d0d0d] px-3.5 py-2 text-[13px] font-medium text-white transition hover:bg-[#2f2f2f] active:scale-95" />
-        <button onClick={restart} disabled={busy} className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#e5e5e5] px-3.5 py-2 text-[13px] font-medium transition hover:bg-[#f4f4f4] active:scale-95 disabled:opacity-40">
-          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
-          New chat
+        <button onClick={restart} disabled={busy} className="mt-2 flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[15px] transition hover:bg-[#ececec] disabled:opacity-40">
+          <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+          New complaint
         </button>
-      </header>
 
-      {/* Conversation */}
-      <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain">
-        <div className="mx-auto w-full max-w-[760px] px-4 pb-8 pt-4 md:px-6">
-          <p className="mx-auto mb-6 w-fit rounded-full bg-[#f4f4f4] px-3.5 py-1.5 text-center text-[12.5px] text-[#5d5d5d]">Test chat · complaints filed here appear on the public live map</p>
-          <div className="flex flex-col gap-6">
-            {msgs.map((m) => <Turn key={m.id} m={m} onFix={answerFix} />)}
+        <div className="mt-6 px-3 text-[13px] font-medium text-[#8f8f8f]">Your complaint</div>
+        <ol className="mt-2 grid gap-1">
+          {STEPS.map(([t, d], i) => {
+            const done = i < stepNow || (i === 2 && filed);
+            const now = i === stepNow && !filed;
+            return (
+              <li key={t} className={`flex gap-3 rounded-lg px-3 py-2.5 ${now ? "bg-[#ececec]" : ""}`}>
+                <span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[12px] font-semibold ${done ? "bg-[#10a37f] text-white" : now ? "bg-[#0d0d0d] text-white" : "bg-[#e5e5e5] text-[#5d5d5d]"}`}>
+                  {done ? <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg> : i + 1}
+                </span>
+                <span className="min-w-0">
+                  <span className={`block text-[14.5px] ${now ? "font-semibold" : done ? "text-[#5d5d5d]" : "text-[#5d5d5d]"}`}>{t}</span>
+                  <span className="block text-[13px] text-[#8f8f8f]">{d}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+
+        <div className="mt-auto grid gap-1">
+          <Link href="/map" className="rounded-lg px-3 py-2.5 text-[14.5px] transition hover:bg-[#ececec]">See the live map</Link>
+          <Link href="/" className="rounded-lg px-3 py-2.5 text-[14.5px] transition hover:bg-[#ececec]">About Nagrik AI</Link>
+          <p className="px-3 pb-1 pt-2 text-[12.5px] leading-snug text-[#8f8f8f]">Test chat. Complaints filed here appear on the public live map.</p>
+        </div>
+      </aside>
+
+      {/* Main */}
+      <div className="relative flex min-w-0 flex-1 flex-col">
+        <header className="relative z-10 flex items-center gap-2 bg-white px-3 pb-2 pt-[max(env(safe-area-inset-top),10px)] lg:px-5">
+          <Link href="/" className="grid h-10 w-10 place-items-center rounded-full text-[#0d0d0d] transition hover:bg-[#f4f4f4] active:scale-95 lg:hidden" aria-label="Home">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
+          </Link>
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-[17px] font-semibold leading-tight">Report a civic problem</div>
+            <div className="flex items-center gap-1.5 truncate text-[13px] text-[#5d5d5d]">
+              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${busy || rec ? "bg-[#d9461f]" : "bg-[#10a37f]"}`} />
+              {busy ? "Checking your complaint…" : rec ? "Listening…" : "Nagrik AI · Indore · replies in seconds"}
+            </div>
           </div>
+          <AppInstall className="shrink-0 rounded-full bg-[#0d0d0d] px-3.5 py-2 text-[13px] font-medium text-white transition hover:bg-[#2f2f2f] active:scale-95" />
+          <button onClick={restart} disabled={busy} className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#e5e5e5] px-3.5 py-2 text-[13px] font-medium transition hover:bg-[#f4f4f4] active:scale-95 disabled:opacity-40 lg:hidden">
+            New
+          </button>
+        </header>
 
-          {showSamples && (
-            <div className="anim-rise mt-8" style={{ animationDelay: "250ms" }}>
-              <p className="mb-3 text-[13px] font-medium text-[#5d5d5d]">Try one of these</p>
-              <div className="flex flex-wrap gap-2">
-                {SAMPLES.map((s) => (
-                  <button key={s} onClick={() => sendText(s)}
-                    className="rounded-[20px] border border-[#e5e5e5] bg-white px-4 py-2.5 text-left text-[14.5px] leading-snug text-[#0d0d0d] transition hover:bg-[#f4f4f4] active:scale-[0.98]">
-                    {s}
-                  </button>
-                ))}
+        {/* Phone: the 3 steps as a slim bar */}
+        <div className="flex gap-1.5 px-4 pb-2 lg:hidden" aria-label={`Step ${Math.min(stepNow + 1, 3)} of 3`}>
+          {STEPS.map(([t], i) => {
+            const done = i < stepNow || (i === 2 && filed);
+            return (
+              <div key={t} className="min-w-0 flex-1">
+                <div className={`h-1 rounded-full ${done ? "bg-[#10a37f]" : i === stepNow ? "bg-[#0d0d0d]" : "bg-[#e5e5e5]"}`} />
+                <div className={`mt-1 truncate text-[11.5px] ${i === stepNow && !filed ? "font-medium text-[#0d0d0d]" : "text-[#8f8f8f]"}`}>{t}</div>
+              </div>
+            );
+          })}
+        </div>
+
+        {empty ? (
+          /* First second: one question, one box, examples */
+          <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 pb-10">
+            <div className="w-full max-w-[720px] text-center">
+              <h1 className="text-[clamp(26px,4vw,34px)] font-semibold tracking-[-0.02em]">What&apos;s the problem?</h1>
+              <p className="mt-2 text-[16px] text-[#5d5d5d]">Send a photo, a voice note or a message. Then share where it is.</p>
+              <p className="mt-0.5 text-[15px] text-[#8f8f8f]">फोटो, वॉइस नोट या मैसेज भेजें, फिर लोकेशन शेयर करें।</p>
+              <div className="mt-8">{composer}</div>
+              <p className="mb-3 mt-8 text-[13px] font-medium text-[#8f8f8f]">Or try an example</p>
+              {samples}
+            </div>
+          </div>
+        ) : (
+          <>
+            <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain">
+              <div className="mx-auto w-full max-w-[760px] px-4 pb-8 pt-4 md:px-6">
+                <div className="flex flex-col gap-6">
+                  {msgs.map((m) => <Turn key={m.id} m={m} onFix={answerFix} />)}
+                </div>
               </div>
             </div>
-          )}
-        </div>
-      </div>
-
-      {/* Attach menu */}
-      {attachOpen && (
-        <>
-          <button aria-label="Close menu" className="anim-fade absolute inset-0 z-20" onClick={() => setAttachOpen(false)} />
-          <div className="anim-pop absolute bottom-[calc(92px+env(safe-area-inset-bottom))] left-1/2 z-30 w-[min(728px,calc(100%-24px))] -translate-x-1/2">
-            <div className="w-[230px] rounded-2xl border border-[#e5e5e5] bg-white p-1.5 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.18)]">
-              <AttachBtn label="Take a photo" onClick={() => camRef.current?.click()} icon={<CamIcon className="h-5 w-5" />} />
-              <AttachBtn label="Photo from gallery" onClick={() => galRef.current?.click()} icon={<GalleryIcon />} />
-              <AttachBtn label="Share location" onClick={() => { setAttachOpen(false); setPickPin(draft.current.pin ?? null); setTimeout(() => setMapOpen(true), 60); }} icon={<PinIcon className="h-5 w-5" />} />
-            </div>
-          </div>
-        </>
-      )}
-      <input ref={camRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { void onPhoto(e.target.files?.[0]); e.target.value = ""; }} />
-      <input ref={galRef} type="file" accept="image/*" className="hidden" onChange={(e) => { void onPhoto(e.target.files?.[0]); e.target.value = ""; }} />
-
-      {/* Composer: one rounded box, send button inside */}
-      <div className="relative z-10 bg-white px-3 pb-[max(env(safe-area-inset-bottom),10px)] pt-1 md:px-6">
-        <div className="mx-auto w-full max-w-[760px]">
-          <div className="flex min-h-[56px] items-end gap-1 rounded-[28px] border border-[#e5e5e5] bg-white p-2 shadow-[0_4px_20px_-6px_rgba(0,0,0,0.12)] transition focus-within:border-[#cfcfcf]">
-            {rec ? (
-              <div className="anim-fade flex h-10 flex-1 items-center gap-3 pl-3">
-                <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#d9461f]" />
-                <span className="tabular-nums text-[15px] font-medium">{fmtSecs(recSecs)}</span>
-                <span className="truncate text-[14px] text-[#5d5d5d]">Speak in any language</span>
-                <button onClick={() => void stopRec(false)} className="ml-auto rounded-full px-3 py-1.5 text-[14px] font-medium transition hover:bg-[#f4f4f4]">Cancel</button>
+            <div className="relative z-10 bg-white px-3 pb-[max(env(safe-area-inset-bottom),10px)] pt-1 md:px-6">
+              <div className="mx-auto w-full max-w-[760px]">
+                {composer}
+                <p className="py-2 text-center text-[12px] text-[#8f8f8f]">The AI can be wrong. Unsure cases ask you, and flagged fixes go to a person.</p>
               </div>
-            ) : (
-              <>
-                <button onClick={() => setAttachOpen((o) => !o)} disabled={busy} aria-label="Attach photo or location"
-                  className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-[#0d0d0d] transition hover:bg-[#f4f4f4] active:scale-90 disabled:opacity-40 ${attachOpen ? "rotate-45 bg-[#f4f4f4]" : ""}`}>
-                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
-                </button>
-                <textarea
-                  ref={inputRef}
-                  value={text}
-                  onChange={(e) => setText(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendText(); } }}
-                  rows={1}
-                  enterKeyHint="send"
-                  placeholder="Describe the problem"
-                  className="max-h-[160px] min-h-10 flex-1 resize-none bg-transparent px-1 py-2 text-[16px] leading-6 text-[#0d0d0d] outline-none placeholder:text-[#8f8f8f]"
-                />
-                <button onClick={() => camRef.current?.click()} disabled={busy} aria-label="Take a photo"
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-[#0d0d0d] transition hover:bg-[#f4f4f4] active:scale-90 disabled:opacity-40">
-                  <CamIcon className="h-5 w-5" />
-                </button>
-              </>
-            )}
-            <button
-              onClick={() => (rec ? void stopRec() : text.trim() ? sendText() : void startRec())}
-              disabled={busy}
-              aria-label={rec ? "Send voice note" : text.trim() ? "Send" : "Record a voice note"}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#0d0d0d] text-white transition duration-200 hover:bg-[#2f2f2f] active:scale-90 disabled:bg-[#d7d7d7]"
-            >
-              {rec || text.trim() ? <SendIcon /> : <MicIcon />}
-            </button>
-          </div>
-          <p className="py-2 text-center text-[12px] text-[#8f8f8f]">The AI can be wrong. Unsure cases ask you, and flagged fixes go to a person.</p>
-        </div>
+            </div>
+          </>
+        )}
+
+        {/* Attach menu */}
+        {attachOpen && (
+          <>
+            <button aria-label="Close menu" className="anim-fade absolute inset-0 z-20" onClick={() => setAttachOpen(false)} />
+            <div className={`anim-pop absolute left-1/2 z-30 w-[min(720px,calc(100%-24px))] -translate-x-1/2 ${empty ? "top-[calc(50%+40px)]" : "bottom-[calc(92px+env(safe-area-inset-bottom))]"}`}>
+              <div className="w-[230px] rounded-2xl border border-[#e5e5e5] bg-white p-1.5 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.18)]">
+                <AttachBtn label="Take a photo" onClick={() => camRef.current?.click()} icon={<CamIcon className="h-5 w-5" />} />
+                <AttachBtn label="Photo from gallery" onClick={() => galRef.current?.click()} icon={<GalleryIcon />} />
+                <AttachBtn label="Share location" onClick={() => { setAttachOpen(false); setPickPin(draft.current.pin ?? null); setTimeout(() => setMapOpen(true), 60); }} icon={<PinIcon className="h-5 w-5" />} />
+              </div>
+            </div>
+          </>
+        )}
+        <input ref={camRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { void onPhoto(e.target.files?.[0]); e.target.value = ""; }} />
+        <input ref={galRef} type="file" accept="image/*" className="hidden" onChange={(e) => { void onPhoto(e.target.files?.[0]); e.target.value = ""; }} />
       </div>
 
       {/* Location sheet */}
