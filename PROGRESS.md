@@ -97,3 +97,4 @@ Stack: Next.js on Vercel · Supabase (Mumbai) · Gemini Flash · Twilio WhatsApp
 - 28 Nov: Share-from-gallery on Android (installable app, service worker catches the shared photo, opens it in the chat; photo stays on the phone until sent). Tested in headless Chrome: installable, no manifest errors, photo + text arrive in chat.
 - 28 Nov: Welcome message: namaste emoji removed, full Hindi version added (WhatsApp + /try).
 - 28 Nov: Hyderabad TEST area (migration 006). 34 open photos (Wikimedia, credited) → AI 27/34, all 10 civic categories now covered. Photo-sorting page for an outside labeller.
+- 28 Nov evening: Dark product-led website, ChatGPT-style chat with step tracker, easy location (current/search/map) + WhatsApp Send-location button. Live bot can't reply: Vercel META_WA_TOKEN is the expired short-lived token; replace with the 60-day one from .env.local and redeploy. Handoff in HANDOFF.md.
