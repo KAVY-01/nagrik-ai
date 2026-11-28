@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Figtree, League_Spartan } from "next/font/google";
+import { Big_Shoulders, Public_Sans } from "next/font/google";
 import "./globals.css";
 
-const text = Figtree({ variable: "--font-figtree", subsets: ["latin"], weight: ["400", "600"] });
-const display = League_Spartan({ variable: "--font-league", subsets: ["latin"], weight: ["700"] });
+const text = Public_Sans({ variable: "--font-text", subsets: ["latin"], weight: ["400", "600"] });
+const display = Big_Shoulders({ variable: "--font-disp", subsets: ["latin"], weight: ["800"] });
 
 export const metadata: Metadata = {
   title: "Nagrik AI · Indore",
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   icons: { icon: "/favicon.ico", apple: "/icons/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: "Nagrik AI", statusBarStyle: "default" },
 };
-export const viewport: Viewport = { themeColor: "#1f3d2b" };
+export const viewport: Viewport = { themeColor: "#111111" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

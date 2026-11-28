@@ -5,13 +5,13 @@ import { CATEGORY_INFO } from "@/lib/categories";
 import type { PublicComplaint } from "@/app/api/public/complaints/route";
 
 const STATUS: Record<string, { label: string; cls: string }> = {
-  open: { label: "Open", cls: "bg-sand text-forest-deep" },
-  needs_confirmation: { label: "Checking", cls: "bg-sand text-forest-deep" },
-  in_progress: { label: "Working", cls: "bg-ivory text-forest-deep" },
-  resolved_pending: { label: "Fixed?", cls: "bg-ivory text-forest-deep" },
-  closed: { label: "Closed", cls: "bg-forest-soft text-sand-light" },
+  open: { label: "Open", cls: "bg-sand text-ink" },
+  needs_confirmation: { label: "Checking", cls: "bg-sand text-ink" },
+  in_progress: { label: "Working", cls: "bg-sand text-ink" },
+  resolved_pending: { label: "Fixed?", cls: "bg-sand text-ink" },
+  closed: { label: "Closed", cls: "bg-forest-soft text-ivory" },
   flagged: { label: "Flagged", cls: "bg-alert text-ivory" },
-  needs_review: { label: "Review", cls: "bg-ivory text-forest-deep" },
+  needs_review: { label: "Review", cls: "bg-sand text-ink" },
 };
 const ago = (iso: string) => {
   const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
@@ -39,10 +39,10 @@ export default function LiveBoard() {
   const openId = open ?? list[Math.min(3, list.length - 1)]?.public_id ?? null;
 
   return (
-    <div data-ui className="overflow-hidden bg-forest-deep py-1">
+    <div data-ui className="overflow-hidden bg-ink">
       <ul className="flex flex-col gap-1" aria-live="polite">
         {rows === null && !failed && Array.from({ length: 6 }, (_, i) => (
-          <li key={i} className="h-16 bg-forest/70 lg:h-[72px]" />
+          <li key={i} className="h-16 bg-[#1c1c1c] lg:h-[72px]" />
         ))}
         {failed && (
           <li className="t-body bg-forest px-5 py-6 text-sand-light">
@@ -58,9 +58,9 @@ export default function LiveBoard() {
               <button
                 onClick={() => setOpen(c.public_id)}
                 aria-expanded={isOpen}
-                className={`press grid w-full grid-cols-[1fr_auto] items-center gap-x-4 px-4 text-left lg:grid-cols-12 lg:px-5 ${isOpen ? "bg-marigold py-5 text-forest-deep lg:min-h-[216px] lg:items-start lg:py-6" : "h-16 bg-forest text-sand-light hover:bg-forest-soft lg:h-[72px]"}`}
+                className={`press grid w-full grid-cols-[1fr_auto] items-center gap-x-4 px-4 text-left lg:grid-cols-12 lg:px-5 ${isOpen ? "bg-ivory py-5 text-ink lg:min-h-[216px] lg:items-start lg:py-6" : "h-16 bg-[#1c1c1c] text-ivory hover:bg-forest-soft lg:h-[72px]"}`}
               >
-                <span className={"t-lead truncate font-display tracking-[-0.02em] lg:col-span-4"}>
+                <span className={"disp truncate text-[clamp(24px,2.4vw,36px)] lg:col-span-4"}>
                   {info?.label ?? c.category}
                 </span>
                 <span className="hidden tabular-nums lg:col-span-2 lg:block t-body">{c.public_id}</span>

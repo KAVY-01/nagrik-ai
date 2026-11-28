@@ -121,7 +121,7 @@ export default function ComplaintMap() {
       .then((fc: FeatureCollection<MultiPolygon, WardProps>) => {
         const wl = L.geoJSON(fc, {
           // uses the map's canvas renderer (set via preferCanvas/renderer above)
-          style: { color: "#1f3d2b", weight: 1, opacity: 0.35, fillOpacity: 0.02, fillColor: "#1f3d2b" },
+          style: { color: "#111111", weight: 1, opacity: 0.35, fillOpacity: 0.02, fillColor: "#111111" },
           onEachFeature: (f, layer) => {
             if (!isMobile()) layer.bindTooltip(`Ward ${f.properties.ward_no} · ${f.properties.ward_name}`, { sticky: true, direction: "top" });
           },
@@ -200,7 +200,7 @@ export default function ComplaintMap() {
       L.circleMarker([c.lat, c.lng], {
         renderer: renderer.current!,
         radius: Math.min(8 + c.upvotes * 2, 18),
-        color: c.overdue ? "#c2502d" : "#fbf8f2",
+        color: c.overdue ? "#c0281b" : "#ffffff",
         weight: c.overdue ? 3 : 2,
         fillColor: color,
         fillOpacity: c.status === "closed" ? 0.35 : 0.95,
@@ -218,7 +218,7 @@ export default function ComplaintMap() {
     if (!layer) return;
     layer.clearLayers();
     if (selected) L.circleMarker([selected.lat, selected.lng], {
-      renderer: renderer.current!, radius: 22, color: "#1f3d2b", weight: 2.5, fill: false, interactive: false,
+      renderer: renderer.current!, radius: 22, color: "#111111", weight: 2.5, fill: false, interactive: false,
     }).addTo(layer);
   }, [selected]);
 
@@ -230,8 +230,8 @@ export default function ComplaintMap() {
         setLocating(false);
         const ll: L.LatLngTuple = [p.coords.latitude, p.coords.longitude];
         meLayer.current?.clearLayers();
-        L.circle(ll, { radius: p.coords.accuracy, color: "#1f3d2b", weight: 0, fillOpacity: 0.12, interactive: false, renderer: renderer.current! }).addTo(meLayer.current!);
-        L.circleMarker(ll, { radius: 7, color: "#fff", weight: 3, fillColor: "#1f3d2b", fillOpacity: 1, interactive: false, renderer: renderer.current! }).addTo(meLayer.current!);
+        L.circle(ll, { radius: p.coords.accuracy, color: "#111111", weight: 0, fillOpacity: 0.12, interactive: false, renderer: renderer.current! }).addTo(meLayer.current!);
+        L.circleMarker(ll, { radius: 7, color: "#fff", weight: 3, fillColor: "#111111", fillOpacity: 1, interactive: false, renderer: renderer.current! }).addTo(meLayer.current!);
         map.current?.flyTo(ll, 15, { duration: 0.6 });
       },
       () => { setLocating(false); setError("Couldn't get your location. Allow location access and try again."); },
@@ -268,9 +268,9 @@ export default function ComplaintMap() {
 
       {/* ---------- Top bar (mobile): title + category chips, like Google Maps ---------- */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-[1000] pt-[max(env(safe-area-inset-top),10px)] sm:hidden">
-        <div className="pointer-events-auto mx-3 flex items-center gap-2 rounded-full bg-ivory px-4 py-2.5 shadow-md ring-1 ring-forest/10">
-          <span className="relative flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-marigold opacity-60" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-marigold" /></span>
-          <Link href="/" className="font-display text-[19px] leading-none text-forest">Nagrik AI</Link>
+        <div /* taste-skill-ignore: floats over the map */ className="pointer-events-auto mx-3 flex items-center gap-2 bg-ivory px-4 py-2.5 shadow-md ring-1 ring-forest/10">
+          <span className="relative flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping bg-marigold opacity-60" /><span className="relative inline-flex h-2.5 w-2.5 bg-marigold" /></span>
+          <Link href="/" className="disp text-[19px] leading-none text-forest">Nagrik AI</Link>
           <span className="text-sm text-muted">· Indore live</span>
           <span className="ml-auto text-sm tabular-nums text-muted">{stats.active} active</span>
         </div>
@@ -279,18 +279,18 @@ export default function ComplaintMap() {
 
       {/* ---------- Panel: bottom sheet on phones, floating card on desktop ---------- */}
       <section
-        className={`absolute inset-x-0 bottom-0 z-[1000] flex flex-col rounded-t-2xl bg-ivory shadow-[0_-4px_24px_rgba(0,0,0,0.15)] transition-[max-height] duration-300 ease-out
+        className={`absolute inset-x-0 bottom-0 z-[1000] flex flex-col bg-ivory shadow-[0_-4px_24px_rgba(0,0,0,0.15)] transition-[max-height] duration-300 ease-out
           ${expanded ? "max-h-[75dvh]" : "max-h-[45dvh]"}
-          sm:inset-x-auto sm:bottom-auto sm:left-3 sm:top-3 sm:max-h-[calc(100dvh-24px)] sm:w-[360px] sm:rounded-xl sm:shadow-lg sm:ring-1 sm:ring-forest/10`}
+          sm:inset-x-auto sm:bottom-auto sm:left-3 sm:top-3 sm:max-h-[calc(100dvh-24px)] sm:w-[360px] sm:shadow-lg sm:ring-1 sm:ring-forest/10`}
       >
         {/* Locate-me FAB rides on top of the sheet on phones; bottom-right on desktop */}
         <button onClick={locate} aria-label="Show my location"
-          className="fixed bottom-6 right-4 z-[1001] grid h-12 w-12 place-items-center rounded-full bg-ivory shadow-md ring-1 ring-forest/10 active:scale-95 max-sm:absolute max-sm:-top-16 max-sm:bottom-auto max-sm:right-3">
+          className="fixed bottom-6 right-4 z-[1001] grid h-12 w-12 place-items-center bg-ivory shadow-md ring-1 ring-forest/10 active:scale-95 max-sm:absolute max-sm:-top-16 max-sm:bottom-auto max-sm:right-3">
           <svg viewBox="0 0 24 24" className={`h-6 w-6 ${locating ? "animate-pulse text-forest" : "text-ink"}`} fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="4" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
         </button>
 
         <div onPointerDown={onDown} onPointerUp={onUp} className="flex cursor-grab touch-none justify-center pb-1 pt-2.5 sm:hidden" role="button" aria-label={expanded ? "Collapse panel" : "Expand panel"}>
-          <span className="h-1.5 w-10 rounded-full bg-sand" />
+          <span className="h-1.5 w-10 bg-sand" />
         </div>
 
         <div className="overflow-y-auto overscroll-contain px-4 pb-[max(env(safe-area-inset-bottom),16px)] sm:pt-4">
@@ -298,12 +298,12 @@ export default function ComplaintMap() {
             /* ---------- Place card (selected complaint) ---------- */
             <div>
               <div className="flex items-start gap-3">
-                <span className="mt-1 h-3.5 w-3.5 shrink-0 rounded-full ring-2 ring-white" style={{ background: sel.color, boxShadow: `0 0 0 1px ${sel.color}` }} />
+                <span className="mt-1 h-3.5 w-3.5 shrink-0 ring-2 ring-white" style={{ background: sel.color, boxShadow: `0 0 0 1px ${sel.color}` }} />
                 <div className="min-w-0 flex-1">
                   <h2 className="text-lg font-semibold leading-tight">{sel.label}</h2>
                   <p className="text-sm text-muted">{sel.hi} · {selected.public_id}</p>
                 </div>
-                <button onClick={() => setSelectedId(null)} aria-label="Close" className="-mr-2 -mt-1 grid h-10 w-10 place-items-center rounded-full text-xl text-muted active:bg-sand-light">×</button>
+                <button onClick={() => setSelectedId(null)} aria-label="Close" className="-mr-2 -mt-1 grid h-10 w-10 place-items-center text-xl text-muted active:bg-sand-light">×</button>
               </div>
 
               <div className="mt-3 flex flex-wrap gap-1.5 text-xs">
@@ -317,14 +317,14 @@ export default function ComplaintMap() {
               {(selected.has_photo || selected.has_after) && (
                 <div className={`mt-3 grid gap-2 ${selected.has_photo && selected.has_after ? "grid-cols-2" : "grid-cols-1"}`}>
                   {selected.has_photo && (
-                    <figure className="overflow-hidden rounded-xl bg-sand-light">
+                    <figure className="overflow-hidden bg-sand-light">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={`/api/public/complaints/${selected.public_id}/photo`} alt={`Reported: ${selected.summary_en}`} loading="lazy" className="aspect-[4/3] w-full object-cover" />
                       <figcaption className="px-2 py-1 text-[11px] text-muted">Reported · faces and plates blurred</figcaption>
                     </figure>
                   )}
                   {selected.has_after && (
-                    <figure className="overflow-hidden rounded-xl bg-sand-light">
+                    <figure className="overflow-hidden bg-sand-light">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={`/api/public/complaints/${selected.public_id}/photo?kind=after`} alt="Officer's fix photo" loading="lazy" className="aspect-[4/3] w-full object-cover" />
                       <figcaption className="px-2 py-1 text-[11px] text-muted">After fix</figcaption>
@@ -336,7 +336,7 @@ export default function ComplaintMap() {
               <p className="mt-3 text-[15px] leading-snug">{selected.summary_en}</p>
               <p className="mt-1 text-[15px] leading-snug text-muted">{selected.summary_hi}</p>
 
-              <dl className="mt-4 divide-y divide-forest/10 text-sm">
+              <dl className="mt-4 grid gap-1 text-sm">
                 <Row k="Ward">{selected.is_test ? <b className="text-alert">{selected.ward_name}</b> : selected.ward_no ? `${selected.ward_no} · ${selected.ward_name}` : "—"}</Row>
                 <Row k="Department">{selected.department ?? "—"}</Row>
                 <Row k="Reported">{ago(selected.created_at)} · {fmt(selected.created_at)}</Row>
@@ -344,7 +344,7 @@ export default function ComplaintMap() {
               </dl>
 
               <a href={`https://www.google.com/maps/dir/?api=1&destination=${selected.lat},${selected.lng}`} target="_blank" rel="noopener noreferrer"
-                className="mt-4 flex h-11 items-center justify-center rounded-full bg-forest text-sm font-medium text-white active:bg-forest-soft">
+                className="mt-4 flex h-11 items-center justify-center bg-forest text-sm font-medium text-white active:bg-forest-soft">
                 Directions
               </a>
             </div>
@@ -353,8 +353,8 @@ export default function ComplaintMap() {
             <div className="space-y-4">
               <div className="hidden sm:block">
                 <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-marigold" />
-                  <h1 className="font-display text-2xl leading-none text-forest"><Link href="/">Nagrik AI</Link> <span className="font-sans text-sm text-muted">· Indore</span></h1>
+                  <span className="h-2.5 w-2.5 bg-marigold" />
+                  <h1 className="disp text-2xl leading-none text-forest"><Link href="/">Nagrik AI</Link> <span className="font-sans text-sm text-muted">· Indore</span></h1>
                 </div>
                 <p className="text-xs text-muted">Live civic complaints across 85 IMC wards</p>
               </div>
@@ -362,7 +362,7 @@ export default function ComplaintMap() {
               <div className="grid grid-cols-4 gap-2 text-center">
                 {([["Active", stats.active, ""], ["Overdue", stats.overdue, stats.overdue ? "text-alert" : ""], ["Closed", stats.closed, ""], ["Reports", stats.reports, ""]] as const).map(([k, v, cls]) => (
                   <button key={k} onClick={() => setStatus(k === "Active" ? "active" : k === "Overdue" ? "overdue" : k === "Closed" ? "closed" : "all")}
-                    className={`rounded-xl py-2 active:scale-95 ${(status === k.toLowerCase() || (k === "Reports" && status === "all")) ? "bg-forest text-sand-light" : "bg-sand-light"}`}>
+                    className={` py-2 active:scale-95 ${(status === k.toLowerCase() || (k === "Reports" && status === "all")) ? "bg-forest text-sand-light" : "bg-sand-light"}`}>
                     <div className={`text-xl font-semibold tabular-nums ${status === k.toLowerCase() || (k === "Reports" && status === "all") ? "" : cls}`}>{v}</div>
                     <div className="text-[11px] opacity-70">{k}</div>
                   </button>
@@ -373,13 +373,13 @@ export default function ComplaintMap() {
 
               <div className={`${expanded ? "block" : "hidden"} space-y-3 sm:block`}>
                 <label className="block text-xs font-medium text-muted">Department
-                  <select value={dept} onChange={(e) => setDept(e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-forest/15 bg-ivory px-3 text-[15px] text-ink">
+                  <select value={dept} onChange={(e) => setDept(e.target.value)} className="mt-1 h-11 w-full border border-forest/15 bg-ivory px-3 text-[15px] text-ink">
                     <option value="all">All departments</option>
                     {departments.map((d) => <option key={d}>{d}</option>)}
                   </select>
                 </label>
                 <label className="block text-xs font-medium text-muted">Status
-                  <select value={status} onChange={(e) => setStatus(e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-forest/15 bg-ivory px-3 text-[15px] text-ink">
+                  <select value={status} onChange={(e) => setStatus(e.target.value)} className="mt-1 h-11 w-full border border-forest/15 bg-ivory px-3 text-[15px] text-ink">
                     <option value="active">Active</option>
                     <option value="overdue">Overdue</option>
                     <option value="resolved_pending">Fixed, awaiting citizen</option>
@@ -389,11 +389,11 @@ export default function ComplaintMap() {
                   </select>
                 </label>
 
-                <ul className="divide-y divide-forest/10">
+                <ul className="grid gap-1">
                   {visible.slice(0, 30).map((c) => (
                     <li key={c.public_id}>
                       <button onClick={() => { setSelectedId(c.public_id); setExpanded(false); focus(c); }} className="flex w-full items-center gap-3 py-2.5 text-left active:bg-sand-light">
-                        <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: CATEGORY_INFO[c.category]?.color }} />
+                        <span className="h-3 w-3 shrink-0" style={{ background: CATEGORY_INFO[c.category]?.color }} />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-sm font-medium">{c.summary_en}</span>
                           <span className="block text-xs text-muted">Ward {c.ward_no ?? "—"} · {ago(c.created_at)}{c.overdue ? " · " : ""}{c.overdue && <b className="text-alert">overdue</b>}</span>
@@ -405,7 +405,7 @@ export default function ComplaintMap() {
                 </ul>
               </div>
 
-              <button onClick={() => setExpanded((x) => !x)} className="flex h-11 w-full items-center justify-center rounded-full border border-forest/15 text-sm font-medium active:bg-sand-light sm:hidden">
+              <button onClick={() => setExpanded((x) => !x)} className="flex h-11 w-full items-center justify-center border border-forest/15 text-sm font-medium active:bg-sand-light sm:hidden">
                 {expanded ? "Show less" : `Filters & list (${visible.length})`}
               </button>
 
@@ -414,14 +414,14 @@ export default function ComplaintMap() {
               </p>
             </div>
           )}
-          {error && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
+          {error && <p className="mt-3 bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
         </div>
       </section>
 
       {/* Desktop zoom buttons */}
-      <div className="absolute bottom-24 right-4 z-[1000] hidden flex-col overflow-hidden rounded-xl bg-ivory shadow-md ring-1 ring-forest/10 sm:flex">
+      <div /* taste-skill-ignore: floats over the map */ className="absolute bottom-24 right-4 z-[1000] hidden flex-col overflow-hidden bg-ivory shadow-md ring-1 ring-forest/10 sm:flex">
         <button onClick={() => map.current?.zoomIn()} aria-label="Zoom in" className="h-10 w-10 text-xl active:bg-sand-light">+</button>
-        <span className="h-px bg-sand-light" />
+        <span className="h-2" />
         <button onClick={() => map.current?.zoomOut()} aria-label="Zoom out" className="h-10 w-10 text-xl active:bg-sand-light">−</button>
       </div>
     </div>
@@ -435,14 +435,14 @@ function Chips({ cats, allCats, toggle, reset, className = "", wrap = false }: {
     <div className={className}>
       <div className={`flex gap-2 ${wrap ? "flex-wrap" : "overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"}`}>
         {!allCats && (
-          <button onClick={reset} className="h-9 shrink-0 rounded-full bg-neutral-900 px-3.5 text-sm font-medium text-white shadow-sm">All</button>
+          <button /* taste-skill-ignore: floats over the map */ onClick={reset} className="h-9 shrink-0 bg-neutral-900 px-3.5 text-sm font-medium text-white shadow-sm">All</button>
         )}
         {Object.entries(CATEGORY_INFO).map(([k, v]) => {
           const on = cats.has(k) && !allCats;
           return (
             <button key={k} onClick={() => toggle(k)}
-              className={`flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm shadow-sm ring-1 transition-colors ${on ? "bg-forest text-sand-light ring-forest" : "bg-ivory text-ink ring-forest/15"} ${!allCats && !cats.has(k) ? "opacity-60" : ""}`}>
-              <span className="h-2.5 w-2.5 rounded-full" style={{ background: v.color }} />
+              className={`flex h-9 shrink-0 items-center gap-1.5 px-3.5 text-sm shadow-sm ring-1 transition-colors ${on ? "bg-forest text-sand-light ring-forest" : "bg-ivory text-ink ring-forest/15"} ${!allCats && !cats.has(k) ? "opacity-60" : ""}`}>
+              <span className="h-2.5 w-2.5" style={{ background: v.color }} />
               {v.label}
             </button>
           );
@@ -454,7 +454,7 @@ function Chips({ cats, allCats, toggle, reset, className = "", wrap = false }: {
 
 function Badge({ tone, children }: { tone: "red" | "green" | "amber" | "blue" | "neutral"; children: React.ReactNode }) {
   const t = { red: "bg-red-50 text-red-700", green: "bg-emerald-50 text-emerald-700", amber: "bg-amber-50 text-amber-800", blue: "bg-blue-50 text-blue-700", neutral: "bg-sand-light text-ink" }[tone];
-  return <span className={`rounded-full px-2.5 py-1 font-medium first-letter:uppercase ${t}`}>{children}</span>;
+  return <span className={` px-2.5 py-1 font-medium first-letter:uppercase ${t}`}>{children}</span>;
 }
 
 function Row({ k, children }: { k: string; children: React.ReactNode }) {
