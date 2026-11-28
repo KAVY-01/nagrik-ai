@@ -8,6 +8,8 @@ const display = League_Spartan({ variable: "--font-league", subsets: ["latin"], 
 export const metadata: Metadata = {
   title: "Nagrik AI · Indore",
   description: "Report a civic problem in Indore on WhatsApp. AI sorts it, code routes it to the right IMC department, and every complaint is tracked on a live board.",
+  icons: { icon: "/favicon.ico", apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "Nagrik AI", statusBarStyle: "default" },
 };
 export const viewport: Viewport = { themeColor: "#1f3d2b" };
 

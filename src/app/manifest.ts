@@ -1,0 +1,30 @@
+import type { MetadataRoute } from "next";
+
+// Installable web app. On Android (Chrome), once installed, "Nagrik AI" appears in the gallery's
+// Share menu: the photo is caught by public/sw.js and opened in the report chat (/try?shared=1).
+// iPhone doesn't support share targets for web apps.
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    id: "/",
+    name: "Nagrik AI · Indore",
+    short_name: "Nagrik AI",
+    description: "Report a civic problem in Indore: photo, voice note or text. Tracked until it's really fixed.",
+    start_url: "/try",
+    scope: "/",
+    display: "standalone",
+    background_color: "#f1eee7",
+    theme_color: "#1f3d2b",
+    lang: "en-IN",
+    icons: [
+      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
+    share_target: {
+      action: "/share-target",
+      method: "POST",
+      enctype: "multipart/form-data",
+      params: { title: "title", text: "text", url: "url", files: [{ name: "image", accept: ["image/*"] }] },
+    },
+  } as MetadataRoute.Manifest;
+}

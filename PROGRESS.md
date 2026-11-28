@@ -30,6 +30,8 @@ Team: Kavy + Sid (team size: confirm on dashboard).
 - [x] README (architecture diagram, sourced problem, evidence), DEMO.md (3-minute script)
 - [ ] **Kavy: send "hi" to +1 555-174-0332** to confirm the bot replies with the new token
 - [x] Reused-photo check: officer fix photos fingerprinted; reuse → flagged (eval/FIXCHECK-INDORE.md)
+- [x] Installable web app + Android "Share → Nagrik AI" from the gallery (manifest share_target + public/sw.js → /try). iPhone can't do this for web apps.
+- [ ] **Kavy/Sid: test on a real Android phone:** open the site in Chrome → Install app (or ⋮ → Add to Home screen) → Gallery → Share → Nagrik AI
 - [ ] **Delete the 15 test complaints (NGR-0001…0015)** before real Indore data, once the team agrees
 - [ ] Kavy: switch Vercel `META_*` and `OFFICER_PASSCODE` to Sensitive
 - [ ] **Team: one real fix in Indore** (before + after photo of the same spot) to complete a genuine loop
@@ -88,3 +90,4 @@ Stack: Next.js on Vercel · Supabase (Mumbai) · Gemini Flash · Twilio WhatsApp
 - **Sat 28 Nov (credible-winner pass)**: Research in `research/RESEARCH.md`: Indore 311 is the official app (3.4★, 8.9K reviews, 10L+ downloads) with a **published 24 h SLA** and officer "resolved" photos; 189/280 reviews are 1–2★ (bugs 81, OTP/login 62, slow 28, ignored 26, photo 17, **marked resolved without fixing 15**). IMC announced a WhatsApp chatbot (Aug 2025; live status unconfirmed). Routing now uses IMC's department names + 24 h target; IMC has 22 zones but no published ward→zone list; IMC's charter page shows no timelines. Built officer queue + fix check + citizen confirm. Tested: unfixed photo at the spot → flagged; unrelated photo 2.4 km away → flagged; wrong passcode 401; wrong citizen token 403/404; confirm before fix 409; 'not fixed' reopens; 'yes' closes (status set directly on test complaint NGR-0011 to test the code path; no real passing photo exists yet). `TESTING.md` has 4 outside-tester protocols.
 - 28 Nov: Privacy blur (Gemini finds faces/plates, sharp pixelates; tested on Hyderabad photos, plates unreadable) wired into filing, fix upload, map card and citizen view. Per-IP rate limit on web form (migration 004). README rewritten for judges + DEMO.md.
 - 28 Nov: Tested our AI fix check on Smart City Indore's before/after photos (eval/FIXCHECK-INDORE.md): AI 'same place' unreliable alone; site reuses one after photo for two streets → added photo fingerprint reuse check (migration 005).
+- 28 Nov: Share-from-gallery on Android (installable app, service worker catches the shared photo, opens it in the chat; photo stays on the phone until sent). Tested in headless Chrome: installable, no manifest errors, photo + text arrive in chat.

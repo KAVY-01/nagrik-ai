@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { shrinkImage, startWavRecording, type WavRecorder } from "@/lib/wav";
+import AppInstall from "@/components/AppInstall";
 import { CATEGORY_INFO } from "@/lib/categories";
 import { useBackToClose } from "@/lib/useBackToClose";
 
@@ -201,6 +202,32 @@ export default function TryChat() {
     next();
   };
 
+  // Photo shared from the phone's gallery (Android: Share → Nagrik AI). public/sw.js parks it in a local cache.
+  const sharedDone = useRef(false);
+  useEffect(() => {
+    const flag = new URLSearchParams(window.location.search).get("shared");
+    if (flag === null || sharedDone.current) return;
+    sharedDone.current = true;
+    window.history.replaceState(null, "", "/try");
+    if (flag !== "1" || !("caches" in window)) {
+      botSay("I couldn't receive that photo. Tap ＋ → *Gallery* to add it.", 300);
+      return;
+    }
+    void (async () => {
+      const cache = await caches.open("nagrik-share");
+      const [img, txt] = await Promise.all([cache.match("/shared/image"), cache.match("/shared/text")]);
+      await Promise.all([cache.delete("/shared/image"), cache.delete("/shared/text")]);
+      const t = txt ? (await txt.text()).trim() : "";
+      if (t) { push({ from: "me", type: "text", text: t }); draft.current.text.push(t); }
+      if (img) {
+        const blob = await img.blob();
+        await onPhoto(new File([blob], "shared.jpg", { type: blob.type || "image/jpeg" }));
+      } else if (t) next();
+      else botSay("I couldn't receive that photo. Tap ＋ → *Gallery* to add it.", 300);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const stopRec = async (keep = true) => {
     const r = recRef.current;
     if (!r) return;
@@ -263,6 +290,7 @@ export default function TryChat() {
           <div className="text-[15px] font-semibold leading-tight tracking-tight">Nagrik AI</div>
           <div className="text-xs text-sand/70 transition-all">{busy ? "checking your complaint…" : rec ? "listening…" : "Indore · replies in seconds"}</div>
         </div>
+        <AppInstall className="rounded-full bg-marigold px-3 py-1.5 text-xs font-semibold text-forest-deep transition active:scale-95" />
         <button onClick={restart} disabled={busy} className="rounded-full px-3 py-1.5 text-xs font-medium text-sand/80 ring-1 ring-sand/25 transition hover:bg-white/5 active:scale-95 disabled:opacity-40">
           New chat
         </button>
