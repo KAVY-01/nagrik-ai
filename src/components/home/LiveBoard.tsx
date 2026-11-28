@@ -6,9 +6,9 @@ import type { PublicComplaint } from "@/app/api/public/complaints/route";
 
 // One clear status per complaint, in plain words.
 const STATUS: Record<string, { label: string; cls: string }> = {
-  open: { label: "Open", cls: "bg-[#f4f4f4] text-[#3d3d3d]" },
-  needs_confirmation: { label: "Open", cls: "bg-[#f4f4f4] text-[#3d3d3d]" },
-  needs_review: { label: "Open", cls: "bg-[#f4f4f4] text-[#3d3d3d]" },
+  open: { label: "Open", cls: "bg-[#f3efe6] text-[#3c4660]" },
+  needs_confirmation: { label: "Open", cls: "bg-[#f3efe6] text-[#3c4660]" },
+  needs_review: { label: "Open", cls: "bg-[#f3efe6] text-[#3c4660]" },
   in_progress: { label: "Being fixed", cls: "bg-[#eef4ff] text-[#1d4ed8]" },
   resolved_pending: { label: "Awaiting confirmation", cls: "bg-[#fff4e5] text-[#a15c07]" },
   closed: { label: "Fixed", cls: "bg-[#e7f6f0] text-[#0b7a5c]" },
@@ -39,45 +39,45 @@ export default function LiveBoard() {
   }, []);
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-[#e5e5e5] bg-white">
+    <div className="overflow-hidden rounded-3xl border border-[#e6dfcf] bg-ivory">
       <ul aria-live="polite">
         {rows === null && !failed && Array.from({ length: 4 }, (_, i) => (
-          <li key={i} className="flex items-center gap-4 border-b border-[#f0f0f0] px-5 py-4 last:border-0">
-            <span className="h-10 w-10 animate-pulse rounded-full bg-[#f4f4f4]" />
-            <span className="h-4 w-1/2 animate-pulse rounded-full bg-[#f4f4f4]" />
+          <li key={i} className="flex items-center gap-4 border-b border-[#efe9dc] px-5 py-4 last:border-0">
+            <span className="h-10 w-10 animate-pulse rounded-full bg-[#f3efe6]" />
+            <span className="h-4 w-1/2 animate-pulse rounded-full bg-[#f3efe6]" />
           </li>
         ))}
         {failed && (
-          <li className="px-5 py-6 text-[15px] text-[#5d5d5d]">
-            Couldn&apos;t load complaints right now. <Link href="/map" className="font-medium text-[#0d0d0d] underline underline-offset-4">Open the map</Link>
+          <li className="px-5 py-6 text-[15px] text-[#5f6678]">
+            Couldn&apos;t load complaints right now. <Link href="/map" className="font-medium text-[#14213d] underline underline-offset-4">Open the map</Link>
           </li>
         )}
-        {rows?.length === 0 && <li className="px-5 py-6 text-[15px] text-[#5d5d5d]">No open complaints right now.</li>}
+        {rows?.length === 0 && <li className="px-5 py-6 text-[15px] text-[#5f6678]">No open complaints right now.</li>}
         {rows?.map((c) => {
           const info = CATEGORY_INFO[c.category];
           const st = c.overdue ? OVERDUE : STATUS[c.status] ?? STATUS.open;
           const isOpen = c.public_id === open;
           const where = [c.ward_no ? `Ward ${c.ward_no}` : null, c.ward_name].filter(Boolean).join(", ");
           return (
-            <li key={c.public_id} className="border-b border-[#f0f0f0] last:border-0">
+            <li key={c.public_id} className="border-b border-[#efe9dc] last:border-0">
               <button onClick={() => setOpen(isOpen ? null : c.public_id)} aria-expanded={isOpen}
-                className="flex w-full items-center gap-4 px-4 py-4 text-left transition hover:bg-[#fafafa] md:px-5">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#f4f4f4]" aria-hidden>
+                className="flex w-full items-center gap-4 px-4 py-4 text-left transition hover:bg-[#f8f5ee] md:px-5">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#f3efe6]" aria-hidden>
                   <CatIcon cat={c.category} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[16px] font-medium">{info?.label ?? c.category}</span>
-                  <span className="block truncate text-[14px] text-[#5d5d5d]">{where || "Indore"} · {ago(c.created_at)}</span>
+                  <span className="block truncate text-[14px] text-[#5f6678]">{where || "Indore"} · {ago(c.created_at)}</span>
                 </span>
                 <span className={`shrink-0 rounded-full px-3 py-1 text-[13px] font-medium ${st.cls}`}>{st.label}</span>
               </button>
               {isOpen && (
                 <div className="anim-fade px-4 pb-5 pl-[72px] text-[15px] leading-relaxed md:px-5 md:pl-[76px]">
                   <p>{c.summary_en}</p>
-                  <p className="mt-1 text-[14px] text-[#5d5d5d]">
+                  <p className="mt-1 text-[14px] text-[#5f6678]">
                     {c.public_id} · Sent to {c.department ?? "the zonal office"}{c.upvotes > 0 ? ` · ${c.upvotes + 1} people reported it` : ""}
                   </p>
-                  <Link href={`/map?focus=${c.public_id}`} className="mt-3 inline-flex rounded-full border border-[#e5e5e5] px-3.5 py-1.5 text-[14px] font-medium transition hover:bg-[#f4f4f4]">Show on map →</Link>
+                  <Link href={`/map?focus=${c.public_id}`} className="mt-3 inline-flex rounded-full border border-[#e6dfcf] px-3.5 py-1.5 text-[14px] font-medium transition hover:bg-[#f3efe6]">Show on map →</Link>
                 </div>
               )}
             </li>

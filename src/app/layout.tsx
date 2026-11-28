@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   icons: { icon: "/favicon.ico", apple: "/icons/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: "Nagrik AI", statusBarStyle: "default" },
 };
-export const viewport: Viewport = { themeColor: "#111111" };
+export const viewport: Viewport = { themeColor: "#14213d" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
