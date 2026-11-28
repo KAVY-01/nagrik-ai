@@ -1,4 +1,5 @@
-import { attachLocation, confirmCategory, createComplaint } from "./complaints";
+import { attachLocation, confirmCategory, createComplaint, hashPhone } from "./complaints";
+import { citizenConfirm } from "./fixloop";
 import type { MediaPart } from "./triage";
 
 // Shared WhatsApp conversation logic for every provider (Twilio, Meta). Providers only parse + send.
@@ -12,6 +13,7 @@ export type Incoming = {
   lat?: number;
   lng?: number;
   media: Array<{ kind: "image" | "audio"; load: () => Promise<MediaPart> }>;
+  buttonId?: string;           // WhatsApp reply-button id, e.g. "fix_yes:NGR-0012"
 };
 
 export const normalisePhone = (p: string) => "+" + p.replace(/^whatsapp:/, "").replace(/[^\d]/g, "");
@@ -20,7 +22,7 @@ const GREETING = /^(hi|hii+|hello|hey|namaste|namaskar|help|start|join .*)$/i;
 
 /** Is this message answerable instantly (no AI, no DB)? */
 export const quickReply = (m: Incoming): string | null => {
-  if (m.media.length || m.lat !== undefined) return null;
+  if (m.media.length || m.lat !== undefined || m.buttonId) return null;
   const t = (m.text ?? "").trim();
   if (/^[12]$/.test(t)) return null;                        // answer to "is this about X?"
   // Greetings, or too short to be a complaint (".", "ok", "👍") → instructions, no AI call
@@ -33,6 +35,15 @@ export const isSlow = (m: Incoming) => m.media.length > 0 || (!!m.text && !/^[12
 /** Full handling. Returns the reply text to send back. */
 export async function handleIncoming(m: Incoming): Promise<string> {
   const body = (m.text ?? "").trim();
+
+  // "Is it fixed?" buttons
+  const fix = m.buttonId?.match(/^fix_(yes|no):(NGR-\d+)$/);
+  if (fix) {
+    const yes = fix[1] === "yes";
+    const r = await citizenConfirm(fix[2], yes, { phoneHash: hashPhone(m.phone) ?? undefined });
+    if (!r.ok) return r.error === "not_waiting" ? `${fix[2]} is not waiting for your answer any more.` : "Sorry, I couldn't record that answer.";
+    return yes ? `🙏 Thank you! ${fix[2]} is now closed.` : `Thanks for telling us. ${fix[2]} is reopened and goes back to the department.`;
+  }
 
   if (m.lat !== undefined && m.lng !== undefined && !m.media.length) {
     return (await attachLocation(m.phone, m.lat, m.lng)) ?? "📍 Got your location. Now send a photo or voice note of the problem.";

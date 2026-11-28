@@ -6,7 +6,7 @@ Prototype first. These are known catches to fix in the polish pass (Sat 28). Add
 - [ ] **Real accuracy number**: current 7/7 is easy hand-written cases + 2 synthetic voices. Need real Indore photos + real voice notes.
 - [ ] **Ward check**: verify Rajwada→58, Vijay Nagar sq→29, Palasia sq→47 against the official IMC ward map.
 - [ ] **Zones**: ward→zone list for IMC needs a source. Not in ward data.
-- [ ] **SLA hours** in `src/lib/triage.ts` are placeholders. Replace with sourced IMC timelines.
+- [x] ~~SLA placeholders~~ → IMC's published 24 h 311 SLA (smartcityindore.org/311-app).
 - [ ] **Free-tier limits / demo day**: check quota in AI Studio; add billing or Cloud trial before demo.
 - [ ] **Privacy**: check Google's terms on whether free-tier inputs are used to improve its products before sending real citizen photos.
 - [ ] **Media test**: only a voice note has been stored so far; no real photo through the full pipeline yet.
@@ -26,4 +26,7 @@ Prototype first. These are known catches to fix in the polish pass (Sat 28). Add
 - [ ] **OSM tile usage**: fine for a demo; for real traffic use a tile provider with a key (CARTO now needs one).
 - [ ] **Photo licences**: home uses 5 CC BY-SA photos from Wikimedia Commons, credited in the footer (shown greyscale via CSS, files unaltered). Keep credits if images change.
 - [ ] **Home page copy to confirm**: department-to-category mapping and "12 hours to 7 days" target (placeholders until IMC SLAs are sourced).
+- [ ] **WhatsApp "Is it fixed?" after 24 h**: Meta only allows free-form messages within 24 h of the citizen's last message. Production needs an approved utility template for the fix question.
+- [ ] **Officer auth**: one shared demo passcode (`OFFICER_PASSCODE`). Real deployment: per-officer IMC logins.
+- [ ] **Clean test data before the demo**: NGR-0001…0011 (NGR-0001 is flagged and NGR-0011 closed by tests).
 - [ ] **Sid's GitHub**: own account for commit credit (currently shared KAVY-01 login).

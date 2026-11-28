@@ -36,7 +36,8 @@ export async function POST(req: Request) {
 
       const m: Incoming = {
         phone: normalisePhone(msg.from),
-        text: msg.text?.body ?? msg.image?.caption,
+        text: msg.text?.body ?? msg.image?.caption ?? msg.interactive?.button_reply?.title,
+        buttonId: msg.interactive?.button_reply?.id,
         lat: msg.location?.latitude,
         lng: msg.location?.longitude,
         media: [
@@ -47,7 +48,7 @@ export async function POST(req: Request) {
       try {
         const quick = quickReply(m);
         if (quick) { await sendMetaText(msg.from, quick); continue; }
-        if (isSlow(m)) await sendMetaText(msg.from, "⏳ Got it, checking your complaint…");
+        if (isSlow(m) && !m.buttonId) await sendMetaText(msg.from, "⏳ Got it, checking your complaint…");
         await sendMetaText(msg.from, await handleIncoming(m));
       } catch (e) {
         console.error("meta-whatsapp processing failed", e);

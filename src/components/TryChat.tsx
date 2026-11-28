@@ -12,11 +12,12 @@ const PinPicker = dynamic(() => import("./PinPicker"), {
 });
 
 type Pin = { lat: number; lng: number; label?: string };
-type Outcome = { kind: string; reply: string; publicId?: string; category?: string; department?: string | null; wardNo?: number | null; wardName?: string | null; slaDueAt?: string | null; error?: string };
+type Outcome = { kind: string; reply: string; confirmToken?: string; publicId?: string; category?: string; department?: string | null; wardNo?: number | null; wardName?: string | null; slaDueAt?: string | null; error?: string };
 type Msg = { id: number; at?: string } & (
   | { from: "bot"; type: "text"; text: string }
   | { from: "bot"; type: "typing" }
   | { from: "bot"; type: "result"; out: Outcome }
+  | { from: "bot"; type: "fix"; publicId: string; afterUrl: string | null; reason: string; answered?: "yes" | "no" }
   | { from: "me"; type: "text"; text: string }
   | { from: "me"; type: "image"; url?: string }
   | { from: "me"; type: "audio"; url?: string; secs: number }
@@ -25,6 +26,9 @@ type Msg = { id: number; at?: string } & (
 type NewMsg = Msg extends infer M ? (M extends Msg ? Omit<M, "id" | "at"> : never) : never;
 
 const STORE = "nagrik-try-chat-v1";
+const TOKENS = "nagrik-try-tokens-v1"; // { "NGR-0012": "token" } for complaints filed from this browser
+const readTokens = (): Record<string, string> => { try { return JSON.parse(sessionStorage.getItem(TOKENS) || "{}"); } catch { return {}; } };
+const saveToken = (id: string, t: string) => { try { sessionStorage.setItem(TOKENS, JSON.stringify({ ...readTokens(), [id]: t })); } catch {} };
 const MAX_REC = 60;
 const SPOTS: Pin[] = [
   { label: "Rajwada", lat: 22.7186, lng: 75.8551 },
@@ -135,7 +139,8 @@ export default function TryChat() {
       const res = await fetch("/api/complaints", { method: "POST", body: fd });
       const out: Outcome = await res.json();
       if (!res.ok || out.error) throw new Error(out.error || String(res.status));
-      setMsgs((xs) => xs.filter((m) => m.id !== typingId).concat({ id: seq.current++, at: clock(), from: "bot", type: "result", out }));
+      if (out.publicId && out.confirmToken) saveToken(out.publicId, out.confirmToken);
+      setMsgs((xs) => xs.filter((m) => m.id !== typingId).concat({ id: seq.current++, at: clock(), from: "bot", type: "result", out: { ...out, confirmToken: undefined } }));
     } catch (e) {
       const busyAi = e instanceof Error && /models failed/.test(e.message);
       draft.current = d; // keep it so the person can just retry
@@ -146,6 +151,36 @@ export default function TryChat() {
     } finally {
       setBusy(false);
     }
+  };
+
+  // Close the loop: watch complaints filed here; when an officer's fix passes the check, ask "is it fixed?"
+  useEffect(() => {
+    let alive = true;
+    const tick = async () => {
+      const tokens = readTokens();
+      const asked = new Set(msgs.filter((m) => m.type === "fix").map((m) => (m as { publicId: string }).publicId));
+      for (const [id, token] of Object.entries(tokens)) {
+        if (asked.has(id)) continue;
+        const r = await fetch(`/api/complaints/${id}/status?token=${encodeURIComponent(token)}`, { cache: "no-store" }).catch(() => null);
+        const d = r && r.ok ? await r.json() : null;
+        if (!alive || !d || d.status !== "resolved_pending") continue;
+        setMsgs((xs) => xs.some((m) => m.type === "fix" && m.publicId === id) ? xs
+          : [...xs, { id: seq.current++, at: clock(), from: "bot", type: "fix", publicId: id, afterUrl: d.afterUrl, reason: d.fixCheck?.ai?.reason ?? "" }]);
+      }
+    };
+    const t = setInterval(tick, 12_000);
+    void tick();
+    return () => { alive = false; clearInterval(t); };
+  }, [msgs]);
+
+  const answerFix = async (id: string, fixed: boolean) => {
+    const token = readTokens()[id];
+    if (!token) return;
+    setMsgs((xs) => xs.map((m) => (m.type === "fix" && m.publicId === id ? { ...m, answered: fixed ? "yes" : "no" } : m)));
+    const r = await fetch(`/api/complaints/${id}/confirm`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token, fixed }) }).catch(() => null);
+    botSay(r && r.ok
+      ? fixed ? `Thank you! ${id} is now closed.` : `Thanks for telling us. ${id} is reopened and goes back to the department.`
+      : "Sorry, I couldn't record that. Please try again.", 300);
   };
 
   const sendText = (t = text) => {
@@ -238,7 +273,7 @@ export default function TryChat() {
         <div className="mx-auto mb-1 w-fit rounded-full bg-ivory px-3 py-1 text-center text-[12px] text-muted">
           Test chat · complaints appear on the public live map
         </div>
-        {msgs.map((m) => <Bubble key={m.id} m={m} />)}
+        {msgs.map((m) => <Bubble key={m.id} m={m} onFix={answerFix} />)}
 
         {showSamples && (
           <div className="anim-rise space-y-1.5 pt-2" style={{ animationDelay: "250ms" }}>
@@ -342,7 +377,7 @@ export default function TryChat() {
   );
 }
 
-function Bubble({ m }: { m: Msg }) {
+function Bubble({ m, onFix }: { m: Msg; onFix: (id: string, fixed: boolean) => void }) {
   const mine = m.from === "me";
   const wrap = `anim-rise flex ${mine ? "justify-end" : "justify-start"}`;
   const base = `relative max-w-[82%] rounded-[20px] px-3.5 py-2.5 text-[15px] leading-[1.45] shadow-[0_1px_2px_rgba(20,40,28,0.08)] ${mine ? "rounded-br-md bg-forest text-sand-light" : "rounded-bl-md bg-ivory text-ink ring-1 ring-forest/[0.06]"}`;
@@ -383,6 +418,31 @@ function Bubble({ m }: { m: Msg }) {
           </div>
           <div className="px-2.5 pb-1 pt-2 text-[14px] font-medium">{m.pin.label ?? "Pinned location"}</div>
           <div className="px-2.5 pb-0.5 text-[11px] tabular-nums text-sand/70">{m.pin.lat.toFixed(4)}, {m.pin.lng.toFixed(4)} {time}</div>
+        </div>
+      </div>
+    );
+
+  if (m.type === "fix")
+    return (
+      <div className={wrap}>
+        <div className="w-[min(86%,340px)] overflow-hidden rounded-[22px] rounded-bl-md bg-ivory ring-1 ring-forest/10">
+          {m.afterUrl
+            // eslint-disable-next-line @next/next/no-img-element
+            ? <img src={m.afterUrl} alt="The officer's photo after the fix" className="aspect-[4/3] w-full object-cover" />
+            : null}
+          <div className="px-4 py-3">
+            <div className="text-[16px] font-semibold text-forest">{m.publicId}: the department says it&apos;s fixed</div>
+            <p className="mt-1 text-[14px] leading-snug text-ink">Their photo passed our check: same spot, taken after your complaint.{m.reason ? ` ${m.reason}` : ""}</p>
+            <p className="mt-2 text-[15px] font-semibold text-ink">Is it really fixed? क्या सच में ठीक हुआ?</p>
+            {m.answered ? (
+              <p className="mt-2 text-[14px] text-muted">You answered: {m.answered === "yes" ? "Yes, fixed" : "Not fixed"}</p>
+            ) : (
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <button onClick={() => onFix(m.publicId, true)} className="press h-11 rounded-full bg-forest text-[15px] font-semibold text-sand-light">Yes, fixed</button>
+                <button onClick={() => onFix(m.publicId, false)} className="press h-11 rounded-full bg-sand text-[15px] font-semibold text-forest-deep">Not fixed</button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     );

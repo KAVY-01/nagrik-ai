@@ -1,0 +1,112 @@
+import { randomUUID } from "node:crypto";
+import { sql, storage } from "./db";
+import { checkFix, type FixCheck } from "./fixcheck";
+import { decryptPhone, hashToken, sameHash } from "./secure";
+import { sendMetaButtons, sendMetaText } from "./meta";
+import type { MediaPart } from "./triage";
+
+export type OfficerComplaint = {
+  id: string; public_id: string; category: string; summary_en: string; summary_hi: string; severity: string;
+  ward_no: number | null; ward_name: string | null; department: string | null; status: string;
+  lat: number; lng: number; created_at: string; sla_due_at: string | null; upvotes: number;
+  before_url: string | null; after_url: string | null; fix_check: FixCheck | null; reopen_count: number;
+};
+
+const sign = async (path: string | null) => {
+  if (!path) return null;
+  const { data } = await storage().createSignedUrl(path, 60 * 60);
+  return data?.signedUrl ?? null;
+};
+
+export async function listForOfficer(opts: { department?: string; status?: string }) {
+  const db = sql();
+  const rows = await db`
+    select c.id, c.public_id, c.category, c.summary_en, c.summary_hi, c.severity, c.ward_no, w.ward_name, c.department, c.status,
+           c.lat, c.lng, c.created_at, c.sla_due_at, c.upvotes, c.fix_check, c.reopen_count,
+           (select storage_path from media m where m.complaint_id = c.id and m.kind = 'before' order by created_at limit 1) as before_path,
+           (select storage_path from media m where m.complaint_id = c.id and m.kind = 'after' order by created_at desc limit 1) as after_path
+    from complaints c left join wards w on w.ward_no = c.ward_no
+    where c.parent_id is null and c.lat is not null
+      and ${opts.department && opts.department !== "all" ? db`c.department = ${opts.department}` : db`true`}
+      and ${opts.status === "done" ? db`c.status in ('resolved_pending','closed')` : opts.status === "flagged" ? db`c.status = 'flagged'` : db`c.status in ('open','in_progress','needs_confirmation','flagged')`}
+    order by (c.sla_due_at is null), c.sla_due_at asc, c.created_at desc
+    limit 100`;
+  return Promise.all(rows.map(async (r) => ({
+    ...r, created_at: new Date(r.created_at).toISOString(), sla_due_at: r.sla_due_at ? new Date(r.sla_due_at).toISOString() : null,
+    before_url: await sign(r.before_path), after_url: await sign(r.after_path), before_path: undefined, after_path: undefined,
+  }))) as unknown as Promise<OfficerComplaint[]>;
+}
+
+async function download(path: string): Promise<MediaPart | null> {
+  const { data } = await storage().download(path);
+  if (!data) return null;
+  return { mimeType: data.type || "image/jpeg", data: Buffer.from(await data.arrayBuffer()).toString("base64") };
+}
+
+/** Officer submits an "after" photo. Runs the fix check; passes → resolved_pending + ask the citizen; fails → flagged. */
+export async function submitFix(publicId: string, after: MediaPart, device: { lat: number; lng: number; accuracy?: number } | null,
+  browserExif: { lat: number | null; lng: number | null; takenAt: Date | null } | null = null) {
+  const db = sql();
+  const [c] = await db`select id, public_id, category, summary_en, lat, lng, created_at, status, channel, phone_enc
+                       from complaints where public_id = ${publicId} and parent_id is null`;
+  if (!c) throw new Error("Complaint not found");
+  if (c.status === "closed") throw new Error("Already closed by the citizen");
+  const [b] = await db`select storage_path from media where complaint_id = ${c.id} and kind = 'before' order by created_at limit 1`;
+  const before = b ? await download(b.storage_path) : null;
+
+  const check = await checkFix({
+    complaint: { lat: c.lat, lng: c.lng, createdAt: new Date(c.created_at), category: c.category, summary: c.summary_en },
+    before, after, device, browserExif,
+  });
+
+  const ext = after.mimeType.includes("png") ? "png" : after.mimeType.includes("webp") ? "webp" : "jpg";
+  const path = `${c.id}/after-${randomUUID()}.${ext}`;
+  const { error } = await storage().upload(path, Buffer.from(after.data, "base64"), { contentType: after.mimeType });
+  if (error) throw new Error(`storage upload failed: ${error.message}`);
+  await db`insert into media (complaint_id, kind, storage_path, mime, exif_lat, exif_lng, exif_time)
+           values (${c.id}, 'after', ${path}, ${after.mimeType}, ${device?.lat ?? null}, ${device?.lng ?? null}, ${check.time.takenAt})`;
+
+  const status = check.ok ? "resolved_pending" : "flagged";
+  await db`update complaints set status = ${status}, fix_check = ${db.json(check as unknown as Parameters<typeof db.json>[0])},
+             resolved_at = ${check.ok ? db`now()` : null}, updated_at = now() where id = ${c.id}`;
+  await db`insert into events (complaint_id, type, payload) values (${c.id}, 'fix_check', ${db.json(check as unknown as Parameters<typeof db.json>[0])})`;
+
+  let notified: "whatsapp" | "web" | "none" = "none";
+  if (check.ok && c.channel === "whatsapp" && c.phone_enc) {
+    try {
+      const to = decryptPhone(c.phone_enc).replace(/[^\d]/g, "");
+      await sendMetaButtons(to,
+        `🛠️ ${c.public_id}: the department says this is fixed and sent a photo that passed our check (same spot, taken after your complaint).\nIs it really fixed? / क्या यह सच में ठीक हो गया?`,
+        [{ id: `fix_yes:${c.public_id}`, title: "✅ Yes, fixed" }, { id: `fix_no:${c.public_id}`, title: "❌ Not fixed" }]);
+      notified = "whatsapp";
+    } catch (e) { console.error("notify failed", e); }
+  } else if (check.ok && c.channel === "web") notified = "web";
+
+  return { status, check, notified, afterUrl: await sign(path) };
+}
+
+/** Citizen's final say. Proof is either the web token or the WhatsApp phone that filed it. */
+export async function citizenConfirm(publicId: string, fixed: boolean, proof: { token?: string; phoneHash?: string }) {
+  const db = sql();
+  const [c] = await db`select id, status, citizen_token_hash, phone_hash from complaints where public_id = ${publicId}`;
+  if (!c) return { ok: false as const, error: "not_found" };
+  const allowed = (proof.token && c.citizen_token_hash && sameHash(hashToken(proof.token), c.citizen_token_hash))
+    || (proof.phoneHash && c.phone_hash && sameHash(proof.phoneHash, c.phone_hash));
+  if (!allowed) return { ok: false as const, error: "forbidden" };
+  if (c.status !== "resolved_pending") return { ok: false as const, error: "not_waiting", status: c.status };
+  if (fixed) await db`update complaints set status = 'closed', closed_at = now(), updated_at = now() where id = ${c.id}`;
+  else await db`update complaints set status = 'open', resolved_at = null, reopen_count = reopen_count + 1, updated_at = now() where id = ${c.id}`;
+  await db`insert into events (complaint_id, type, payload) values (${c.id}, 'citizen_confirm', ${db.json({ fixed })})`;
+  return { ok: true as const, status: fixed ? "closed" : "open" };
+}
+
+/** For the citizen's own view (web token): status + after photo + the check summary. */
+export async function citizenStatus(publicId: string, token: string) {
+  const db = sql();
+  const [c] = await db`select id, status, citizen_token_hash, fix_check from complaints where public_id = ${publicId}`;
+  if (!c || !c.citizen_token_hash || !sameHash(hashToken(token), c.citizen_token_hash)) return null;
+  const [a] = await db`select storage_path from media where complaint_id = ${c.id} and kind = 'after' order by created_at desc limit 1`;
+  return { status: c.status as string, fixCheck: c.fix_check as FixCheck | null, afterUrl: c.status === "resolved_pending" || c.status === "closed" ? await sign(a?.storage_path ?? null) : null };
+}
+
+export async function sendText(to: string, body: string) { return sendMetaText(to, body); }

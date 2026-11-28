@@ -17,19 +17,23 @@ export const CATEGORIES = [
 ] as const;
 export type Category = (typeof CATEGORIES)[number];
 
-// IMC department per category. SLA hours are OUR TARGETS (placeholders),
-// not official IMC numbers: replace with sourced values before the pitch.
+// IMC department per category, using IMC's own department names
+// (imcindore.mp.gov.in/contact#hodTab, read 27 Nov 2026). The target is IMC's published 311 SLA:
+// "The Service-level-agreement (SLA) time-line for complaint redressal is 24 hours."
+// (smartcityindore.org/311-app, read 27 Nov 2026). Applied to every civic category.
+// Ward-to-zone mapping (IMC has 22 zones) is not published, so zone stays empty.
+export const IMC_SLA_HOURS = 24;
 export const ROUTING: Record<Category, { department: string | null; slaHours: number | null }> = {
-  garbage_dump: { department: "Health", slaHours: 24 },
-  garbage_vehicle: { department: "Health", slaHours: 24 },
-  dustbin_overflow: { department: "Health", slaHours: 24 },
-  dead_animal: { department: "Health", slaHours: 12 },
-  public_toilet: { department: "Health", slaHours: 48 },
-  pothole_road: { department: "PWD", slaHours: 168 },
-  streetlight: { department: "Electrical & Mechanical", slaHours: 72 },
-  sewer_drainage: { department: "Water Work & Drainage", slaHours: 48 },
-  water_leak: { department: "Water Work & Drainage", slaHours: 48 },
-  dangerous_other: { department: "Housing & Environment", slaHours: 24 },
+  garbage_dump: { department: "Health (Swachh Bharat Mission)", slaHours: IMC_SLA_HOURS },
+  garbage_vehicle: { department: "Health (Swachh Bharat Mission)", slaHours: IMC_SLA_HOURS },
+  dustbin_overflow: { department: "Health (Swachh Bharat Mission)", slaHours: IMC_SLA_HOURS },
+  dead_animal: { department: "Health", slaHours: IMC_SLA_HOURS },
+  public_toilet: { department: "Swachh Bharat Mission (CT/PT)", slaHours: IMC_SLA_HOURS },
+  pothole_road: { department: "PWD", slaHours: IMC_SLA_HOURS },
+  streetlight: { department: "Electricity & Mechanical", slaHours: IMC_SLA_HOURS },
+  sewer_drainage: { department: "Water Works & Drainage", slaHours: IMC_SLA_HOURS },
+  water_leak: { department: "Water Works & Drainage", slaHours: IMC_SLA_HOURS },
+  dangerous_other: { department: "Zonal Office", slaHours: IMC_SLA_HOURS },
   not_civic: { department: null, slaHours: null },
   emergency: { department: null, slaHours: null },
 };

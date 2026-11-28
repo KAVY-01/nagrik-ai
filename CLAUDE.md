@@ -19,6 +19,7 @@ When work finishes: tick finished steps, add new ones, and add a dated line to t
 - Privacy (DPDP Act): blur faces/number plates and mask phone numbers before anything is shown publicly.
 - GitHub: private repo `KAVY-01/nagrik-ai` (remote `origin` over SSH, key `~/.ssh/id_ed25519_github`). This Mac has no `gh` or Homebrew.
 - Repo is **private**; make it public only at submission, if Hack2skill requires it.
+- Research with sources: `research/RESEARCH.md`. Outside tests: `TESTING.md`. Fix target = IMC's published 24 h (311 SLA); department names are IMC's own.
 - Remind the human: resident interviews · 30–50 real Indore photos by Thu 26 · IMC/councillor quote by Fri 27 · book TiE mentor early.
 
 - Prototype first. Catches go in `POLISH_LATER.md`; remind the humans of it once the full loop works.

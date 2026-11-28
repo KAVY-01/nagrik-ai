@@ -42,4 +42,18 @@ export type MetaMessage = {
   image?: { id: string; caption?: string };
   audio?: { id: string };
   location?: { latitude: number; longitude: number };
+  interactive?: { type: string; button_reply?: { id: string; title: string } };
 };
+
+/** WhatsApp message with up to 3 reply buttons (ids come back in the webhook as interactive.button_reply.id). */
+export async function sendMetaButtons(toDigits: string, body: string, buttons: Array<{ id: string; title: string }>): Promise<void> {
+  const res = await fetch(`${graph()}/${process.env.META_WA_PHONE_NUMBER_ID}/messages`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      messaging_product: "whatsapp", recipient_type: "individual", to: toDigits, type: "interactive",
+      interactive: { type: "button", body: { text: body.slice(0, 1000) }, action: { buttons: buttons.slice(0, 3).map((b) => ({ type: "reply", reply: { id: b.id, title: b.title.slice(0, 20) } })) } },
+    }),
+  });
+  if (!res.ok) throw new Error(`meta buttons failed: ${res.status} ${(await res.text()).slice(0, 300)}`);
+}

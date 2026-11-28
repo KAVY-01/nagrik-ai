@@ -20,15 +20,15 @@ const STAGES = [
   { time: "Under a minute", text: "First, you send a photo, a voice note or a message on WhatsApp.", grow: 12, cls: "bg-sand text-forest-deep" },
   { time: "About 3 seconds", text: "Then the AI reads it and picks one of 12 problem types.", grow: 12, cls: "bg-ivory text-forest-deep" },
   { time: "Instantly", text: "Next, plain code finds your ward on the 85-ward map and the department.", grow: 12, cls: "bg-forest-soft text-sand-light" },
-  { time: "12 hours to 7 days", text: "Last, the department fixes it before its target time.", grow: 64, cls: "bg-forest text-sand-light" },
+  { time: "Within 24 hours", text: "Last, the department fixes it. 24 hours is IMC's own 311 target.", grow: 64, cls: "bg-forest text-sand-light" },
 ];
 
 const DEPARTMENTS = [
-  ["Health", "Garbage, overflowing bins, missed garbage vans, dead animals, public toilets"],
-  ["Public Works", "Potholes and broken roads"],
-  ["Electrical & Mechanical", "Streetlights that are out"],
+  ["Health and Swachh Bharat Mission", "Garbage, overflowing bins, missed garbage vans, dead animals, public toilets"],
+  ["PWD", "Potholes and broken roads"],
+  ["Electricity & Mechanical", "Streetlights that are out"],
   ["Water Works & Drainage", "Blocked drains, open manholes, leaking or missing water"],
-  ["Housing & Environment", "Fallen trees, exposed wires and other hazards"],
+  ["Zonal Office", "Fallen trees, exposed wires and other hazards, across IMC's 22 zones"],
   ["112", "Fires, accidents and anyone in danger get “call 112 now”, not a ticket"],
 ];
 
