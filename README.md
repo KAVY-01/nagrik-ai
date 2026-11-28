@@ -26,7 +26,7 @@ So the gap isn't another app. It's **no install, no login, and a fix check nobod
 | 2. Route | Gets ticket `NGR-xxxx` with ward, department and fix-by time | Ward from the pin (85 IMC wards), IMC's own department name, IMC's 24 h target. Same problem within 50 m → "+1" instead of a duplicate. Emergencies → "call 112", never routed to IMC |
 | 3. Public | Sees it on the live map | Every open complaint is public, overdue ones in red. Faces and number plates are blurred before any photo is shown |
 | 4. Fix | — | Officer uploads an "after" photo at `/officer` |
-| 5. **Fix check** | — | Code checks **place** (GPS/EXIF ≤ 50 m from the complaint), **time** (taken after the complaint) and **AI before/after** (is the problem gone?). Any failure → **flagged**, not closed |
+| 5. **Fix check** | — | Code checks **place** (GPS/EXIF ≤ 50 m from the complaint), **time** (taken after the complaint), **AI before/after** (is the problem gone?) and **reuse** (the photo wasn't already used for another complaint). Any failure → **flagged**, not closed |
 | 6. Citizen decides | Gets "Is it really fixed?" with Yes / Not fixed buttons | Yes → closed. Not fixed → reopened and counted |
 
 ## Architecture

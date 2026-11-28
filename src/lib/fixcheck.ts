@@ -7,6 +7,7 @@ import type { MediaPart } from "./triage";
 //  1. PLACE  the photo was taken within 50 m of the complaint (photo GPS, else the officer's device GPS)
 //  2. TIME   the photo was taken after the complaint was filed (photo time, else upload time)
 //  3. AI     same place as the citizen's photo AND the problem is visibly fixed
+//  4. REUSE  the photo isn't one already uploaded for this or another complaint (fingerprint match, in fixloop.ts)
 // Any fail → "flagged" for a supervisor; never auto-closed. The citizen still has the final say.
 // Indore 311 already asks officers for a "resolved" photo; reviews say complaints get marked resolved
 // without the work being done. This check is what's new.
@@ -18,6 +19,8 @@ export type FixCheck = {
   place: { ok: boolean; meters: number | null; source: "photo_gps" | "photo_gps_browser" | "device_gps" | "none" };
   time: { ok: boolean; takenAt: string | null; source: "photo_exif" | "photo_exif_browser" | "upload_time" };
   ai: { ok: boolean; samePlace: boolean | null; fixed: boolean; confidence: number; reason: string; model: string | null };
+  /** Same photo already used before (any complaint)? Older checks don't have this. */
+  reuse?: { ok: boolean; matchId: string | null; matchKind: string | null; bitsDifferent: number | null };
   reasons: string[];
   checkedAt: string;
 };
@@ -52,7 +55,7 @@ const aiJsonSchema = {
   required: ["same_place", "fixed", "confidence", "reason"],
 };
 
-async function aiCompare(category: string, summary: string, before: MediaPart | null, after: MediaPart) {
+export async function aiCompare(category: string, summary: string, before: MediaPart | null, after: MediaPart) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY missing");
   const ai = new GoogleGenAI({ apiKey });

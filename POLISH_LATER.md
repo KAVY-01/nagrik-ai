@@ -32,3 +32,6 @@ Prototype first. These are known catches to fix in the polish pass (Sat 28). Add
 - [ ] **Sid's GitHub**: own account for commit credit (currently shared KAVY-01 login).
 - [ ] Blur is AI-detected: a missed face/plate would show. Spot-check public photos before the demo; consider a stricter fallback (blur whole lower third if a vehicle is detected but no plate).
 - [ ] Blur runs even for complaints that end as emergency/duplicate (one wasted AI call); fine at demo scale.
+- [x] (done 28 Nov; heavy crops still pass) **Duplicate "after" photo check:** an officer could reuse one after photo for several complaints (seen on Smart City Indore's own before/after page: one photo used for two streets). Store a perceptual hash of every after photo; flag if it matches an earlier one. See `eval/FIXCHECK-INDORE.md`.
+- [ ] AI `same_place` is unreliable alone (accepted a different street); keep GPS as the deciding place check and tell supervisors the AI place answer is advisory.
+- [ ] Photos with no EXIF time fall back to upload time, so an old photo (e.g. from 2020) passes the time check. Consider requiring the in-app camera for officers, or flag "no photo time" as a warning.

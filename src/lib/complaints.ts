@@ -6,6 +6,7 @@ import { sql, storage } from "./db";
 import { encryptPhone, hashToken, newToken } from "./secure";
 import { blurForPublic } from "./privacy";
 import { uploadBlurred } from "./blurstore";
+import { photoHash } from "./phash";
 
 export const LOW_CONFIDENCE = 0.7;
 export const DUPLICATE_RADIUS_M = 50;
@@ -121,7 +122,8 @@ export async function createComplaint(input: NewComplaint): Promise<Outcome> {
     const { error } = await storage().upload(path, Buffer.from(part.data, "base64"), { contentType: part.mimeType });
     if (error) throw new Error(`storage upload failed: ${error.message}`);
     const blurredPath = kind === "before" ? await uploadBlurred(row.id, await blurred) : null;
-    await db`insert into media (complaint_id, kind, storage_path, blurred_path, mime) values (${row.id}, ${kind}, ${path}, ${blurredPath}, ${part.mimeType})`;
+    const phash = kind === "before" ? await photoHash(part) : null;
+    await db`insert into media (complaint_id, kind, storage_path, blurred_path, phash, mime) values (${row.id}, ${kind}, ${path}, ${blurredPath}, ${phash?.toString() ?? null}, ${part.mimeType})`;
   }
   await db`insert into events (complaint_id, type, payload) values (${row.id}, 'created', ${db.json({ channel: input.channel, status })})`;
   await logAi(row.id);

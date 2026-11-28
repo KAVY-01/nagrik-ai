@@ -6,6 +6,7 @@ import { sendMetaButtons, sendMetaText } from "./meta";
 import type { MediaPart } from "./triage";
 import { blurForPublic } from "./privacy";
 import { uploadBlurred } from "./blurstore";
+import { photoHash, REUSE_MAX_BITS } from "./phash";
 
 export type OfficerComplaint = {
   id: string; public_id: string; category: string; summary_en: string; summary_hi: string; severity: string;
@@ -57,18 +58,35 @@ export async function submitFix(publicId: string, after: MediaPart, device: { la
   const before = b ? await download(b.storage_path) : null;
 
   const blurredP = blurForPublic(after).catch(() => null); // in parallel with the check
+  const phash = await photoHash(after);
   const check = await checkFix({
     complaint: { lat: c.lat, lng: c.lng, createdAt: new Date(c.created_at), category: c.category, summary: c.summary_en },
     before, after, device, browserExif,
   });
+
+  // 4. REUSE: has this exact photo been uploaded before (as any complaint's before or after photo)?
+  if (phash !== null) {
+    const [m] = await db`
+      select c2.public_id, m.kind, bit_count((m.phash # ${phash.toString()}::bigint)::bit(64))::int as bits
+      from media m join complaints c2 on c2.id = m.complaint_id
+      where m.phash is not null and bit_count((m.phash # ${phash.toString()}::bigint)::bit(64)) <= ${REUSE_MAX_BITS}
+      order by (c2.id = ${c.id}) desc, bits limit 1`;
+    check.reuse = { ok: !m, matchId: m?.public_id ?? null, matchKind: m?.kind ?? null, bitsDifferent: m?.bits ?? null };
+    if (m) {
+      check.ok = false;
+      check.reasons.push(m.public_id === c.public_id && m.kind === "before"
+        ? "This is the citizen's own photo, not a new one."
+        : `This photo was already used for ${m.public_id} (${m.kind === "after" ? "as a fix photo" : "as a complaint photo"}). A new photo is needed.`);
+    }
+  }
 
   const ext = after.mimeType.includes("png") ? "png" : after.mimeType.includes("webp") ? "webp" : "jpg";
   const path = `${c.id}/after-${randomUUID()}.${ext}`;
   const { error } = await storage().upload(path, Buffer.from(after.data, "base64"), { contentType: after.mimeType });
   if (error) throw new Error(`storage upload failed: ${error.message}`);
   const blurredPath = await uploadBlurred(c.id, await blurredP);
-  await db`insert into media (complaint_id, kind, storage_path, blurred_path, mime, exif_lat, exif_lng, exif_time)
-           values (${c.id}, 'after', ${path}, ${blurredPath}, ${after.mimeType}, ${device?.lat ?? null}, ${device?.lng ?? null}, ${check.time.takenAt})`;
+  await db`insert into media (complaint_id, kind, storage_path, blurred_path, phash, mime, exif_lat, exif_lng, exif_time)
+           values (${c.id}, 'after', ${path}, ${blurredPath}, ${phash?.toString() ?? null}, ${after.mimeType}, ${device?.lat ?? null}, ${device?.lng ?? null}, ${check.time.takenAt})`;
 
   const status = check.ok ? "resolved_pending" : "flagged";
   await db`update complaints set status = ${status}, fix_check = ${db.json(check as unknown as Parameters<typeof db.json>[0])},

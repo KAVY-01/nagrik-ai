@@ -215,6 +215,7 @@ function Detail({ c, pass, onBack, onDone }: { c: OfficerComplaint; pass: string
             <li>{check.place.ok ? "✓" : "✕"} Place: {check.place.meters === null ? "no location" : `${check.place.meters} m from the complaint`} ({check.place.source.replaceAll("_", " ")})</li>
             <li>{check.time.ok ? "✓" : "✕"} Time: taken {fmt(check.time.takenAt)} ({check.time.source.replaceAll("_", " ")})</li>
             <li>{check.ai.ok ? "✓" : "✕"} AI: {check.ai.fixed ? "looks fixed" : "not visibly fixed"}{check.ai.samePlace === false ? ", different spot" : check.ai.samePlace ? ", same spot" : ""} ({Math.round(check.ai.confidence * 100)}%). {check.ai.reason}</li>
+            {check.reuse && <li>{check.reuse.ok ? "✓" : "✕"} New photo: {check.reuse.ok ? "not used before" : `already used for ${check.reuse.matchId}`}</li>}
           </ul>
           {result && <p className="mt-3 text-[13px] opacity-80">{result.notified === "whatsapp" ? "The citizen was asked on WhatsApp." : result.notified === "web" ? "The citizen will see it in their chat." : ""}</p>}
         </div>
