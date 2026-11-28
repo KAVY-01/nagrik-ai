@@ -16,8 +16,8 @@ import type { Channel } from "@/data/authorities";
 type Pin = { lat: number; lng: number; label?: string };
 type Outcome = { kind: string; reply: string; confirmToken?: string; publicId?: string; category?: string; department?: string | null; wardNo?: number | null; wardName?: string | null; slaDueAt?: string | null; error?: string;
   authority?: string | null; address?: string | null; filedAt?: string; summary?: string; description?: string; test?: boolean; status?: string;
-  escalation?: string | null; channels?: Channel[]; handoffUrl?: string | null; officialTarget?: boolean };
-type Understood = { kind: "smalltalk" | "emergency" | "not_civic" | "complaint"; reply: string; signed?: string; error?: string };
+  escalation?: string | null; channels?: Channel[]; handoffUrl?: string | null; officialTarget?: boolean; urgent?: boolean };
+type Understood = { kind: "smalltalk" | "emergency" | "not_civic" | "complaint"; reply: string; signed?: string; error?: string; urgent?: boolean };
 type Msg = { id: number; at?: string } & (
   | { from: "bot"; type: "text"; text: string }
   | { from: "bot"; type: "typing"; label?: string }
@@ -75,6 +75,9 @@ export default function TryChat() {
   const [recSecs, setRecSecs] = useState(0);
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false); // the bot has read the problem and is waiting for the place
+  const [urgent, setUrgent] = useState(false); // danger to people: 4-hour target, call buttons, urgent message
+  const urgentRef = useRef(false);
+  useEffect(() => { urgentRef.current = urgent; }, [urgent]);
   useAppLock();
 
   const seq = useRef(Math.max(...msgs.map((m) => m.id)) + 1);
@@ -154,6 +157,7 @@ export default function TryChat() {
     setBusy(false);
     if (u!.kind === "complaint") {
       d.signed = u!.signed;
+      if (u!.urgent) setUrgent(true);
       setReady(true);
       done({ from: "bot", type: "text", text: d.pin ? u!.reply.replace(/\nNow tell me \*where\* it is\.$/, "") : `${u!.reply}\nUse one of the buttons below: your current location, an address, or the map.` });
       if (d.pin) void file();
@@ -184,13 +188,14 @@ export default function TryChat() {
     try {
       const fd = contentForm(d);
       if (d.signed) fd.append("signed", d.signed);
+      if (urgentRef.current) fd.append("urgent", "1");
       fd.append("lat", String(d.pin!.lat));
       fd.append("lng", String(d.pin!.lng));
       const res = await fetch("/api/complaints", { method: "POST", body: fd });
       const out: Outcome = await res.json();
       if (!res.ok || out.error) throw new Error(out.error || String(res.status));
       if (out.publicId && out.confirmToken) saveToken(out.publicId, out.confirmToken);
-      if (out.kind === "created") setReady(false);
+      if (out.kind === "created") { setReady(false); setUrgent(false); }
       setMsgs((xs) => xs.filter((m) => m.id !== typingId).concat({ id: seq.current++, at: clock(), from: "bot", type: "result", out: { ...out, confirmToken: undefined } }));
     } catch (e) {
       const busyAi = e instanceof Error && /models failed/.test(e.message);
@@ -341,6 +346,7 @@ export default function TryChat() {
     if (busy) return;
     draft.current = { text: [] };
     setReady(false);
+    setUrgent(false);
     seq.current = 2;
     setMsgs(welcome());
   };
@@ -349,7 +355,8 @@ export default function TryChat() {
   const described = ready;
   const located = msgs.some((m) => m.type === "location");
   const filed = msgs.some((m) => m.type === "result" && m.out.kind === "created");
-  const stepNow = filed ? 3 : !described ? 0 : !located ? 1 : 2;
+  // A second complaint in the same chat starts the steps again (ready = the bot has read a new problem).
+  const stepNow = described ? (busy ? 2 : 1) : filed ? 3 : located && busy ? 2 : 0;
   const STEPS = [
     ["Describe the problem", "Photo, voice note or text"],
     ["Share the location", "Current location, address or map"],
@@ -399,6 +406,13 @@ export default function TryChat() {
         </button>
       </div>
     </div>
+  );
+
+  const urgentToggle = (
+    <button onClick={() => setUrgent((u) => !u)} aria-pressed={urgent} disabled={busy}
+      className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13.5px] font-medium transition active:scale-95 ${urgent ? "bg-[#d92d20] text-white" : "border border-[#f3c9bd] bg-[#fff6f3] text-[#b42318] hover:bg-[#ffece6]"}`}>
+      🚨 {urgent ? "Urgent: on (4-hour target)" : "Urgent? Danger to people"}
+    </button>
   );
 
   const samples = (
@@ -495,6 +509,7 @@ export default function TryChat() {
               <p className="mt-2 text-[16px] text-[#5d5d5d]">Send a photo, a voice note or a message. Then share where it is.</p>
               <p className="mt-0.5 text-[15px] text-[#8f8f8f]">फोटो, वॉइस नोट या मैसेज भेजें, फिर लोकेशन शेयर करें।</p>
               <div className="mt-8">{composer}</div>
+              <div className="mt-3">{urgentToggle}</div>
               <p className="mb-3 mt-8 text-[13px] font-medium text-[#8f8f8f]">Or try an example</p>
               {samples}
               <a href={waLink()} target="_blank" rel="noopener noreferrer"
@@ -514,6 +529,12 @@ export default function TryChat() {
             </div>
             <div className="relative z-10 bg-white px-3 pb-[max(env(safe-area-inset-bottom),10px)] pt-1 md:px-6">
               <div className="mx-auto w-full max-w-[760px]">
+                {(stepNow <= 1 || ready) && !rec && (
+                  <div className="mb-2 flex items-center gap-2">
+                    {urgentToggle}
+                    {urgent && <a href="tel:112" className="inline-flex h-9 items-center rounded-full bg-[#0d0d0d] px-3.5 text-[13.5px] font-medium text-white">Call 112</a>}
+                  </div>
+                )}
                 {stepNow === 1 && !busy && !rec && (
                   <div className="anim-rise mb-2.5">
                     <p className="mb-2 text-[13px] font-medium text-[#5d5d5d]">Where is the problem? Tap one:</p>
@@ -663,7 +684,9 @@ function Turn({ m, onFix, onAfter }: { m: Msg; onFix: (id: string, fixed: boolea
                 <div className="text-[13px] font-medium text-[#5d5d5d]">Complaint</div>
                 <div className="text-[30px] font-semibold leading-tight tracking-[-0.01em] tabular-nums">{o.publicId}</div>
               </div>
-              <span className="mt-1 shrink-0 rounded-full bg-[#e7f6f0] px-3 py-1 text-[13px] font-medium text-[#0b7a5c]">Open</span>
+              {o.urgent
+                ? <span className="mt-1 shrink-0 rounded-full bg-[#d92d20] px-3 py-1 text-[13px] font-semibold text-white">🚨 URGENT</span>
+                : <span className="mt-1 shrink-0 rounded-full bg-[#e7f6f0] px-3 py-1 text-[13px] font-medium text-[#0b7a5c]">Open</span>}
             </div>
             <div className="px-5">
               <div className="text-[17px] font-semibold">{info?.label ?? o.category} <span className="font-normal text-[#5d5d5d]">· {info?.hi}</span></div>
@@ -675,9 +698,20 @@ function Turn({ m, onFix, onAfter }: { m: Msg; onFix: (id: string, fixed: boolea
               <Fact k={o.wardNo ? "Ward" : "Area"} v={o.wardNo ? `${o.wardNo} · ${o.wardName}` : o.wardName ?? "—"} />
               <Fact wide k="Where" v={o.address ?? "Your pin"} />
               <Fact k="Filed on" v={when(o.filedAt) ?? "—"} />
-              <Fact k="Fix by" v={due ? `${due}${o.officialTarget ? "" : " (our 7-day target)"}` : "—"} />
-              {o.escalation && <Fact wide k="If not fixed in time" v={o.escalation} />}
+              <Fact k="Fix by" v={due ? `${due}${o.urgent ? " (our 4-hour urgent target)" : o.officialTarget ? " (IMC's 24-hour target)" : " (our 7-day target)"}` : "—"} />
+              {o.escalation && <Fact wide k={o.urgent ? "Also tell now (urgent)" : "If not fixed in time"} v={o.escalation} />}
             </dl>
+            {o.urgent && (
+              <div className="mx-3 mb-3 rounded-[18px] bg-[#fff6f3] p-4">
+                <p className="text-[14.5px] font-semibold text-[#b42318]">Danger to people? Call now, don&apos;t wait</p>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <a href="tel:112" className="flex h-11 items-center justify-center rounded-full bg-[#d92d20] text-[15px] font-semibold text-white">Call 112</a>
+                  {o.channels?.filter((c) => c.kind === "phone").slice(0, 1).map((c) => (
+                    <a key={c.label} href={`tel:${c.value}`} className="flex h-11 items-center justify-center rounded-full border border-[#f3c9bd] bg-white px-2 text-center text-[13.5px] font-semibold leading-tight">{c.label}</a>
+                  ))}
+                </div>
+              </div>
+            )}
             {o.handoffUrl && (
               <div className="mx-3 mb-3 rounded-[18px] border border-[#e5e5e5] p-4">
                 <p className="text-[14.5px] font-semibold">Send it to them from your WhatsApp</p>

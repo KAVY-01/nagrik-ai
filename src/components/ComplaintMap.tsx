@@ -328,6 +328,7 @@ export default function ComplaintMap() {
                 <Badge tone={selected.overdue ? "red" : selected.status === "closed" ? "green" : "neutral"}>
                   {selected.overdue ? "Overdue" : STATUS_LABEL[selected.status] ?? selected.status}
                 </Badge>
+                {selected.urgent && <Badge tone="red">🚨 Urgent</Badge>}
                 <Badge tone={selected.severity === "high" ? "red" : selected.severity === "medium" ? "amber" : "neutral"}>{selected.severity} severity</Badge>
                 {selected.upvotes > 0 && <Badge tone="blue">{selected.upvotes + 1} people reported</Badge>}
               </div>

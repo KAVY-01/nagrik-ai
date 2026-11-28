@@ -14,7 +14,7 @@ export type OfficerComplaint = {
   ward_no: number | null; ward_name: string | null; department: string | null; status: string;
   lat: number; lng: number; created_at: string; sla_due_at: string | null; upvotes: number;
   before_url: string | null; after_url: string | null; fix_check: FixCheck | null; reopen_count: number; is_test: boolean;
-  authority: string | null;
+  authority: string | null; urgent: boolean;
 };
 
 const sign = async (path: string | null) => {
@@ -30,6 +30,7 @@ export async function listForOfficer(opts: { department?: string; status?: strin
            c.lat, c.lng, c.created_at, c.sla_due_at, c.upvotes, c.fix_check, c.reopen_count,
            coalesce((select e.payload->>'authority' from events e where e.complaint_id = c.id and e.payload ? 'authority' order by e.created_at desc limit 1),
                     case when c.ward_no is not null then 'Indore Municipal Corporation (IMC)' end) as authority,
+           coalesce((select (e.payload->>'urgent')::boolean from events e where e.complaint_id = c.id and e.payload ? 'urgent' order by e.created_at desc limit 1), false) as urgent,
            (select storage_path from media m where m.complaint_id = c.id and m.kind = 'before' order by created_at limit 1) as before_path,
            (select storage_path from media m where m.complaint_id = c.id and m.kind = 'after' order by created_at desc limit 1) as after_path
     from complaints c left join wards w on w.ward_no = c.ward_no

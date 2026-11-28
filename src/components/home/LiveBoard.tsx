@@ -15,6 +15,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   flagged: { label: "Fix rejected", cls: "bg-[#3d1a14] text-[#ff8a6b]" },
 };
 const OVERDUE = { label: "Overdue", cls: "bg-[#3d1a14] text-[#ff8a6b]" };
+const URGENT = { label: "🚨 Urgent", cls: "bg-[#d92d20] text-white" };
 
 const ago = (iso: string) => {
   const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
@@ -55,7 +56,7 @@ export default function LiveBoard() {
         {rows?.length === 0 && <li className="px-5 py-6 text-[15px] text-[#9c9ea3]">No open complaints right now.</li>}
         {rows?.map((c) => {
           const info = CATEGORY_INFO[c.category];
-          const st = c.overdue ? OVERDUE : STATUS[c.status] ?? STATUS.open;
+          const st = c.overdue ? OVERDUE : c.urgent && ["open", "in_progress", "needs_confirmation", "needs_review"].includes(c.status) ? URGENT : STATUS[c.status] ?? STATUS.open;
           const isOpen = c.public_id === open;
           const where = [c.ward_no ? `Ward ${c.ward_no}` : null, c.ward_name].filter(Boolean).join(", ");
           return (

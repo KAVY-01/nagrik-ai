@@ -107,7 +107,7 @@ export default function OfficerConsole() {
                     : <span className="grid h-20 w-20 shrink-0 place-items-center bg-sand text-[13px] text-muted">No photo</span>}
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-2">
-                      <span className="truncate font-display text-[20px] tracking-[-0.02em] text-forest">{info?.label ?? c.category}</span>
+                      <span className="truncate font-display text-[20px] tracking-[-0.02em] text-forest">{c.urgent ? "🚨 " : ""}{info?.label ?? c.category}</span>
                       <span className="shrink-0 text-[13px] tabular-nums text-muted">{c.public_id}</span>
                     </span>
                     <span className="mt-0.5 block truncate text-[15px] text-ink">{c.summary_en}</span>

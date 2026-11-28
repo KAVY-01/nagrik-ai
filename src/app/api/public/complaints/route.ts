@@ -4,7 +4,7 @@ export type PublicComplaint = {
   public_id: string; category: string; severity: string; summary_en: string; summary_hi: string;
   lat: number; lng: number; ward_no: number | null; ward_name: string | null; department: string | null;
   status: string; upvotes: number; created_at: string; sla_due_at: string | null; overdue: boolean;
-  has_photo: boolean; has_after: boolean; is_test: boolean; authority: string | null;
+  has_photo: boolean; has_after: boolean; is_test: boolean; authority: string | null; urgent: boolean;
 };
 
 // Public, read-only. Only safe fields: no phone hash, no transcript, no internal IDs.
@@ -18,7 +18,8 @@ export async function GET(req: Request) {
       select c.public_id, c.category, c.severity, c.summary_en, c.summary_hi,
              round(c.lat::numeric, 4)::float8 as lat, round(c.lng::numeric, 4)::float8 as lng,
              c.ward_no, coalesce(w.ward_name, case when c.is_test then 'TEST · Hyderabad (not IMC)' end, ev.payload->>'place', ev.payload->>'city') as ward_name, c.department,
-             coalesce(ev.payload->>'authority', case when c.ward_no is not null then 'Indore Municipal Corporation (IMC)' end) as authority, c.is_test, c.status, c.upvotes, c.created_at, c.sla_due_at,
+             coalesce(ev.payload->>'authority', case when c.ward_no is not null then 'Indore Municipal Corporation (IMC)' end) as authority,
+             coalesce((ev.payload->>'urgent')::boolean, false) as urgent, c.is_test, c.status, c.upvotes, c.created_at, c.sla_due_at,
              (c.sla_due_at is not null and c.sla_due_at < now() and c.status in ('open','in_progress','needs_confirmation')) as overdue,
              exists (select 1 from media m where m.complaint_id = c.id and m.kind = 'before' and m.blurred_path is not null) as has_photo,
              (c.status in ('resolved_pending','closed') and exists (select 1 from media m where m.complaint_id = c.id and m.kind = 'after' and m.blurred_path is not null)) as has_after

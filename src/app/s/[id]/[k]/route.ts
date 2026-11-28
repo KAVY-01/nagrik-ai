@@ -24,7 +24,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string; k:
     channels: channelsFor({ level, city: (p.city as string) ?? null, state: (p.state as string) ?? null }),
   };
   const text = authorityMessage({ publicId: c.public_id, category: c.category, summary: c.summary_en, area, department: c.department,
-    lat: c.lat, lng: c.lng, filedAt: c.created_at, due: c.sla_due_at, hasPhoto: c.has_photo });
+    lat: c.lat, lng: c.lng, filedAt: c.created_at, due: c.sla_due_at, hasPhoto: c.has_photo, urgent: p.urgent === true });
   const wa = area.channels.find((x) => x.kind === "whatsapp");
   return Response.redirect(waShare(text, wa?.value), 302);
 }

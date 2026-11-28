@@ -28,10 +28,11 @@ const fmt = (d: Date | string | null) =>
 
 export function authorityMessage(o: {
   publicId: string; category: string; summary: string; area: Area; department: string | null;
-  lat: number; lng: number; filedAt: Date | string; due: Date | string | null; hasPhoto: boolean;
+  lat: number; lng: number; filedAt: Date | string; due: Date | string | null; hasPhoto: boolean; urgent?: boolean;
 }): string {
   const label = CATEGORY_INFO[o.category]?.label ?? o.category.replaceAll("_", " ");
   return [
+    o.urgent ? `🚨 URGENT: danger to the public. Please act now.` : null,
     `Civic complaint ${o.publicId} (filed via Nagrik AI)`,
     `To: ${o.area.authority}${o.department ? ` · ${o.department}` : ""}`,
     "",
@@ -43,7 +44,7 @@ export function authorityMessage(o: {
     o.due ? `Please fix by: ${fmt(o.due)}` : null,
     "",
     `When it's fixed, upload a photo from the spot here (it is checked for place, time and the fix): ${fixUrl(o.publicId)}`,
-    o.area.escalation ? `If not fixed in time, this goes to: ${o.area.escalation}.` : null,
+    o.area.escalation ? (o.urgent ? `Urgent, so ${o.area.escalation} is being told as well.` : `If not fixed in time, this goes to: ${o.area.escalation}.`) : null,
   ].filter((l) => l !== null).join("\n");
 }
 

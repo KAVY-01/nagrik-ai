@@ -23,7 +23,7 @@ export async function POST(req: Request) {
     const audio = await toPart(form.get("audio"));
     if (!text && !image && !audio) return Response.json({ error: "Send text, image or audio" }, { status: 400 });
     const out = await createComplaint({ text, image, audio, lat: num(form.get("lat")), lng: num(form.get("lng")), channel: "web",
-      signedTriage: (form.get("signed") as string | null) || undefined });
+      signedTriage: (form.get("signed") as string | null) || undefined, urgent: form.get("urgent") === "1" });
     return Response.json(out, { status: out.kind === "created" ? 201 : 200 });
   } catch (e) {
     console.error(e);

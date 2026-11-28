@@ -1,6 +1,6 @@
 import { createHash, createHmac, hkdfSync, timingSafeEqual } from "node:crypto";
 import { triage, type MediaPart } from "./triage";
-import { looksLikeEmergency, EMERGENCY_REPLY } from "./emergency";
+import { looksLikeEmergency, looksUrgent, EMERGENCY_REPLY, URGENT_NOTE } from "./emergency";
 import { CATEGORY_INFO } from "./categories";
 
 // Step 1 of a chat complaint: read what the person sent BEFORE asking where it is.
@@ -12,7 +12,7 @@ export type Input = { text?: string; image?: MediaPart; audio?: MediaPart };
 
 export type Understood =
   | { kind: "smalltalk" | "emergency" | "not_civic"; reply: string }
-  | { kind: "complaint"; reply: string; category: string; summary: string; description: string; signed: string };
+  | { kind: "complaint"; reply: string; category: string; summary: string; description: string; signed: string; urgent: boolean };
 
 // ---- small talk (no AI call) ----
 const GREETING = /^(hi+|hello+|hey+|hey there|yo+|sup|wassup|whats ?up|what'?s up|hola|hlo|helo|namaste|namaskar|ram ram|jai shree krishna|good (morning|afternoon|evening|night)|kaise ho|kya haal( hai)?|help|start|menu|join .*)[\s!.?]*$/i;
@@ -60,23 +60,27 @@ export function verifyTriage(signed: string | undefined, input: Input): Triaged 
 const seen = (t: Triaged, photo: boolean) => (t.description_en ? `${photo ? "📷 In your photo I can see: " : "I understood: "}${t.description_en}` : `I understood: ${t.summary_en}`);
 
 export async function understand(input: Input): Promise<Understood> {
-  if (looksLikeEmergency(input.text)) return { kind: "emergency", reply: EMERGENCY_REPLY };
-  if (!input.image && !input.audio) {
+  // A person at risk is 112's job; a hazard that needs fixing is filed as URGENT. The AI tells them apart.
+  const risk = looksLikeEmergency(input.text);
+  if (!input.image && !input.audio && !risk) {
     const st = smallTalk(input.text);
     if (st) return { kind: "smalltalk", reply: st };
   }
-  const t = await triage(input);
-  if (t.category === "emergency" || looksLikeEmergency(t.transcript)) return { kind: "emergency", reply: EMERGENCY_REPLY };
+  let t;
+  try { t = await triage(input); } catch (e) { if (risk) return { kind: "emergency", reply: EMERGENCY_REPLY }; throw e; }
+  if (t.category === "emergency") return { kind: "emergency", reply: EMERGENCY_REPLY };
   if (t.category === "not_civic") {
     return { kind: "not_civic", reply: `${seen(t, !!input.image)}\n\nThat doesn't look like a civic problem, so I haven't filed anything. Send a photo, voice note or message about garbage, a pothole, a streetlight, a drain, a water leak or another public problem.` };
   }
   const info = CATEGORY_INFO[t.category];
+  const urgent = risk || looksUrgent(input.text) || looksUrgent(t.transcript) || (t.severity === "high" && t.category === "dangerous_other");
   return {
+    urgent,
     kind: "complaint",
     category: t.category,
     summary: t.summary_en,
     description: t.description_en || t.summary_en,
-    reply: `${seen(t, !!input.image)}\n\nThis looks like: *${info?.label ?? t.category.replaceAll("_", " ")}*${info ? ` (${info.hi})` : ""}.\nNow tell me *where* it is.`,
+    reply: `${seen(t, !!input.image)}\n\nThis looks like: *${info?.label ?? t.category.replaceAll("_", " ")}*${info ? ` (${info.hi})` : ""}.${urgent ? `\n${URGENT_NOTE}` : ""}\nNow tell me *where* it is.`,
     signed: signTriage(t, input),
   };
 }
