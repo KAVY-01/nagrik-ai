@@ -67,7 +67,7 @@ export default function LiveBoard() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[16px] font-medium">{info?.label ?? c.category}</span>
-                  <span className="block truncate text-[14px] text-[#9c9ea3]">{where || "Indore"} · {ago(c.created_at)}</span>
+                  <span className="block truncate text-[14px] text-[#9c9ea3]">{where || "Location shared"} · {ago(c.created_at)}</span>
                 </span>
                 <span className={`shrink-0 rounded-full px-3 py-1 text-[13px] font-medium ${st.cls}`}>{st.label}</span>
               </button>
@@ -75,7 +75,7 @@ export default function LiveBoard() {
                 <div className="anim-fade px-4 pb-5 pl-[72px] text-[15px] leading-relaxed md:px-5 md:pl-[76px]">
                   <p>{c.summary_en}</p>
                   <p className="mt-1 text-[14px] text-[#9c9ea3]">
-                    {c.public_id} · Sent to {c.department ?? "the zonal office"}{c.upvotes > 0 ? ` · ${c.upvotes + 1} people reported it` : ""}
+                    {c.public_id} · Sent to {c.authority ? `${c.authority} · ` : ""}{c.department ?? "the zonal office"}{c.upvotes > 0 ? ` · ${c.upvotes + 1} people reported it` : ""}
                   </p>
                   <Link href={`/map?focus=${c.public_id}`} className="mt-3 inline-flex rounded-full border border-[#3a3c41] px-3.5 py-1.5 text-[14px] font-medium transition hover:bg-[#2b2d31]">Show on map →</Link>
                 </div>

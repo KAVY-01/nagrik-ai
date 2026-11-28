@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
-import { triage, type MediaPart } from "./triage";
-import { findPlace } from "./ward";
+import { triage, ROUTING, GENERIC_DEPARTMENT, type Category, type MediaPart } from "./triage";
+import { resolveArea, type Area } from "./place";
+import { verifyTriage } from "./understand";
 import { looksLikeEmergency, EMERGENCY_REPLY } from "./emergency";
 import { sql, storage } from "./db";
 import { encryptPhone, hashToken, newToken } from "./secure";
@@ -21,15 +22,18 @@ export type NewComplaint = {
   lng?: number;
   channel: "whatsapp" | "web";
   phone?: string;
+  /** Signed result from /api/understand for this exact content: reuse it instead of a second AI call. */
+  signedTriage?: string;
 };
 
 export type Outcome =
   | { kind: "emergency"; reply: string }
   | { kind: "not_civic"; reply: string }
-  | { kind: "outside_imc"; reply: string }
+  | { kind: "outside_area"; reply: string }
   | { kind: "duplicate"; publicId: string; upvotes: number; reply: string }
   | { kind: "created"; publicId: string; id: string; status: string; category: string; department: string | null;
-      wardNo: number | null; wardName: string | null; slaDueAt: string | null; reply: string; confirmToken?: string };
+      wardNo: number | null; wardName: string | null; slaDueAt: string | null; reply: string; confirmToken?: string;
+      authority: string | null; address: string | null; filedAt: string; summary: string; description: string; test: boolean };
 
 export const hashPhone = (p?: string) =>
   p ? createHash("sha256").update(p + (process.env.PHONE_HASH_SALT ?? "")).digest("hex") : null;
@@ -48,17 +52,18 @@ export async function createComplaint(input: NewComplaint): Promise<Outcome> {
   // 2. AI triage (perception only)
   const t0 = Date.now();
   const kinds = [input.text && "text", input.image && "image", input.audio && "audio"].filter(Boolean) as string[];
-  let t;
+  let t = verifyTriage(input.signedTriage, input);
   try {
-    t = await triage(input);
+    t ??= await triage(input);
   } catch (e) {
     await db`insert into ai_logs (task, input_kinds, output, ok, ms)
              values ('triage', ${kinds}, ${db.json({ error: String(e) })}, false, ${Date.now() - t0})`;
     throw e;
   }
+  const tr = t;
   const logAi = (complaintId: string | null) =>
     db`insert into ai_logs (complaint_id, task, model, input_kinds, output, ok, ms)
-       values (${complaintId}, 'triage', ${t.model}, ${kinds}, ${db.json(JSON.parse(JSON.stringify(t)))}, true, ${Date.now() - t0})`;
+       values (${complaintId}, 'triage', ${tr.model}, ${kinds}, ${db.json(JSON.parse(JSON.stringify(tr)))}, true, ${Date.now() - t0})`;
 
   if (t.category === "emergency" || looksLikeEmergency(t.transcript)) {
     await logAi(null);
@@ -66,16 +71,18 @@ export async function createComplaint(input: NewComplaint): Promise<Outcome> {
   }
   if (t.category === "not_civic") {
     await logAi(null);
-    return { kind: "not_civic", reply: "This doesn't look like a civic complaint. Send a photo or voice note of the problem (garbage, pothole, streetlight, drain, water leak…)." };
+    const saw = t.description_en ? `${input.image ? "📷 In your photo I can see: " : "I understood: "}${t.description_en}\n\n` : "";
+    return { kind: "not_civic", reply: `${saw}That doesn't look like a civic problem, so nothing was filed. Send a photo, voice note or message about garbage, a pothole, a streetlight, a drain, a water leak or another public problem.` };
   }
 
-  // 3. Location → ward (code only; AI's location_hint is never used here)
+  // 3. Location → civic body + ward (code only; AI's location_hint is never used here)
   const hasLoc = Number.isFinite(input.lat) && Number.isFinite(input.lng);
-  const ward = hasLoc ? findPlace(input.lat!, input.lng!) : null;
-  if (hasLoc && !ward) {
+  const area = hasLoc ? await resolveArea(input.lat!, input.lng!) : null;
+  if (hasLoc && !area) {
     await logAi(null);
-    return { kind: "outside_imc", reply: "📍 This location is outside Indore Municipal Corporation limits, so we can't file it with IMC." };
+    return { kind: "outside_area", reply: OUTSIDE_REPLY };
   }
+  const route = routeFor(t.category, area);
 
   // 4. Duplicate check: same category, still open, within 50 m → +1 on the existing one
   if (hasLoc) {
@@ -111,11 +118,11 @@ export async function createComplaint(input: NewComplaint): Promise<Outcome> {
     values (${t.category}, ${t.confidence}, ${t.severity}, ${t.summary_en}, ${t.summary_hi}, ${t.transcript},
             ${t.location_hint}, ${input.lat ?? null}, ${input.lng ?? null},
             ${hasLoc ? db`extensions.st_point(${input.lng!}, ${input.lat!})::extensions.geography` : null},
-            ${ward?.ward_no ?? null}, ${t.department}, ${t.slaHours},
-            ${t.slaHours ? db`now() + make_interval(hours => ${t.slaHours})` : null},
+            ${area?.wardNo ?? null}, ${route.department}, ${route.slaHours},
+            ${route.slaHours ? db`now() + make_interval(hours => ${route.slaHours})` : null},
             ${status}, ${input.channel}, ${hashPhone(input.phone)}, ${t.contains_faces_or_plates}, ${t.model},
-            ${input.phone ? encryptPhone(input.phone) : null}, ${confirmToken ? hashToken(confirmToken) : null}, ${ward?.test ?? false})
-    returning id, public_id, sla_due_at`;
+            ${input.phone ? encryptPhone(input.phone) : null}, ${confirmToken ? hashToken(confirmToken) : null}, ${area?.test ?? false})
+    returning id, public_id, sla_due_at, created_at`;
 
   // 6. Store media privately
   for (const [kind, part] of [["before", input.image], ["voice", input.audio]] as const) {
@@ -127,40 +134,69 @@ export async function createComplaint(input: NewComplaint): Promise<Outcome> {
     const phash = kind === "before" ? await photoHash(part) : null;
     await db`insert into media (complaint_id, kind, storage_path, blurred_path, phash, mime) values (${row.id}, ${kind}, ${path}, ${blurredPath}, ${phash?.toString() ?? null}, ${part.mimeType})`;
   }
-  await db`insert into events (complaint_id, type, payload) values (${row.id}, 'created', ${db.json({ channel: input.channel, status })})`;
+  await db`insert into events (complaint_id, type, payload) values (${row.id}, 'created', ${db.json({ channel: input.channel, status, ...areaPayload(area) })})`;
   await logAi(row.id);
 
-  const due = row.sla_due_at ? new Date(row.sla_due_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : null;
+  const seen = t.description_en ? `${input.image ? "📷 In your photo I can see: " : "I understood: "}${t.description_en}` : `📝 ${t.summary_en}`;
   const reply =
     status === "awaiting_location"
-      ? `📝 Got it: ${t.summary_en}\n\n${ASK_LOCATION} 📍\nTap the *Send location* button below. If you don't see it: 📎 → Location → Send your current location.\n\nअब समस्या की लोकेशन भेजें: नीचे *Send location* बटन दबाएँ।`
+      ? `${seen}\n\nThis looks like: *${t.category.replaceAll("_", " ")}*.\n\n${ASK_LOCATION} 📍\nTap the *Send location* button below. If you don't see it: 📎 → Location → Send your current location.\n\nअब समस्या की लोकेशन भेजें: नीचे *Send location* बटन दबाएँ।`
       : status === "needs_confirmation"
-      ? `🤔 Is this about *${t.category.replaceAll("_", " ")}*? Reply 1 = yes, 2 = no.`
-      : ward!.test
-      ? testReply(row.public_id, t.summary_en, t.department, due)
-      : `✅ Complaint ${row.public_id} filed.\n${t.summary_en}\nWard ${ward!.ward_no} (${ward!.ward_name}) → ${t.department}.${due ? `\nTarget: ${due} (IMC's 24-hour target)` : ""}${t.category === "dead_animal" ? "\nIMC dead animal line: 0731-2535555" : ""}`;
+      ? `${seen}\n\n🤔 Is this about *${t.category.replaceAll("_", " ")}*? Reply 1 = yes, 2 = no.`
+      : receipt({ publicId: row.public_id, summary: t.summary_en, category: t.category, area: area!, department: route.department, filedAt: row.created_at, due: row.sla_due_at });
 
   return { kind: "created", id: row.id, publicId: row.public_id, status, category: t.category,
-    department: t.department, wardNo: ward?.ward_no ?? null, wardName: ward?.ward_name ?? null,
-    slaDueAt: row.sla_due_at ? new Date(row.sla_due_at).toISOString() : null, reply, confirmToken };
+    department: route.department, wardNo: area?.wardNo ?? null, wardName: area?.wardName ?? null,
+    slaDueAt: row.sla_due_at ? new Date(row.sla_due_at).toISOString() : null, reply, confirmToken,
+    authority: area?.authority ?? null, address: area?.address ?? null, filedAt: new Date(row.created_at).toISOString(),
+    summary: t.summary_en, description: t.description_en || t.summary_en, test: area?.test ?? false };
 }
 
-const fmtDue = (d: Date | string | null) =>
-  d ? new Date(d).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : null;
+export const OUTSIDE_REPLY = "📍 This location is outside India, so we can't route it to a municipal body. Please send the location of the problem.";
 
-const testReply = (id: string, summary: string, dept: string | null, due: string | null) =>
-  `🧪 TEST complaint ${id} filed (Hyderabad test area, NOT sent to IMC).\n${summary}\nIn Indore this would go to ${dept}.${due ? `\nTest target: ${due}` : ""}`;
+/** Department + target for a category in this place. IMC names and IMC's 24 h target only inside Indore (and the test area). */
+function routeFor(category: Category, area: Area | null): { department: string | null; slaHours: number | null } {
+  const imc = ROUTING[category];
+  if (!area || area.imc || area.test) return imc;
+  return { department: GENERIC_DEPARTMENT[category], slaHours: null };
+}
+
+const areaPayload = (a: Area | null) =>
+  a ? { authority: a.authority, city: a.city, address: a.address, place: a.wardName, imc: a.imc } : {};
+
+const fmtWhen = (d: Date | string | null) =>
+  d ? new Date(d).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) : null;
+
+/** The filed-complaint message: who it went to, when, where, and by when. Same text on WhatsApp and the web chat. */
+export function receipt(o: { publicId: string; summary: string; category: string; area: Area; department: string | null; filedAt: Date | string; due: Date | string | null }): string {
+  const { area } = o;
+  const where = area.imc ? `Ward ${area.wardNo}, ${area.wardName}` : area.wardName;
+  const due = fmtWhen(o.due);
+  const lines = [
+    area.test ? `🧪 TEST complaint ${o.publicId} filed (Hyderabad test area, NOT sent to any authority).` : `✅ Complaint ${o.publicId} filed.`,
+    o.summary,
+    "",
+    `🏛 Routed to: ${area.test ? `(in Indore this would go to IMC)` : area.authority}`,
+    o.department ? `🧰 Department: ${o.department}` : null,
+    `📍 Where: ${[where, area.address].filter((x, i, a) => x && a.indexOf(x) === i).join(" · ") || "your pin"}`,
+    `🕒 Filed: ${fmtWhen(o.filedAt)} (IST)`,
+    due ? `⏱ Fix by: ${due}${area.imc ? " (IMC's 24-hour target)" : ""}` : area.test ? null : "⏱ Fix by: this city hasn't published a target time",
+    o.category === "dead_animal" && area.imc ? "📞 IMC dead animal line: 0731-2535555" : null,
+  ];
+  return lines.filter((l) => l !== null).join("\n");
+}
 
 /** WhatsApp follow-up: citizen sent a location pin for their latest complaint that was waiting for one. */
 export async function attachLocation(phone: string, lat: number, lng: number): Promise<string | null> {
   const db = sql();
-  const [c] = await db`select id, public_id, category, confidence, department, sla_hours, summary_en from complaints
+  const [c] = await db`select id, public_id, category, confidence, summary_en from complaints
                        where phone_hash = ${hashPhone(phone)} and status = 'awaiting_location'
                          and created_at > now() - interval '24 hours'
                        order by created_at desc limit 1`;
   if (!c) return null; // no pending complaint → caller treats the pin as a fresh message
-  const ward = findPlace(lat, lng);
-  if (!ward) return "📍 This location is outside Indore Municipal Corporation limits. Please send the location of the problem inside Indore.";
+  const area = await resolveArea(lat, lng);
+  if (!area) return OUTSIDE_REPLY;
+  const route = routeFor(c.category, area);
 
   const [dup] = await db`
     select id, public_id from complaints
@@ -170,7 +206,7 @@ export async function attachLocation(phone: string, lat: number, lng: number): P
     order by extensions.st_distance(location, extensions.st_point(${lng}, ${lat})::extensions.geography) limit 1`;
   if (dup) {
     const [{ upvotes }] = await db`update complaints set upvotes = upvotes + 1, updated_at = now() where id = ${dup.id} returning upvotes`;
-    await db`update complaints set parent_id = ${dup.id}, lat = ${lat}, lng = ${lng}, ward_no = ${ward.ward_no}, is_test = ${ward.test},
+    await db`update complaints set parent_id = ${dup.id}, lat = ${lat}, lng = ${lng}, ward_no = ${area.wardNo}, is_test = ${area.test},
              location = extensions.st_point(${lng}, ${lat})::extensions.geography, status = 'closed', updated_at = now()
              where id = ${c.id}`;
     await db`insert into events (complaint_id, type, payload) values (${dup.id}, 'duplicate', ${db.json({ from: c.public_id })})`;
@@ -179,31 +215,30 @@ export async function attachLocation(phone: string, lat: number, lng: number): P
 
   const status = c.confidence < LOW_CONFIDENCE ? "needs_confirmation" : "open";
   const [row] = await db`
-    update complaints set lat = ${lat}, lng = ${lng}, ward_no = ${ward.ward_no}, is_test = ${ward.test},
+    update complaints set lat = ${lat}, lng = ${lng}, ward_no = ${area.wardNo}, is_test = ${area.test},
       location = extensions.st_point(${lng}, ${lat})::extensions.geography,
-      sla_due_at = ${c.sla_hours ? db`now() + make_interval(hours => ${c.sla_hours})` : null},
+      department = ${route.department}, sla_hours = ${route.slaHours},
+      sla_due_at = ${route.slaHours ? db`now() + make_interval(hours => ${route.slaHours})` : null},
       status = ${status}, updated_at = now()
-    where id = ${c.id} returning sla_due_at`;
-  await db`insert into events (complaint_id, type, payload) values (${c.id}, 'location_added', ${db.json({ ward: ward.ward_no })})`;
+    where id = ${c.id} returning sla_due_at, updated_at`;
+  await db`insert into events (complaint_id, type, payload) values (${c.id}, 'location_added', ${db.json({ ward: area.wardNo, ...areaPayload(area) })})`;
   if (status === "needs_confirmation")
     return `🤔 Is this about *${String(c.category).replaceAll("_", " ")}*? Reply 1 = yes, 2 = no.`;
-  const due = fmtDue(row.sla_due_at);
-  if (ward.test) return testReply(c.public_id, c.summary_en, c.department, due);
-  return `✅ Complaint ${c.public_id} filed.\n${c.summary_en}\nWard ${ward.ward_no} (${ward.ward_name}) → ${c.department}.${due ? `\nTarget: ${due}` : ""}`;
+  return receipt({ publicId: c.public_id, summary: c.summary_en, category: c.category, area, department: route.department, filedAt: row.updated_at, due: row.sla_due_at });
 }
 
 /** WhatsApp follow-up: citizen answered "1" (yes) or "2" (no) to "Is this about X?". */
 export async function confirmCategory(phone: string, yes: boolean): Promise<string | null> {
   const db = sql();
-  const [c] = await db`select id, public_id, department, sla_due_at, ward_no, is_test, summary_en from complaints
+  const [c] = await db`select id, public_id, category, department, sla_due_at, ward_no, is_test, summary_en, lat, lng from complaints
                        where phone_hash = ${hashPhone(phone)} and status = 'needs_confirmation'
                          and created_at > now() - interval '24 hours'
                        order by created_at desc limit 1`;
   if (!c) return null;
-  await db`update complaints set status = ${yes ? "open" : "needs_review"}, updated_at = now() where id = ${c.id}`;
+  const [{ now }] = await db`update complaints set status = ${yes ? "open" : "needs_review"}, updated_at = now() where id = ${c.id} returning updated_at as now`;
   await db`insert into events (complaint_id, type, payload) values (${c.id}, 'citizen_confirm', ${db.json({ category_ok: yes })})`;
   if (!yes) return `Thanks. A person will check ${c.public_id} and send it to the right department.`;
-  const due = fmtDue(c.sla_due_at);
-  if (c.is_test) return testReply(c.public_id, c.summary_en, c.department, due);
-  return `✅ Complaint ${c.public_id} filed → ${c.department}, ward ${c.ward_no}.${due ? `\nTarget: ${due}` : ""}`;
+  const area = c.lat != null ? await resolveArea(c.lat, c.lng) : null;
+  if (!area) return `✅ Complaint ${c.public_id} filed → ${c.department}.`;
+  return receipt({ publicId: c.public_id, summary: c.summary_en, category: c.category, area, department: c.department, filedAt: now, due: c.sla_due_at });
 }

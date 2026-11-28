@@ -3,8 +3,8 @@ import "./globals.css";
 
 
 export const metadata: Metadata = {
-  title: "Nagrik AI · Indore",
-  description: "Report a civic problem in Indore on WhatsApp. AI sorts it, code routes it to the right IMC department, and every complaint is tracked on a live board.",
+  title: "Nagrik AI · Report civic problems",
+  description: "Report a civic problem on WhatsApp, anywhere in India (ward-level in Indore). AI reads it, code routes it to the right municipal body and department, and every complaint is tracked on a live board.",
   icons: { icon: "/favicon.ico", apple: "/icons/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: "Nagrik AI", statusBarStyle: "default" },
 };

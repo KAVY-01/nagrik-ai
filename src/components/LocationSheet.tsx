@@ -64,11 +64,13 @@ export default function LocationSheet({ mode, onClose, onSend }: { mode: Locatio
     const term = q.trim();
     if (term.length < 2) return;
     const t = setTimeout(async () => {
-      const d = await fetch(`/api/geocode?q=${encodeURIComponent(term)}`).then((r) => r.json()).catch(() => null);
+      const bias = picked ? `&bias=${picked.lat},${picked.lng}` : "";
+      const d = await fetch(`/api/geocode?q=${encodeURIComponent(term)}${bias}`).then((r) => r.json()).catch(() => null);
       setResults(Array.isArray(d?.results) ? d.results : []);
       setSearching(false);
     }, 350);
     return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q]);
 
   const choose = (p: Place) => { setPicked(p); setQ(""); setResults([]); };
@@ -108,7 +110,7 @@ export default function LocationSheet({ mode, onClose, onSend }: { mode: Locatio
             </div>
             {q.trim().length >= 2 && !searching && (
               <ul className="mt-1.5 overflow-hidden rounded-2xl border border-[#e5e5e5]">
-                {results.length === 0 && <li className="px-4 py-3 text-[14px] text-[#5d5d5d]">No match in Indore. Try a nearby landmark, or tap the map.</li>}
+                {results.length === 0 && <li className="px-4 py-3 text-[14px] text-[#5d5d5d]">No match. Try a nearby landmark with the city name, or tap the map.</li>}
                 {results.map((r) => (
                   <li key={`${r.lat},${r.lng}`}>
                     <button onClick={() => choose(r)} className="flex w-full items-start gap-3 px-4 py-3 text-left transition hover:bg-[#f4f4f4]">
@@ -121,8 +123,9 @@ export default function LocationSheet({ mode, onClose, onSend }: { mode: Locatio
             )}
           </div>
 
-          {/* 3. Popular spots */}
-          <div className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {/* 3. Popular spots (Indore, our first city) */}
+          <p className="mb-2 mt-3 text-[12.5px] font-medium text-[#8f8f8f]">Popular in Indore</p>
+          <div className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {SPOTS.map((s) => (
               <button key={s.name} onClick={() => choose(s)}
                 className={`h-9 shrink-0 rounded-full px-3.5 text-[14px] font-medium transition active:scale-95 ${picked?.name === s.name ? "bg-[#0d0d0d] text-white" : "border border-[#e5e5e5] hover:bg-[#f4f4f4]"}`}>

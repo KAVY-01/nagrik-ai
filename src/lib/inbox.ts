@@ -1,11 +1,12 @@
 import { attachLocation, confirmCategory, createComplaint, hashPhone } from "./complaints";
 import { citizenConfirm } from "./fixloop";
 import type { MediaPart } from "./triage";
+import { smallTalk } from "./understand";
 
 // Shared WhatsApp conversation logic for every provider (Twilio, Meta). Providers only parse + send.
 
 export const HELP =
-  "Namaste! This is Nagrik AI for Indore.\nSend a *photo* or *voice note* of the problem (garbage, pothole, streetlight, drain, water leak…) and share your *location* 📍.\n\nनमस्ते! यह इंदौर के लिए नागरिक AI है।\nसमस्या की *फोटो* या *वॉइस नोट* भेजें (कचरा, गड्ढा, स्ट्रीटलाइट, नाली, पानी का रिसाव…) और अपनी *लोकेशन* 📍 शेयर करें।";
+  "Namaste! This is Nagrik AI, for civic problems anywhere in India (ward-level in Indore).\nSend a *photo* or *voice note* of the problem (garbage, pothole, streetlight, drain, water leak…) and share your *location* 📍.\n\nनमस्ते! यह नागरिक AI है, पूरे भारत की नागरिक समस्याओं के लिए।\nसमस्या की *फोटो* या *वॉइस नोट* भेजें (कचरा, गड्ढा, स्ट्रीटलाइट, नाली, पानी का रिसाव…) और अपनी *लोकेशन* 📍 शेयर करें।";
 
 export type Incoming = {
   phone: string;                 // normalised "+91…" so the same person hashes the same on any provider
@@ -18,15 +19,14 @@ export type Incoming = {
 
 export const normalisePhone = (p: string) => "+" + p.replace(/^whatsapp:/, "").replace(/[^\d]/g, "");
 
-const GREETING = /^(hi|hii+|hello|hey|namaste|namaskar|help|start|join .*)$/i;
-
 /** Is this message answerable instantly (no AI, no DB)? */
 export const quickReply = (m: Incoming): string | null => {
   if (m.media.length || m.lat !== undefined || m.buttonId) return null;
   const t = (m.text ?? "").trim();
   if (/^[12]$/.test(t)) return null;                        // answer to "is this about X?"
-  // Greetings, or too short to be a complaint (".", "ok", "👍") → instructions, no AI call
-  return GREETING.test(t) || t.replace(/[^\p{L}\p{N}]/gu, "").length < 3 ? HELP : null;
+  // Greetings, "ok", thanks, or too short to be a complaint → a friendly answer, no AI call
+  if (/^(help|start|menu|join .*)$/i.test(t)) return HELP;
+  return smallTalk(t);
 };
 
 /** True when the AI will run, so it's worth sending "checking…" first. */

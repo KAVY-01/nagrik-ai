@@ -40,5 +40,5 @@ export async function POST(req: Request) {
       await sendWhatsApp(from, "⚠️ Sorry, something went wrong on our side. Please try again in a minute.").catch(() => {});
     }
   });
-  return twiml(isSlow(m) ? "⏳ Got it, checking your complaint…" : undefined);
+  return twiml(isSlow(m) ? "⏳ Looking at what you sent…" : undefined);
 }

@@ -337,7 +337,8 @@ export default function ComplaintMap() {
               <p className="mt-1 text-[15px] leading-snug text-muted">{selected.summary_hi}</p>
 
               <dl className="mt-4 divide-y divide-forest/10 text-sm">
-                <Row k="Ward">{selected.is_test ? <b className="text-alert">{selected.ward_name}</b> : selected.ward_no ? `${selected.ward_no} · ${selected.ward_name}` : "—"}</Row>
+                <Row k={selected.ward_no ? "Ward" : "Area"}>{selected.is_test ? <b className="text-alert">{selected.ward_name}</b> : selected.ward_no ? `${selected.ward_no} · ${selected.ward_name}` : selected.ward_name ?? "—"}</Row>
+                {selected.authority && !selected.is_test && <Row k="Routed to">{selected.authority}</Row>}
                 <Row k="Department">{selected.department ?? "—"}</Row>
                 <Row k="Reported">{ago(selected.created_at)} · {fmt(selected.created_at)}</Row>
                 <Row k="Fix by"><span className={selected.overdue ? "font-medium text-alert" : ""}>{fmt(selected.sla_due_at)}</span></Row>

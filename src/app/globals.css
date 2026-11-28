@@ -32,7 +32,9 @@ body {
 
 /* App-like screens: no rubber-band / pull-to-refresh reloads, no tap flash */
 .app-screen { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-html:has(.app-screen), body:has(.app-screen) { overscroll-behavior: none; overflow: hidden; height: 100%; }
+/* Page lock is a class the chat adds while it is on screen (useAppLock). Not :has(.app-screen): Next keeps
+   the chat mounted but hidden after you leave it, and :has() then froze scrolling on the home page. */
+html.app-lock, html.app-lock body { overscroll-behavior: none; overflow: hidden; height: 100%; }
 
 /* Motion */
 @keyframes rise { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }

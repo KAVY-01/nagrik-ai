@@ -22,7 +22,8 @@ export async function POST(req: Request) {
     const image = await toPart(form.get("image"));
     const audio = await toPart(form.get("audio"));
     if (!text && !image && !audio) return Response.json({ error: "Send text, image or audio" }, { status: 400 });
-    const out = await createComplaint({ text, image, audio, lat: num(form.get("lat")), lng: num(form.get("lng")), channel: "web" });
+    const out = await createComplaint({ text, image, audio, lat: num(form.get("lat")), lng: num(form.get("lng")), channel: "web",
+      signedTriage: (form.get("signed") as string | null) || undefined });
     return Response.json(out, { status: out.kind === "created" ? 201 : 200 });
   } catch (e) {
     console.error(e);

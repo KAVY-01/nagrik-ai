@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     id: "/",
     name: "Nagrik AI · Indore",
     short_name: "Nagrik AI",
-    description: "Report a civic problem in Indore: photo, voice note or text. Tracked until it's really fixed.",
+    description: "Report a civic problem anywhere in India: photo, voice note or text. Tracked until it's really fixed.",
     start_url: "/try",
     scope: "/",
     display: "standalone",

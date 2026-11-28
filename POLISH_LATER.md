@@ -36,3 +36,7 @@ Prototype first. These are known catches to fix in the polish pass (Sat 28). Add
 - [ ] AI `same_place` is unreliable alone (accepted a different street); keep GPS as the deciding place check and tell supervisors the AI place answer is advisory.
 - [ ] Photos with no EXIF time fall back to upload time, so an old photo (e.g. from 2020) passes the time check. Consider requiring the in-app camera for officers, or flag "no photo time" as a warning.
 - [ ] WhatsApp "Send location" button (interactive location_request_message) not yet seen on a real phone; falls back to plain text if Meta rejects it.
+- [ ] Complaints outside Indore have no officer/department login and no published target time; the receipt says "routed to", not "delivered to". Real delivery needs each city's system (IMC 311 etc.).
+- [ ] Hyderabad TEST box still wins over GHMC routing; set `TEST_AREA=off` once real Hyderabad complaints should go to GHMC.
+- [ ] /map still opens on Indore; complaints in other cities are there but off-screen.
+- [ ] Web "Is this about X?" (low-confidence) can't be answered in the web chat (1/2 replies are WhatsApp-only).

@@ -38,12 +38,22 @@ export const ROUTING: Record<Category, { department: string | null; slaHours: nu
   emergency: { department: null, slaHours: null },
 };
 
+// Outside Indore we don't know each city's department names or deadlines, so we name the kind of
+// department in plain words and set no target time (nothing published that we can cite).
+export const GENERIC_DEPARTMENT: Record<Category, string | null> = {
+  garbage_dump: "Solid waste / sanitation", garbage_vehicle: "Solid waste / sanitation", dustbin_overflow: "Solid waste / sanitation",
+  dead_animal: "Public health / sanitation", public_toilet: "Sanitation (public toilets)", pothole_road: "Roads / public works",
+  streetlight: "Street lighting / electrical", sewer_drainage: "Water supply & sewerage", water_leak: "Water supply & sewerage",
+  dangerous_other: "Ward / zonal office", not_civic: null, emergency: null,
+};
+
 export const TriageSchema = z.object({
   category: z.enum(CATEGORIES),
   confidence: z.number().min(0).max(1),
   severity: z.enum(["low", "medium", "high"]),
   summary_en: z.string(),
   summary_hi: z.string(),
+  description_en: z.string().default(""),
   transcript: z.string().nullable(),
   location_hint: z.string().nullable(),
   contains_faces_or_plates: z.boolean(),
@@ -58,17 +68,18 @@ const responseJsonSchema = {
     severity: { type: "string", enum: ["low", "medium", "high"] },
     summary_en: { type: "string" },
     summary_hi: { type: "string" },
+    description_en: { type: "string" },
     transcript: { type: ["string", "null"] },
     location_hint: { type: ["string", "null"] },
     contains_faces_or_plates: { type: "boolean" },
   },
   required: [
-    "category", "confidence", "severity", "summary_en", "summary_hi",
+    "category", "confidence", "severity", "summary_en", "summary_hi", "description_en",
     "transcript", "location_hint", "contains_faces_or_plates",
   ],
 };
 
-const PROMPT = `You triage civic complaints from citizens of Indore, India, for the Indore Municipal Corporation.
+const PROMPT = `You triage civic complaints from citizens anywhere in India for their municipal body (first city: Indore).
 Input may be a photo, a Hindi/Hinglish/English voice note, and/or text. Pick exactly one category:
 garbage_dump (pile of waste on open ground/roadside), garbage_vehicle (door-to-door collection vehicle missed/late),
 dustbin_overflow (public bin full/overflowing), dead_animal, public_toilet (dirty/broken/locked),
@@ -77,6 +88,9 @@ water_leak (pipeline leak, no water supply, dirty water), dangerous_other (falle
 not_civic (unrelated, spam, selfie, private dispute), emergency (fire, accident, crime, medical — person at risk right now).
 Rules: if anyone may be in immediate danger, choose emergency. If voice is given, put a verbatim transcript in "transcript" (else null).
 "location_hint": any landmark/colony/street mentioned (else null). summary_en and summary_hi: one short sentence each.
+description_en: 1–2 plain sentences saying what you actually see in the photo (the scene, objects, their condition, how big/bad it looks),
+or without a photo what the person said. Always describe, even when it is not a civic problem (e.g. "A selfie of a man indoors.").
+Greetings, chit-chat, jokes or random words with no problem described are not_civic.
 confidence: 0–1, be honest. contains_faces_or_plates: true if the photo shows identifiable faces or vehicle number plates.`;
 
 export type MediaPart = { mimeType: string; data: string }; // base64

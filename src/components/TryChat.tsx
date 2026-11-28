@@ -6,13 +6,18 @@ import AppInstall from "@/components/AppInstall";
 import LocationSheet, { type LocationMode } from "@/components/LocationSheet";
 import { CATEGORY_INFO } from "@/lib/categories";
 import { useBackToClose } from "@/lib/useBackToClose";
+import { useAppLock } from "@/lib/useAppLock";
+import { waLink } from "@/lib/whatsapp";
+import WhatsAppIcon from "@/components/WhatsAppIcon";
 
 
 type Pin = { lat: number; lng: number; label?: string };
-type Outcome = { kind: string; reply: string; confirmToken?: string; publicId?: string; category?: string; department?: string | null; wardNo?: number | null; wardName?: string | null; slaDueAt?: string | null; error?: string };
+type Outcome = { kind: string; reply: string; confirmToken?: string; publicId?: string; category?: string; department?: string | null; wardNo?: number | null; wardName?: string | null; slaDueAt?: string | null; error?: string;
+  authority?: string | null; address?: string | null; filedAt?: string; summary?: string; description?: string; test?: boolean; status?: string };
+type Understood = { kind: "smalltalk" | "emergency" | "not_civic" | "complaint"; reply: string; signed?: string; error?: string };
 type Msg = { id: number; at?: string } & (
   | { from: "bot"; type: "text"; text: string }
-  | { from: "bot"; type: "typing" }
+  | { from: "bot"; type: "typing"; label?: string }
   | { from: "bot"; type: "result"; out: Outcome }
   | { from: "bot"; type: "fix"; publicId: string; afterUrl: string | null; reason: string; answered?: "yes" | "no" }
   | { from: "me"; type: "text"; text: string }
@@ -33,7 +38,7 @@ const SAMPLES = [
   "Big pothole near the bus stop, two bikes slipped today",
 ];
 const WELCOME =
-  "Namaste! I'm Nagrik AI for Indore.\nSend a *photo*, *voice note* or *message* about the problem, then share the *location*.\n\nनमस्ते! मैं इंदौर के लिए नागरिक AI हूँ।\nसमस्या की *फोटो*, *वॉइस नोट* या *मैसेज* भेजें, फिर *लोकेशन* शेयर करें।";
+  "Namaste! I'm Nagrik AI. I work anywhere in India (ward-level in Indore).\nSend a *photo*, *voice note* or *message* about the problem, then share the *location*.\n\nनमस्ते! मैं नागरिक AI हूँ, पूरे भारत के लिए।\nसमस्या की *फोटो*, *वॉइस नोट* या *मैसेज* भेजें, फिर *लोकेशन* शेयर करें।";
 
 const clock = () => new Date().toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
 const md = (s: string) => s.split(/(\*[^*]+\*)/g).map((p, i) => (p.startsWith("*") && p.endsWith("*") ? <b key={i} className="font-semibold">{p.slice(1, -1)}</b> : p));
@@ -65,9 +70,11 @@ export default function TryChat() {
   const [rec, setRec] = useState<WavRecorder | null>(null);
   const [recSecs, setRecSecs] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [ready, setReady] = useState(false); // the bot has read the problem and is waiting for the place
+  useAppLock();
 
   const seq = useRef(Math.max(...msgs.map((m) => m.id)) + 1);
-  const draft = useRef<{ image?: Blob; audio?: Blob; text: string[]; pin?: Pin }>({ text: [] });
+  const draft = useRef<{ image?: Blob; audio?: Blob; text: string[]; pin?: Pin; signed?: string }>({ text: [] });
   const recRef = useRef<WavRecorder | null>(null);
   const camRef = useRef<HTMLInputElement>(null);
   const galRef = useRef<HTMLInputElement>(null);
@@ -107,10 +114,61 @@ export default function TryChat() {
   const botSay = (t: string, delay = 500) => setTimeout(() => push({ from: "bot", type: "text", text: t }), delay);
   const hasContent = () => !!(draft.current.image || draft.current.audio || draft.current.text.length);
 
+  const contentForm = (d: typeof draft.current) => {
+    const fd = new FormData();
+    if (d.image) fd.append("image", d.image, "photo.jpg");
+    if (d.audio) fd.append("audio", d.audio, "voice.wav");
+    if (d.text.length) fd.append("text", d.text.join("\n"));
+    return fd;
+  };
+  const showTyping = (label: string) => {
+    const id = seq.current++;
+    setMsgs((xs) => [...xs, { id, from: "bot", type: "typing", label }]);
+    return (m?: NewMsg) => setMsgs((xs) => {
+      const rest = xs.filter((x) => x.id !== id);
+      return m ? [...rest, { ...m, id: seq.current++, at: clock() } as Msg] : rest;
+    });
+  };
+
+  // Read what was sent (text, photo, voice) BEFORE asking where. Greetings and non-problems are answered as such.
+  const understandDraft = async () => {
+    const d = draft.current;
+    setBusy(true);
+    const done = showTyping(d.image ? "Looking at your photo…" : d.audio ? "Listening to your voice note…" : "Reading your message…");
+    let u: Understood | null = null;
+    try {
+      const res = await fetch("/api/understand", { method: "POST", body: contentForm(d) });
+      u = await res.json();
+      if (!res.ok || u!.error) throw new Error(u!.error || String(res.status));
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "";
+      done({ from: "bot", type: "text", text: /Too many/.test(msg) ? msg : "I couldn't read that just now (the AI is busy). Please send it again in a few seconds." });
+      draft.current = { text: [], pin: d.pin };
+      setBusy(false);
+      return;
+    }
+    setBusy(false);
+    if (u!.kind === "complaint") {
+      d.signed = u!.signed;
+      setReady(true);
+      done({ from: "bot", type: "text", text: d.pin ? u!.reply.replace(/\nNow tell me \*where\* it is\.$/, "") : `${u!.reply}\nUse one of the buttons below: your current location, an address, or the map.` });
+      if (d.pin) void file();
+    } else {
+      // Nothing to file: forget this content so "yo" or a selfie never becomes a complaint.
+      draft.current = { text: [], pin: d.pin };
+      setReady(false);
+      done({ from: "bot", type: "text", text: u!.reply });
+    }
+  };
+
   const next = () => {
-    if (hasContent() && draft.current.pin) return void file();
-    if (hasContent()) botSay("Got it. Now tell me *where* it is.\nUse one of the buttons below: your current location, an address, or the map.");
-    else if (draft.current.pin) botSay("Got your location. Now send a *photo*, *voice note* or *message* about the problem.");
+    if (hasContent()) { draft.current.signed = undefined; return void understandDraft(); }
+    if (draft.current.pin) botSay("Got your location. Now send a *photo*, *voice note* or *message* about the problem.");
+  };
+  const placeAdded = () => {
+    if (hasContent() && draft.current.signed) return void file();
+    if (hasContent()) return void understandDraft();
+    botSay("Got your location. Now send a *photo*, *voice note* or *message* about the problem.");
   };
 
   const file = async () => {
@@ -118,18 +176,17 @@ export default function TryChat() {
     draft.current = { text: [] };
     setBusy(true);
     const typingId = seq.current++;
-    setMsgs((xs) => [...xs, { id: typingId, from: "bot", type: "typing" }]);
+    setMsgs((xs) => [...xs, { id: typingId, from: "bot", type: "typing", label: "Filing your complaint…" }]);
     try {
-      const fd = new FormData();
-      if (d.image) fd.append("image", d.image, "photo.jpg");
-      if (d.audio) fd.append("audio", d.audio, "voice.wav");
-      if (d.text.length) fd.append("text", d.text.join("\n"));
+      const fd = contentForm(d);
+      if (d.signed) fd.append("signed", d.signed);
       fd.append("lat", String(d.pin!.lat));
       fd.append("lng", String(d.pin!.lng));
       const res = await fetch("/api/complaints", { method: "POST", body: fd });
       const out: Outcome = await res.json();
       if (!res.ok || out.error) throw new Error(out.error || String(res.status));
       if (out.publicId && out.confirmToken) saveToken(out.publicId, out.confirmToken);
+      if (out.kind === "created") setReady(false);
       setMsgs((xs) => xs.filter((m) => m.id !== typingId).concat({ id: seq.current++, at: clock(), from: "bot", type: "result", out: { ...out, confirmToken: undefined } }));
     } catch (e) {
       const busyAi = e instanceof Error && /models failed/.test(e.message);
@@ -246,17 +303,18 @@ export default function TryChat() {
     setLocMode(null);
     push({ from: "me", type: "location", pin: p });
     draft.current.pin = p;
-    next();
+    placeAdded();
   };
   const restart = () => {
     if (busy) return;
     draft.current = { text: [] };
+    setReady(false);
     seq.current = 2;
     setMsgs(welcome());
   };
 
   // Where the citizen is in the flow: describe → location → ticket
-  const described = msgs.some((m) => m.from === "me" && (m.type === "text" || m.type === "image" || m.type === "audio"));
+  const described = ready;
   const located = msgs.some((m) => m.type === "location");
   const filed = msgs.some((m) => m.type === "result" && m.out.kind === "created");
   const stepNow = filed ? 3 : !described ? 0 : !located ? 1 : 2;
@@ -371,9 +429,13 @@ export default function TryChat() {
             <div className="truncate text-[17px] font-semibold leading-tight">Report a civic problem</div>
             <div className="flex items-center gap-1.5 truncate text-[13px] text-[#5d5d5d]">
               <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${busy || rec ? "bg-[#d9461f]" : "bg-[#10a37f]"}`} />
-              {busy ? "Checking your complaint…" : rec ? "Listening…" : "Nagrik AI · Indore · replies in seconds"}
+              {busy ? "Reading…" : rec ? "Listening…" : "Nagrik AI · anywhere in India · replies in seconds"}
             </div>
           </div>
+          <a href={waLink()} target="_blank" rel="noopener noreferrer" aria-label="Continue on WhatsApp" title="Continue on WhatsApp"
+            className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#25d366] px-3 py-2 text-[13px] font-medium text-[#0b3d1f] transition hover:bg-[#1fbe5b] active:scale-95">
+            <WhatsAppIcon className="h-4 w-4" /><span className="hidden sm:inline">WhatsApp</span>
+          </a>
           <AppInstall className="shrink-0 rounded-full bg-[#0d0d0d] px-3.5 py-2 text-[13px] font-medium text-white transition hover:bg-[#2f2f2f] active:scale-95" />
           <button onClick={restart} disabled={busy} className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#e5e5e5] px-3.5 py-2 text-[13px] font-medium transition hover:bg-[#f4f4f4] active:scale-95 disabled:opacity-40 lg:hidden">
             New
@@ -403,6 +465,10 @@ export default function TryChat() {
               <div className="mt-8">{composer}</div>
               <p className="mb-3 mt-8 text-[13px] font-medium text-[#8f8f8f]">Or try an example</p>
               {samples}
+              <a href={waLink()} target="_blank" rel="noopener noreferrer"
+                className="mt-8 inline-flex items-center gap-2 rounded-full border border-[#e5e5e5] px-4 py-2.5 text-[14.5px] font-medium transition hover:bg-[#f4f4f4]">
+                <WhatsAppIcon className="h-[18px] w-[18px] text-[#25d366]" /> Prefer WhatsApp? Report it there
+              </a>
             </div>
           </div>
         ) : (
@@ -469,7 +535,7 @@ function Turn({ m, onFix }: { m: Msg; onFix: (id: string, fixed: boolean) => voi
   const said = "min-w-0 max-w-[88%] whitespace-pre-line pt-1 text-[16px] leading-[1.65] text-[#0d0d0d]";
 
   if (m.type === "typing")
-    return <div className={row}>{avatar}<div className="flex items-center gap-2 pt-2 text-[15px] text-[#5d5d5d]"><span className="h-3 w-3 animate-pulse rounded-full bg-[#0d0d0d]" /> Checking your complaint…</div></div>;
+    return <div className={row}>{avatar}<div className="flex items-center gap-2 pt-2 text-[15px] text-[#5d5d5d]"><span className="h-3 w-3 animate-pulse rounded-full bg-[#0d0d0d]" /> {m.label ?? "Checking your complaint…"}</div></div>;
 
   if (m.type === "image")
     return (
@@ -535,14 +601,15 @@ function Turn({ m, onFix }: { m: Msg; onFix: (id: string, fixed: boolean) => voi
   if (m.type === "result") {
     const o = m.out;
     const info = o.category ? CATEGORY_INFO[o.category] : undefined;
-    const due = o.slaDueAt ? new Date(o.slaDueAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : null;
+    const when = (iso?: string | null) => iso ? new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) : null;
+    const due = when(o.slaDueAt);
     if (o.kind !== "created")
       return <div className={row}>{avatar}<div className={said}>{md(o.reply)}{o.kind === "duplicate" && <MapLink id={o.publicId} />}</div></div>;
     return (
       <div className={row}>
         {avatar}
         <div className="min-w-0 flex-1">
-          <p className="pt-1 text-[16px] leading-[1.65]">Your complaint is filed. Here&apos;s your ticket.</p>
+          <p className="pt-1 text-[16px] leading-[1.65]">{o.test ? "Test complaint saved (Hyderabad test area, not sent to any authority)." : <>Your complaint is filed and routed to <b className="font-semibold">{o.authority ?? "the municipal body"}</b>. Here&apos;s your ticket.</>}</p>
           <div className="mt-3 w-full max-w-[460px] overflow-hidden rounded-[24px] border border-[#e5e5e5] bg-white">
             <div className="flex items-start justify-between gap-3 p-5">
               <div className="min-w-0">
@@ -553,14 +620,19 @@ function Turn({ m, onFix }: { m: Msg; onFix: (id: string, fixed: boolean) => voi
             </div>
             <div className="px-5">
               <div className="text-[17px] font-semibold">{info?.label ?? o.category} <span className="font-normal text-[#5d5d5d]">· {info?.hi}</span></div>
-              <p className="mt-1 text-[15px] leading-relaxed text-[#3d3d3d]">{o.reply.split("\n")[1] ?? ""}</p>
+              <p className="mt-1 text-[15px] leading-relaxed text-[#3d3d3d]">{o.summary ?? o.reply.split("\n")[1] ?? ""}</p>
             </div>
             <dl className="m-3 mt-4 grid grid-cols-2 gap-x-4 gap-y-3 rounded-[18px] bg-[#f7f7f7] p-4 text-[14px]">
-              <Fact k="Ward" v={o.wardNo ? `${o.wardNo} · ${o.wardName}` : o.wardName ?? "—"} />
+              <Fact wide k="Routed to" v={o.test ? "Nobody (test area). In Indore: IMC" : o.authority ?? "—"} />
               <Fact k="Department" v={o.department ?? "—"} />
-              <Fact k="Fix by" v={due ?? "—"} />
-              <Fact k="Updates" v="Here and on the map" />
+              <Fact k={o.wardNo ? "Ward" : "Area"} v={o.wardNo ? `${o.wardNo} · ${o.wardName}` : o.wardName ?? "—"} />
+              <Fact wide k="Where" v={o.address ?? "Your pin"} />
+              <Fact k="Filed on" v={when(o.filedAt) ?? "—"} />
+              <Fact k="Fix by" v={due ?? (o.test ? "—" : "No published target")} />
             </dl>
+            {o.description && o.description !== o.summary && (
+              <p className="mx-5 -mt-1 mb-3 text-[13.5px] leading-snug text-[#5d5d5d]"><span className="font-medium text-[#3d3d3d]">What the AI saw:</span> {o.description}</p>
+            )}
             <MapLink id={o.publicId} card />
           </div>
         </div>
@@ -581,8 +653,8 @@ function MapLink({ id, card }: { id?: string; card?: boolean }) {
     </Link>
   );
 }
-function Fact({ k, v }: { k: string; v: string }) {
-  return <div className="min-w-0"><dt className="text-[12.5px] text-[#5d5d5d]">{k}</dt><dd className="font-medium leading-snug">{v}</dd></div>;
+function Fact({ k, v, wide }: { k: string; v: string; wide?: boolean }) {
+  return <div className={`min-w-0 ${wide ? "col-span-2" : ""}`}><dt className="text-[12.5px] text-[#5d5d5d]">{k}</dt><dd className="font-medium leading-snug">{v}</dd></div>;
 }
 function AttachBtn({ icon, label, onClick }: { icon: React.ReactNode; label: string; onClick: () => void }) {
   return (

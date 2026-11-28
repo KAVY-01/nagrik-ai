@@ -3,6 +3,9 @@ import Image from "next/image";
 import LiveBoard from "@/components/home/LiveBoard";
 import StatesDemo from "@/components/home/StatesDemo";
 import Reveal from "@/components/home/Reveal";
+import AppTabBar from "@/components/AppTabBar";
+import WhatsAppIcon from "@/components/WhatsAppIcon";
+import { waLink, WA_DISPLAY } from "@/lib/whatsapp";
 import rajwada from "../../public/img/rajwada-indore-2.jpg";
 import khan from "../../public/img/polluted-khan-river.jpg";
 import mgRoad from "../../public/img/m-g-road-from-foot-overbridge-in.jpg";
@@ -36,8 +39,9 @@ const muted = "text-[#9c9ea3]";
 
 export default function Home() {
   return (
-    <main className="room min-h-dvh">
+    <main className="room min-h-dvh pb-[76px] lg:pb-0">
       <Reveal />
+      <AppTabBar active="home" />
 
       {/* ---------- Hero + how it works: the photograph stays while the right side scrolls ---------- */}
       <div className="relative lg:grid lg:grid-cols-[47%_53%]">
@@ -55,6 +59,7 @@ export default function Home() {
               {NAV.map(([label, href]) => (
                 <Link key={label} href={href} className="hidden rounded-full px-3 py-2 text-[#eff0f1]/90 transition hover:bg-[#2b2d31] lg:inline-flex">{label}</Link>
               ))}
+              <a href={waLink()} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" className="press hidden items-center gap-1.5 rounded-full bg-[#25d366] px-4 py-2 font-medium text-[#0b3d1f] hover:bg-[#1fbe5b] lg:inline-flex"><WhatsAppIcon className="h-4 w-4" />WhatsApp</a>
               <Link href="/try" className="press rounded-full bg-[#ff4a1f] px-4 py-2 font-medium text-[#18191b] hover:bg-[#ff6a45]">Try the bot</Link>
             </div>
           </nav>
@@ -62,7 +67,7 @@ export default function Home() {
           {/* First screen, right half */}
           <section className="relative flex min-h-[42svh] flex-col justify-between px-5 pb-10 pt-8 lg:h-svh lg:px-8 lg:pb-10 lg:pt-0">
             <p className="text-[clamp(20px,1.2rem+0.6vw,26px)] leading-[1.35] lg:mt-[40svh] lg:max-w-[26ch] lg:self-center">
-              Report Indore&apos;s civic problems on WhatsApp. They stay open until the fix is proven.
+              Report civic problems on WhatsApp, anywhere in India. They stay open until the fix is proven.
             </p>
             <h1 className="wordmark pointer-events-none mt-10 text-[21vw] lg:absolute lg:bottom-10 lg:right-8 lg:mt-0 lg:text-[clamp(120px,12vw,200px)] lg:[margin-left:-10vw]">
               nagrik
@@ -179,7 +184,7 @@ export default function Home() {
       <section id="live" className="scroll-mt-6 px-5 py-32 lg:px-8 lg:py-44">
         <div className="mx-auto grid max-w-[1240px] grid-cols-1 gap-10 lg:grid-cols-[1fr_1.6fr]">
           <div data-reveal>
-            <h2 className="text-[clamp(26px,1.3rem+1.2vw,32px)] tracking-[-0.03em]">Open in Indore right now</h2>
+            <h2 className="text-[clamp(26px,1.3rem+1.2vw,32px)] tracking-[-0.03em]">Open right now</h2>
             <p className={`mt-3 max-w-[36ch] text-[17px] leading-relaxed ${muted}`}>Real complaints from the database, with their ward and status. Tap one for details.</p>
             <Link href="/map" className="mt-6 inline-flex text-[16px] font-medium underline underline-offset-4 hover:text-[#ff4a1f]">Open the live map</Link>
             <div className="relative mt-10 hidden aspect-[4/3] overflow-hidden rounded-xl bg-[#222427] lg:block">
@@ -193,7 +198,7 @@ export default function Home() {
       {/* ---------- Where it goes: one quiet row ---------- */}
       <section className="px-5 py-[120px] lg:px-8">
         <div className="mx-auto flex max-w-[1240px] flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <span className={`shrink-0 text-[18px] ${muted}`}>Sent straight to IMC&apos;s</span>
+          <span className={`shrink-0 text-[18px] ${muted}`}>In Indore, routed to IMC&apos;s</span>
           {DEPARTMENTS.map((d, i) => <span key={d} data-reveal style={{ ["--d" as string]: `${i * 70}ms` }} className="text-[clamp(18px,1.2vw,22px)]">{d}</span>)}
         </div>
       </section>
@@ -227,7 +232,8 @@ export default function Home() {
           <p data-reveal className="max-w-[34ch] text-[22px] leading-snug">Seen something broken on your street? Send it now. It takes about twenty seconds.</p>
           <div className="mt-6 flex flex-wrap items-center gap-6">
             <Link href="/try" className="press inline-flex h-11 items-center rounded-full bg-[#ff4a1f] px-5 text-[16px] font-medium text-[#18191b] hover:bg-[#ff6a45]">Try the bot</Link>
-            <a href="https://wa.me/15551740332" className="text-[16px] underline underline-offset-4 hover:text-[#ff4a1f]">WhatsApp +1 555 174 0332 (test number)</a>
+            <a href={waLink()} target="_blank" rel="noopener noreferrer" className="press inline-flex h-11 items-center gap-2 rounded-full bg-[#25d366] px-5 text-[16px] font-medium text-[#0b3d1f] hover:bg-[#1fbe5b]"><WhatsAppIcon />Chat on WhatsApp</a>
+            <span className={`text-[14px] ${muted}`}>{WA_DISPLAY} · test number: replies only to registered testers for now</span>
           </div>
         </div>
       </section>

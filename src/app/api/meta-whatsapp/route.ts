@@ -49,7 +49,7 @@ export async function POST(req: Request) {
       try {
         const quick = quickReply(m);
         if (quick) { await sendMetaText(msg.from, quick); continue; }
-        if (isSlow(m) && !m.buttonId) await sendMetaText(msg.from, "⏳ Got it, checking your complaint…");
+        if (isSlow(m) && !m.buttonId) await sendMetaText(msg.from, "⏳ Looking at what you sent…");
         const reply = await handleIncoming(m);
         // Asking for the location? Send WhatsApp's one-tap "Send location" button (falls back to plain text).
         if (reply.includes(ASK_LOCATION)) await sendMetaLocationRequest(msg.from, reply).catch(() => sendMetaText(msg.from, reply));

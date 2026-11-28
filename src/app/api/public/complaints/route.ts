@@ -4,7 +4,7 @@ export type PublicComplaint = {
   public_id: string; category: string; severity: string; summary_en: string; summary_hi: string;
   lat: number; lng: number; ward_no: number | null; ward_name: string | null; department: string | null;
   status: string; upvotes: number; created_at: string; sla_due_at: string | null; overdue: boolean;
-  has_photo: boolean; has_after: boolean; is_test: boolean;
+  has_photo: boolean; has_after: boolean; is_test: boolean; authority: string | null;
 };
 
 // Public, read-only. Only safe fields: no phone hash, no transcript, no internal IDs.
@@ -17,11 +17,14 @@ export async function GET(req: Request) {
     const rows = await sql()<PublicComplaint[]>`
       select c.public_id, c.category, c.severity, c.summary_en, c.summary_hi,
              round(c.lat::numeric, 4)::float8 as lat, round(c.lng::numeric, 4)::float8 as lng,
-             c.ward_no, coalesce(w.ward_name, case when c.is_test then 'TEST · Hyderabad (not IMC)' end) as ward_name, c.department, c.is_test, c.status, c.upvotes, c.created_at, c.sla_due_at,
+             c.ward_no, coalesce(w.ward_name, case when c.is_test then 'TEST · Hyderabad (not IMC)' end, ev.payload->>'place', ev.payload->>'city') as ward_name, c.department,
+             coalesce(ev.payload->>'authority', case when c.ward_no is not null then 'Indore Municipal Corporation (IMC)' end) as authority, c.is_test, c.status, c.upvotes, c.created_at, c.sla_due_at,
              (c.sla_due_at is not null and c.sla_due_at < now() and c.status in ('open','in_progress','needs_confirmation')) as overdue,
              exists (select 1 from media m where m.complaint_id = c.id and m.kind = 'before' and m.blurred_path is not null) as has_photo,
              (c.status in ('resolved_pending','closed') and exists (select 1 from media m where m.complaint_id = c.id and m.kind = 'after' and m.blurred_path is not null)) as has_after
       from complaints c left join wards w on w.ward_no = c.ward_no
+      left join lateral (select e.payload from events e where e.complaint_id = c.id and e.payload ? 'authority'
+                         order by e.created_at desc limit 1) ev on true
       where c.parent_id is null and c.lat is not null and (${withTest} or not c.is_test)
       order by c.created_at desc
       limit 2000`;
