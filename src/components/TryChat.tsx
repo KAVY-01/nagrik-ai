@@ -287,11 +287,11 @@ export default function TryChat() {
           <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-marigold ring-2 ring-forest" />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="text-[15px] font-semibold leading-tight tracking-tight">Nagrik AI</div>
-          <div className="text-xs text-sand/70 transition-all">{busy ? "checking your complaint…" : rec ? "listening…" : "Indore · replies in seconds"}</div>
+          <div className="truncate text-[15px] font-semibold leading-tight tracking-tight">Nagrik AI</div>
+          <div className="truncate text-xs text-sand/70 transition-all">{busy ? "checking your complaint…" : rec ? "listening…" : "Indore · replies in seconds"}</div>
         </div>
-        <AppInstall className="rounded-full bg-marigold px-3 py-1.5 text-xs font-semibold text-forest-deep transition active:scale-95" />
-        <button onClick={restart} disabled={busy} className="rounded-full px-3 py-1.5 text-xs font-medium text-sand/80 ring-1 ring-sand/25 transition hover:bg-white/5 active:scale-95 disabled:opacity-40">
+        <AppInstall className="shrink-0 rounded-full bg-marigold px-3 py-1.5 text-xs font-semibold text-forest-deep transition active:scale-95" />
+        <button onClick={restart} disabled={busy} className="shrink-0 rounded-full px-3 py-1.5 text-xs font-medium text-sand/80 ring-1 ring-sand/25 transition hover:bg-white/5 active:scale-95 disabled:opacity-40">
           New chat
         </button>
       </header>
