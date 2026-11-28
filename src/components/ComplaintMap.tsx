@@ -48,12 +48,16 @@ export default function ComplaintMap() {
   useEffect(() => {
     if (!mapEl.current || map.current) return;
     renderer.current = L.canvas({ padding: 0.5, tolerance: 8 }); // tolerance = bigger tap area for fingers
+    // Desktop (mouse/trackpad): Google Maps style. Two-finger swipe pans, pinch zooms, mouse wheel zooms a step.
+    const desktop = !isMobile() && window.matchMedia("(pointer: fine)").matches;
     const m = L.map(mapEl.current, {
       zoomControl: false,
       attributionControl: false,
       preferCanvas: true,
       renderer: renderer.current,
-      zoomSnap: 0.5,
+      zoomSnap: desktop ? 0 : 0.5,
+      zoomDelta: desktop ? 1 : 0.5,
+      scrollWheelZoom: !desktop,
       wheelPxPerZoomLevel: 90,
       maxBounds: [[22.45, 75.55], [23.0, 76.2]], // keep users near Indore
       maxBoundsViscosity: 0.8,
@@ -64,6 +68,44 @@ export default function ComplaintMap() {
     m.fitBounds(IMC_BOUNDS, isMobile()
       ? { paddingTopLeft: [12, 120], paddingBottomRight: [12, Math.round(window.innerHeight * 0.38)] }
       : { paddingTopLeft: [396, 24], paddingBottomRight: [72, 24] });
+    if (desktop) {
+      const el = mapEl.current;
+      let trackpadUntil = 0, pan: [number, number] = [0, 0], zoomBy = 0, at: L.Point | null = null, raf = 0;
+      const flush = () => {
+        raf = 0;
+        if (pan[0] || pan[1]) m.panBy(pan, { animate: false });
+        if (zoomBy && at) m.setZoomAround(at, Math.max(m.getMinZoom(), Math.min(m.getMaxZoom(), m.getZoom() + zoomBy)), { animate: false });
+        pan = [0, 0]; zoomBy = 0;
+      };
+      const onWheel = (e: WheelEvent) => {
+        e.preventDefault();
+        const px = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1; // lines/pages → pixels
+        const dx = e.deltaX * px, dy = e.deltaY * px;
+        const now = performance.now();
+        at = m.mouseEventToContainerPoint(e as unknown as MouseEvent);
+        if (e.ctrlKey) { // trackpad pinch (browsers report it as ctrl + wheel): smooth zoom at the fingers
+          zoomBy += -dy * 0.01;
+          trackpadUntil = now + 400;
+        } else if (now < trackpadUntil || dx !== 0 || !Number.isInteger(dy) || Math.abs(dy) < 40) { // trackpad swipe: pan
+          pan = [pan[0] + dx, pan[1] + dy];
+          trackpadUntil = now + 400;
+        } else { // mouse wheel notch: one zoom step at the cursor
+          m.setZoomAround(at, Math.round(m.getZoom()) + (dy > 0 ? -1 : 1));
+          return;
+        }
+        if (!raf) raf = requestAnimationFrame(flush);
+      };
+      el.addEventListener("wheel", onWheel, { passive: false });
+      // Safari reports trackpad pinch as gesture events instead of ctrl + wheel
+      type Gesture = Event & { scale: number; clientX: number; clientY: number };
+      let startZoom = 0;
+      el.addEventListener("gesturestart", (e) => { e.preventDefault(); startZoom = m.getZoom(); });
+      el.addEventListener("gesturechange", (e) => {
+        e.preventDefault();
+        const g = e as Gesture, r = el.getBoundingClientRect();
+        m.setZoomAround(L.point(g.clientX - r.left, g.clientY - r.top), Math.max(m.getMinZoom(), Math.min(m.getMaxZoom(), startZoom + Math.log2(g.scale))), { animate: false });
+      });
+    }
     L.control.attribution({ position: "topright", prefix: false })
       .addAttribution('© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · Wards: OpenCity (CC0)')
       .addTo(m);
