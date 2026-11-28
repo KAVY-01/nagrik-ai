@@ -46,14 +46,67 @@ async function download(path: string): Promise<MediaPart | null> {
   return { mimeType: data.type || "image/jpeg", data: Buffer.from(await data.arrayBuffer()).toString("base64") };
 }
 
-/** Officer submits an "after" photo. Runs the fix check; passes → resolved_pending + ask the citizen; fails → flagged. */
-export async function submitFix(publicId: string, after: MediaPart, device: { lat: number; lng: number; accuracy?: number } | null,
-  browserExif: { lat: number | null; lng: number | null; takenAt: Date | null } | null = null) {
+type Device = { lat: number; lng: number; accuracy?: number } | null;
+type BrowserExif = { lat: number | null; lng: number | null; takenAt: Date | null } | null;
+
+/** Officer (or whoever got the fix link) submits an "after" photo. Passes → resolved_pending + ask the citizen; fails → flagged. */
+export async function submitFix(publicId: string, after: MediaPart, device: Device, browserExif: BrowserExif = null) {
   const db = sql();
   const [c] = await db`select id, public_id, category, summary_en, lat, lng, created_at, status, channel, phone_enc
                        from complaints where public_id = ${publicId} and parent_id is null`;
   if (!c) throw new Error("Complaint not found");
   if (c.status === "closed") throw new Error("Already closed by the citizen");
+  const { check, path } = await checkAndStore(c as unknown as FixRow, after, device, browserExif);
+
+  const status = check.ok ? "resolved_pending" : "flagged";
+  await db`update complaints set status = ${status}, fix_check = ${db.json(check as unknown as Parameters<typeof db.json>[0])},
+             resolved_at = ${check.ok ? db`now()` : null}, updated_at = now() where id = ${c.id}`;
+  await db`insert into events (complaint_id, type, payload) values (${c.id}, 'fix_check', ${db.json(check as unknown as Parameters<typeof db.json>[0])})`;
+
+  let notified: "whatsapp" | "web" | "none" = "none";
+  if (check.ok && c.channel === "whatsapp" && c.phone_enc) {
+    try {
+      const to = decryptPhone(c.phone_enc).replace(/[^\d]/g, "");
+      await sendMetaButtons(to,
+        `🛠️ ${c.public_id}: the department says this is fixed and sent a photo that passed our check (same spot, taken after your complaint).\nIs it really fixed? / क्या यह सच में ठीक हो गया?`,
+        [{ id: `fix_yes:${c.public_id}`, title: "✅ Yes, fixed" }, { id: `fix_no:${c.public_id}`, title: "❌ Not fixed" }]);
+      notified = "whatsapp";
+    } catch (e) { console.error("notify failed", e); }
+  } else if (check.ok && c.channel === "web") notified = "web";
+
+  return { status, check, notified, afterUrl: await sign(path) };
+}
+
+/**
+ * The citizen sends their own "after" photo. They are the one who complained, so the bar is:
+ * AI sees the problem gone, not a different spot, taken after the complaint, not a reused photo.
+ * Phone GPS must match if the photo has it (WhatsApp strips it, so "no location" doesn't fail).
+ * Passes → closed. Fails → stays open, with the reasons.
+ */
+export async function citizenFixPhoto(publicId: string, proof: { token?: string; phoneHash?: string }, after: MediaPart, device: Device, browserExif: BrowserExif = null) {
+  const db = sql();
+  const [c] = await db`select id, public_id, category, summary_en, lat, lng, created_at, status, channel, phone_enc, citizen_token_hash, phone_hash
+                       from complaints where public_id = ${publicId} and parent_id is null`;
+  if (!c) return { ok: false as const, error: "not_found" };
+  const allowed = (proof.token && c.citizen_token_hash && sameHash(hashToken(proof.token), c.citizen_token_hash))
+    || (proof.phoneHash && c.phone_hash && sameHash(proof.phoneHash, c.phone_hash));
+  if (!allowed) return { ok: false as const, error: "forbidden" };
+  if (c.status === "closed") return { ok: false as const, error: "already_closed" };
+  if (c.lat == null) return { ok: false as const, error: "no_location" };
+  const { check } = await checkAndStore(c as unknown as FixRow, after, device, browserExif);
+  const placeFine = check.place.ok || check.place.source === "none";
+  const fixed = check.ai.fixed && check.ai.samePlace !== false && check.time.ok && (check.reuse?.ok ?? true) && placeFine;
+  const reasons = fixed ? [] : check.reasons.filter((r) => placeFine ? !/m from the complaint|No location/i.test(r) : true);
+  if (fixed) await db`update complaints set status = 'closed', closed_at = now(), updated_at = now() where id = ${c.id}`;
+  await db`insert into events (complaint_id, type, payload) values (${c.id}, 'citizen_fix_photo', ${db.json({ fixed, check } as unknown as Parameters<typeof db.json>[0])})`;
+  return { ok: true as const, fixed, reasons: reasons.length ? reasons : fixed ? [] : ["The AI couldn't see that the problem is gone."], aiReason: check.ai.reason, status: fixed ? "closed" : c.status as string };
+}
+
+type FixRow = { id: string; public_id: string; category: string; summary_en: string; lat: number; lng: number; created_at: Date | string };
+
+/** Runs the fix check (place, time, AI before/after, reuse) and stores the after photo. */
+async function checkAndStore(c: FixRow, after: MediaPart, device: Device, browserExif: BrowserExif) {
+  const db = sql();
   const [b] = await db`select storage_path from media where complaint_id = ${c.id} and kind = 'before' order by created_at limit 1`;
   const before = b ? await download(b.storage_path) : null;
 
@@ -88,23 +141,7 @@ export async function submitFix(publicId: string, after: MediaPart, device: { la
   await db`insert into media (complaint_id, kind, storage_path, blurred_path, phash, mime, exif_lat, exif_lng, exif_time)
            values (${c.id}, 'after', ${path}, ${blurredPath}, ${phash?.toString() ?? null}, ${after.mimeType}, ${device?.lat ?? null}, ${device?.lng ?? null}, ${check.time.takenAt})`;
 
-  const status = check.ok ? "resolved_pending" : "flagged";
-  await db`update complaints set status = ${status}, fix_check = ${db.json(check as unknown as Parameters<typeof db.json>[0])},
-             resolved_at = ${check.ok ? db`now()` : null}, updated_at = now() where id = ${c.id}`;
-  await db`insert into events (complaint_id, type, payload) values (${c.id}, 'fix_check', ${db.json(check as unknown as Parameters<typeof db.json>[0])})`;
-
-  let notified: "whatsapp" | "web" | "none" = "none";
-  if (check.ok && c.channel === "whatsapp" && c.phone_enc) {
-    try {
-      const to = decryptPhone(c.phone_enc).replace(/[^\d]/g, "");
-      await sendMetaButtons(to,
-        `🛠️ ${c.public_id}: the department says this is fixed and sent a photo that passed our check (same spot, taken after your complaint).\nIs it really fixed? / क्या यह सच में ठीक हो गया?`,
-        [{ id: `fix_yes:${c.public_id}`, title: "✅ Yes, fixed" }, { id: `fix_no:${c.public_id}`, title: "❌ Not fixed" }]);
-      notified = "whatsapp";
-    } catch (e) { console.error("notify failed", e); }
-  } else if (check.ok && c.channel === "web") notified = "web";
-
-  return { status, check, notified, afterUrl: await sign(path) };
+  return { check, path };
 }
 
 /** Citizen's final say. Proof is either the web token or the WhatsApp phone that filed it. */

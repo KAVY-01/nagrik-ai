@@ -2,6 +2,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { triage, ROUTING, GENERIC_DEPARTMENT, type Category, type MediaPart } from "./triage";
 import { resolveArea, type Area } from "./place";
 import { verifyTriage } from "./understand";
+import { authorityMessage, waShare } from "./handoff";
+import type { Channel } from "../data/authorities";
 import { looksLikeEmergency, EMERGENCY_REPLY } from "./emergency";
 import { sql, storage } from "./db";
 import { encryptPhone, hashToken, newToken } from "./secure";
@@ -33,7 +35,8 @@ export type Outcome =
   | { kind: "duplicate"; publicId: string; upvotes: number; reply: string }
   | { kind: "created"; publicId: string; id: string; status: string; category: string; department: string | null;
       wardNo: number | null; wardName: string | null; slaDueAt: string | null; reply: string; confirmToken?: string;
-      authority: string | null; address: string | null; filedAt: string; summary: string; description: string; test: boolean };
+      authority: string | null; address: string | null; filedAt: string; summary: string; description: string; test: boolean;
+      escalation: string | null; channels: Channel[]; handoffText: string | null; handoffUrl: string | null; officialTarget: boolean };
 
 export const hashPhone = (p?: string) =>
   p ? createHash("sha256").update(p + (process.env.PHONE_HASH_SALT ?? "")).digest("hex") : null;
@@ -143,33 +146,55 @@ export async function createComplaint(input: NewComplaint): Promise<Outcome> {
       ? `${seen}\n\nThis looks like: *${t.category.replaceAll("_", " ")}*.\n\n${ASK_LOCATION} 📍\nTap the *Send location* button below. If you don't see it: 📎 → Location → Send your current location.\n\nअब समस्या की लोकेशन भेजें: नीचे *Send location* बटन दबाएँ।`
       : status === "needs_confirmation"
       ? `${seen}\n\n🤔 Is this about *${t.category.replaceAll("_", " ")}*? Reply 1 = yes, 2 = no.`
-      : receipt({ publicId: row.public_id, summary: t.summary_en, category: t.category, area: area!, department: route.department, filedAt: row.created_at, due: row.sla_due_at });
+      : receipt({ publicId: row.public_id, summary: t.summary_en, category: t.category, area: area!, department: route.department, filedAt: row.created_at, due: row.sla_due_at,
+          lat: input.lat!, lng: input.lng!, hasPhoto: !!input.image });
+  const handoff = area && !area.test && hasLoc ? handoffFor({ publicId: row.public_id, category: t.category, summary: t.summary_en, area, department: route.department,
+    lat: input.lat!, lng: input.lng!, filedAt: row.created_at, due: row.sla_due_at, hasPhoto: !!input.image }) : null;
 
   return { kind: "created", id: row.id, publicId: row.public_id, status, category: t.category,
     department: route.department, wardNo: area?.wardNo ?? null, wardName: area?.wardName ?? null,
     slaDueAt: row.sla_due_at ? new Date(row.sla_due_at).toISOString() : null, reply, confirmToken,
     authority: area?.authority ?? null, address: area?.address ?? null, filedAt: new Date(row.created_at).toISOString(),
-    summary: t.summary_en, description: t.description_en || t.summary_en, test: area?.test ?? false };
+    summary: t.summary_en, description: t.description_en || t.summary_en, test: area?.test ?? false,
+    escalation: area?.escalation ?? null, channels: area?.channels ?? [], handoffText: handoff?.text ?? null, handoffUrl: handoff?.url ?? null,
+    officialTarget: !!area?.imc };
+}
+
+type HandoffInput = Parameters<typeof authorityMessage>[0];
+/** The ready-to-send WhatsApp message for the body, and the link that opens it on the citizen's phone. */
+function handoffFor(o: HandoffInput) {
+  const text = authorityMessage(o);
+  const wa = o.area.channels.find((c) => c.kind === "whatsapp");
+  return { text, url: waShare(text, wa?.value) };
 }
 
 export const OUTSIDE_REPLY = "📍 This location is outside India, so we can't route it to a municipal body. Please send the location of the problem.";
+
+/** Nagrik AI's own target outside Indore: 7 days. Not an official deadline (none is published that we can cite). */
+export const NAGRIK_TARGET_HOURS = 7 * 24;
 
 /** Department + target for a category in this place. IMC names and IMC's 24 h target only inside Indore (and the test area). */
 function routeFor(category: Category, area: Area | null): { department: string | null; slaHours: number | null } {
   const imc = ROUTING[category];
   if (!area || area.imc || area.test) return imc;
-  return { department: GENERIC_DEPARTMENT[category], slaHours: null };
+  const department = GENERIC_DEPARTMENT[category];
+  return { department, slaHours: department ? NAGRIK_TARGET_HOURS : null };
 }
 
 const areaPayload = (a: Area | null) =>
-  a ? { authority: a.authority, city: a.city, address: a.address, place: a.wardName, imc: a.imc } : {};
+  a ? { authority: a.authority, level: a.level, escalation: a.escalation, city: a.city, district: a.district, state: a.state,
+        address: a.address, place: a.wardName, imc: a.imc } : {};
 
 const fmtWhen = (d: Date | string | null) =>
   d ? new Date(d).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) : null;
 
 /** The filed-complaint message: who it went to, when, where, and by when. Same text on WhatsApp and the web chat. */
-export function receipt(o: { publicId: string; summary: string; category: string; area: Area; department: string | null; filedAt: Date | string; due: Date | string | null }): string {
+export function receipt(o: { publicId: string; summary: string; category: string; area: Area; department: string | null; filedAt: Date | string; due: Date | string | null;
+  lat: number; lng: number; hasPhoto: boolean }): string {
   const { area } = o;
+  const handoff = area.test ? null : handoffFor(o);
+  const phones = area.channels.filter((c) => c.kind === "phone").map((c) => `${c.label}: ${c.value}`);
+  const webs = area.channels.filter((c) => c.kind === "web" || c.kind === "app").slice(0, 2).map((c) => `${c.label}: ${c.value}`);
   const where = area.imc ? `Ward ${area.wardNo}, ${area.wardName}` : area.wardName;
   const due = fmtWhen(o.due);
   const lines = [
@@ -180,8 +205,13 @@ export function receipt(o: { publicId: string; summary: string; category: string
     o.department ? `🧰 Department: ${o.department}` : null,
     `📍 Where: ${[where, area.address].filter((x, i, a) => x && a.indexOf(x) === i).join(" · ") || "your pin"}`,
     `🕒 Filed: ${fmtWhen(o.filedAt)} (IST)`,
-    due ? `⏱ Fix by: ${due}${area.imc ? " (IMC's 24-hour target)" : ""}` : area.test ? null : "⏱ Fix by: this city hasn't published a target time",
+    due ? `⏱ Fix by: ${due}${area.imc ? " (IMC's 24-hour target)" : " (Nagrik AI's 7-day target; no official deadline published)"}` : null,
     o.category === "dead_animal" && area.imc ? "📞 IMC dead animal line: 0731-2535555" : null,
+    area.escalation ? `⬆️ If not fixed in time: ${area.escalation}` : null,
+    handoff ? `\n📲 *Send it to them from your WhatsApp* (the message is ready, with a link where they upload the fix photo):\n${handoff.url}` : null,
+    phones.length ? `☎️ ${phones.join(" · ")}` : null,
+    webs.length ? `🌐 ${webs.join(" · ")}` : null,
+    area.test ? null : `\n📸 Fixed? Send a photo of the same spot with the word *fixed* and I'll check it.`,
   ];
   return lines.filter((l) => l !== null).join("\n");
 }
@@ -224,7 +254,8 @@ export async function attachLocation(phone: string, lat: number, lng: number): P
   await db`insert into events (complaint_id, type, payload) values (${c.id}, 'location_added', ${db.json({ ward: area.wardNo, ...areaPayload(area) })})`;
   if (status === "needs_confirmation")
     return `🤔 Is this about *${String(c.category).replaceAll("_", " ")}*? Reply 1 = yes, 2 = no.`;
-  return receipt({ publicId: c.public_id, summary: c.summary_en, category: c.category, area, department: route.department, filedAt: row.updated_at, due: row.sla_due_at });
+  return receipt({ publicId: c.public_id, summary: c.summary_en, category: c.category, area, department: route.department, filedAt: row.updated_at, due: row.sla_due_at,
+    lat, lng, hasPhoto: await hasBeforePhoto(c.id) });
 }
 
 /** WhatsApp follow-up: citizen answered "1" (yes) or "2" (no) to "Is this about X?". */
@@ -240,5 +271,9 @@ export async function confirmCategory(phone: string, yes: boolean): Promise<stri
   if (!yes) return `Thanks. A person will check ${c.public_id} and send it to the right department.`;
   const area = c.lat != null ? await resolveArea(c.lat, c.lng) : null;
   if (!area) return `✅ Complaint ${c.public_id} filed → ${c.department}.`;
-  return receipt({ publicId: c.public_id, summary: c.summary_en, category: c.category, area, department: c.department, filedAt: now, due: c.sla_due_at });
+  return receipt({ publicId: c.public_id, summary: c.summary_en, category: c.category, area, department: c.department, filedAt: now, due: c.sla_due_at,
+    lat: c.lat, lng: c.lng, hasPhoto: await hasBeforePhoto(c.id) });
 }
+
+const hasBeforePhoto = async (id: string) =>
+  !!(await sql()`select 1 from media where complaint_id = ${id} and kind = 'before' and blurred_path is not null limit 1`).length;

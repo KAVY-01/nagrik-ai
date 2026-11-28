@@ -9,11 +9,14 @@ import { useBackToClose } from "@/lib/useBackToClose";
 import { useAppLock } from "@/lib/useAppLock";
 import { waLink } from "@/lib/whatsapp";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
+import { buildFixForm } from "@/lib/fixFormClient";
+import type { Channel } from "@/data/authorities";
 
 
 type Pin = { lat: number; lng: number; label?: string };
 type Outcome = { kind: string; reply: string; confirmToken?: string; publicId?: string; category?: string; department?: string | null; wardNo?: number | null; wardName?: string | null; slaDueAt?: string | null; error?: string;
-  authority?: string | null; address?: string | null; filedAt?: string; summary?: string; description?: string; test?: boolean; status?: string };
+  authority?: string | null; address?: string | null; filedAt?: string; summary?: string; description?: string; test?: boolean; status?: string;
+  escalation?: string | null; channels?: Channel[]; handoffUrl?: string | null; officialTarget?: boolean };
 type Understood = { kind: "smalltalk" | "emergency" | "not_civic" | "complaint"; reply: string; signed?: string; error?: string };
 type Msg = { id: number; at?: string } & (
   | { from: "bot"; type: "text"; text: string }
@@ -228,6 +231,29 @@ export default function TryChat() {
     botSay(r && r.ok
       ? fixed ? `Thank you! ${id} is now closed.` : `Thanks for telling us. ${id} is reopened and goes back to the department.`
       : "Sorry, I couldn't record that. Please try again.", 300);
+  };
+
+  // The citizen's own "it's fixed" photo: checked by the bot (AI before/after, time, reuse, place if the photo has GPS).
+  const afterPhoto = async (id: string, f?: File) => {
+    const token = readTokens()[id];
+    if (!f || !token || busy) return;
+    const blob = await shrinkImage(f);
+    push({ from: "me", type: "image", url: URL.createObjectURL(blob) });
+    setBusy(true);
+    const done = showTyping("Checking your after photo…");
+    try {
+      const fd = await buildFixForm(f); // EXIF + location from the original file
+      fd.set("photo", blob, "after.jpg");
+      fd.append("token", token);
+      const r = await fetch(`/api/complaints/${id}/citizen-fix`, { method: "POST", body: fd });
+      const d = await r.json();
+      if (!r.ok && !d.ok) throw new Error(d.error === "already_closed" ? `${id} is already closed. 🎉` : d.error ?? "failed");
+      done({ from: "bot", type: "text", text: d.fixed
+        ? `✅ Checked: ${id} looks fixed in your photo (${d.aiReason}). It's now *closed*. Thank you!`
+        : `🔍 ${id} is still open: ${(d.reasons ?? []).join(" ")}\nIf it really is fixed, send a clearer photo from the same spot.` });
+    } catch (e) {
+      done({ from: "bot", type: "text", text: e instanceof Error && /closed/.test(e.message) ? e.message : "Sorry, I couldn't check that photo. Please try again." });
+    } finally { setBusy(false); }
   };
 
   const sendText = (t = text) => {
@@ -476,7 +502,7 @@ export default function TryChat() {
             <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain">
               <div className="mx-auto w-full max-w-[760px] px-4 pb-8 pt-4 md:px-6">
                 <div className="flex flex-col gap-6">
-                  {msgs.map((m) => <Turn key={m.id} m={m} onFix={answerFix} />)}
+                  {msgs.map((m) => <Turn key={m.id} m={m} onFix={answerFix} onAfter={afterPhoto} />)}
                 </div>
               </div>
             </div>
@@ -527,7 +553,7 @@ export default function TryChat() {
 }
 
 /* One message. The citizen's in a soft grey rounded bubble on the right; the bot's as clean text on the left. */
-function Turn({ m, onFix }: { m: Msg; onFix: (id: string, fixed: boolean) => void }) {
+function Turn({ m, onFix, onAfter }: { m: Msg; onFix: (id: string, fixed: boolean) => void; onAfter: (id: string, f?: File) => void }) {
   const mine = m.from === "me";
   const row = `anim-rise flex ${mine ? "justify-end" : "justify-start gap-3"}`;
   const bubble = "max-w-[80%] rounded-[24px] bg-[#f4f4f4] px-5 py-2.5 text-[16px] leading-[1.55] text-[#0d0d0d]";
@@ -628,10 +654,38 @@ function Turn({ m, onFix }: { m: Msg; onFix: (id: string, fixed: boolean) => voi
               <Fact k={o.wardNo ? "Ward" : "Area"} v={o.wardNo ? `${o.wardNo} · ${o.wardName}` : o.wardName ?? "—"} />
               <Fact wide k="Where" v={o.address ?? "Your pin"} />
               <Fact k="Filed on" v={when(o.filedAt) ?? "—"} />
-              <Fact k="Fix by" v={due ?? (o.test ? "—" : "No published target")} />
+              <Fact k="Fix by" v={due ? `${due}${o.officialTarget ? "" : " (our 7-day target)"}` : "—"} />
+              {o.escalation && <Fact wide k="If not fixed in time" v={o.escalation} />}
             </dl>
+            {o.handoffUrl && (
+              <div className="mx-3 mb-3 rounded-[18px] border border-[#e5e5e5] p-4">
+                <p className="text-[14.5px] font-semibold">Send it to them from your WhatsApp</p>
+                <p className="mt-1 text-[13.5px] leading-snug text-[#5d5d5d]">The message is ready: problem, photo, map pin, deadline and a link where they upload the fix photo. Send it to your ward member, councillor, sarpanch or the office.</p>
+                <a href={o.handoffUrl} target="_blank" rel="noopener noreferrer"
+                  className="mt-3 flex h-11 items-center justify-center gap-2 rounded-full bg-[#25d366] text-[15px] font-medium text-[#0b3d1f] transition hover:bg-[#1fbe5b]">
+                  <WhatsAppIcon className="h-[18px] w-[18px]" /> Send on WhatsApp
+                </a>
+                {!!o.channels?.length && (
+                  <ul className="mt-3 grid gap-1.5 text-[13.5px]">
+                    {o.channels.filter((c) => c.kind !== "whatsapp").map((c) => (
+                      <li key={c.label} className="flex justify-between gap-3">
+                        <span className="text-[#5d5d5d]">{c.label}</span>
+                        <a className="shrink-0 font-medium underline underline-offset-2" target="_blank" rel="noopener noreferrer"
+                          href={c.kind === "phone" ? `tel:${c.value}` : c.value}>{c.kind === "phone" ? c.value : "Open"}</a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
             {o.description && o.description !== o.summary && (
               <p className="mx-5 -mt-1 mb-3 text-[13.5px] leading-snug text-[#5d5d5d]"><span className="font-medium text-[#3d3d3d]">What the AI saw:</span> {o.description}</p>
+            )}
+            {!o.test && o.publicId && (
+              <label className="mx-3 mb-2 flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-[#e5e5e5] text-[15px] font-medium transition hover:bg-[#f4f4f4]">
+                <CamIcon className="h-[18px] w-[18px]" /> Fixed? Send an after photo
+                <input type="file" accept="image/*" className="hidden" onChange={(e) => { onAfter(o.publicId!, e.target.files?.[0]); e.target.value = ""; }} />
+              </label>
             )}
             <MapLink id={o.publicId} card />
           </div>

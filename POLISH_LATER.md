@@ -40,3 +40,8 @@ Prototype first. These are known catches to fix in the polish pass (Sat 28). Add
 - [ ] Hyderabad TEST box still wins over GHMC routing; set `TEST_AREA=off` once real Hyderabad complaints should go to GHMC.
 - [ ] /map still opens on Indore; complaints in other cities are there but off-screen.
 - [ ] Web "Is this about X?" (low-confidence) can't be answered in the web chat (1/2 replies are WhatsApp-only).
+- [ ] The bot can't message officials itself: Meta only allows business-initiated messages with approved templates, and the test number only reaches verified testers. For now the citizen forwards from their own WhatsApp. Production: approved template + verified official numbers.
+- [ ] Fix links are bearer links: anyone the message is forwarded to can upload a fix photo. The fix check + citizen confirmation still guard closing.
+- [ ] Citizen after photos sent on WhatsApp have no GPS (WhatsApp strips it), so the place check is skipped for the citizen's own photo; AI "same place" + time + reuse still apply.
+- [ ] Nominatim usage policy: max 1 request/second. Fine for a demo; production needs our own geocoder or a paid one.
+- [ ] Rural detection uses OpenStreetMap tags (city/town/village); some places are tagged wrong (e.g. a small town tagged city).
