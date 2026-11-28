@@ -52,3 +52,4 @@ eval/photos/**/*.webp
 
 # design skill working files (screenshots)
 .taste-skill/inspect/
+.tmp/

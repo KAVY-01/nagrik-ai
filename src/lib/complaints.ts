@@ -4,6 +4,8 @@ import { findWard } from "./ward";
 import { looksLikeEmergency, EMERGENCY_REPLY } from "./emergency";
 import { sql, storage } from "./db";
 import { encryptPhone, hashToken, newToken } from "./secure";
+import { blurForPublic } from "./privacy";
+import { uploadBlurred } from "./blurstore";
 
 export const LOW_CONFIDENCE = 0.7;
 export const DUPLICATE_RADIUS_M = 50;
@@ -33,6 +35,8 @@ const EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "
 
 /** The whole pipeline. AI only fills the triage fields; every decision below is plain code. */
 export async function createComplaint(input: NewComplaint): Promise<Outcome> {
+  // Privacy blur runs alongside triage (same wait). Only the blurred copy is ever shown publicly.
+  const blurred = input.image ? blurForPublic(input.image).catch(() => null) : Promise.resolve(null);
   const db = sql();
 
   // 1. Emergency keyword pre-check (before spending an AI call)
@@ -116,7 +120,8 @@ export async function createComplaint(input: NewComplaint): Promise<Outcome> {
     const path = `${row.id}/${kind}-${randomUUID()}.${EXT[part.mimeType] ?? part.mimeType.split("/")[1] ?? "bin"}`;
     const { error } = await storage().upload(path, Buffer.from(part.data, "base64"), { contentType: part.mimeType });
     if (error) throw new Error(`storage upload failed: ${error.message}`);
-    await db`insert into media (complaint_id, kind, storage_path, mime) values (${row.id}, ${kind}, ${path}, ${part.mimeType})`;
+    const blurredPath = kind === "before" ? await uploadBlurred(row.id, await blurred) : null;
+    await db`insert into media (complaint_id, kind, storage_path, blurred_path, mime) values (${row.id}, ${kind}, ${path}, ${blurredPath}, ${part.mimeType})`;
   }
   await db`insert into events (complaint_id, type, payload) values (${row.id}, 'created', ${db.json({ channel: input.channel, status })})`;
   await logAi(row.id);

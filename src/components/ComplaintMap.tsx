@@ -272,6 +272,25 @@ export default function ComplaintMap() {
                 {selected.upvotes > 0 && <Badge tone="blue">{selected.upvotes + 1} people reported</Badge>}
               </div>
 
+              {(selected.has_photo || selected.has_after) && (
+                <div className={`mt-3 grid gap-2 ${selected.has_photo && selected.has_after ? "grid-cols-2" : "grid-cols-1"}`}>
+                  {selected.has_photo && (
+                    <figure className="overflow-hidden rounded-xl bg-sand-light">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={`/api/public/complaints/${selected.public_id}/photo`} alt={`Reported: ${selected.summary_en}`} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                      <figcaption className="px-2 py-1 text-[11px] text-muted">Reported · faces and plates blurred</figcaption>
+                    </figure>
+                  )}
+                  {selected.has_after && (
+                    <figure className="overflow-hidden rounded-xl bg-sand-light">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={`/api/public/complaints/${selected.public_id}/photo?kind=after`} alt="Officer's fix photo" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+                      <figcaption className="px-2 py-1 text-[11px] text-muted">After fix</figcaption>
+                    </figure>
+                  )}
+                </div>
+              )}
+
               <p className="mt-3 text-[15px] leading-snug">{selected.summary_en}</p>
               <p className="mt-1 text-[15px] leading-snug text-muted">{selected.summary_hi}</p>
 

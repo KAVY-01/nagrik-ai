@@ -1,5 +1,6 @@
 import { createComplaint } from "@/lib/complaints";
 import type { MediaPart } from "@/lib/triage";
+import { rateLimit } from "@/lib/ratelimit";
 
 export const maxDuration = 60;
 const MAX_BYTES = 8 * 1024 * 1024;
@@ -14,6 +15,8 @@ const num = (v: FormDataEntryValue | null) => (typeof v === "string" && v.trim()
 // POST multipart/form-data: text?, image?, audio?, lat?, lng?
 export async function POST(req: Request) {
   try {
+    const wait = await rateLimit(req, "web-file");
+    if (wait) return Response.json({ error: `Too many complaints from this connection. Please try again in ${Math.ceil(wait / 60)} min.` }, { status: 429, headers: { "Retry-After": String(wait) } });
     const form = await req.formData();
     const text = (form.get("text") as string | null)?.trim() || undefined;
     const image = await toPart(form.get("image"));

@@ -4,6 +4,8 @@ import { checkFix, type FixCheck } from "./fixcheck";
 import { decryptPhone, hashToken, sameHash } from "./secure";
 import { sendMetaButtons, sendMetaText } from "./meta";
 import type { MediaPart } from "./triage";
+import { blurForPublic } from "./privacy";
+import { uploadBlurred } from "./blurstore";
 
 export type OfficerComplaint = {
   id: string; public_id: string; category: string; summary_en: string; summary_hi: string; severity: string;
@@ -54,6 +56,7 @@ export async function submitFix(publicId: string, after: MediaPart, device: { la
   const [b] = await db`select storage_path from media where complaint_id = ${c.id} and kind = 'before' order by created_at limit 1`;
   const before = b ? await download(b.storage_path) : null;
 
+  const blurredP = blurForPublic(after).catch(() => null); // in parallel with the check
   const check = await checkFix({
     complaint: { lat: c.lat, lng: c.lng, createdAt: new Date(c.created_at), category: c.category, summary: c.summary_en },
     before, after, device, browserExif,
@@ -63,8 +66,9 @@ export async function submitFix(publicId: string, after: MediaPart, device: { la
   const path = `${c.id}/after-${randomUUID()}.${ext}`;
   const { error } = await storage().upload(path, Buffer.from(after.data, "base64"), { contentType: after.mimeType });
   if (error) throw new Error(`storage upload failed: ${error.message}`);
-  await db`insert into media (complaint_id, kind, storage_path, mime, exif_lat, exif_lng, exif_time)
-           values (${c.id}, 'after', ${path}, ${after.mimeType}, ${device?.lat ?? null}, ${device?.lng ?? null}, ${check.time.takenAt})`;
+  const blurredPath = await uploadBlurred(c.id, await blurredP);
+  await db`insert into media (complaint_id, kind, storage_path, blurred_path, mime, exif_lat, exif_lng, exif_time)
+           values (${c.id}, 'after', ${path}, ${blurredPath}, ${after.mimeType}, ${device?.lat ?? null}, ${device?.lng ?? null}, ${check.time.takenAt})`;
 
   const status = check.ok ? "resolved_pending" : "flagged";
   await db`update complaints set status = ${status}, fix_check = ${db.json(check as unknown as Parameters<typeof db.json>[0])},
@@ -105,8 +109,9 @@ export async function citizenStatus(publicId: string, token: string) {
   const db = sql();
   const [c] = await db`select id, status, citizen_token_hash, fix_check from complaints where public_id = ${publicId}`;
   if (!c || !c.citizen_token_hash || !sameHash(hashToken(token), c.citizen_token_hash)) return null;
-  const [a] = await db`select storage_path from media where complaint_id = ${c.id} and kind = 'after' order by created_at desc limit 1`;
-  return { status: c.status as string, fixCheck: c.fix_check as FixCheck | null, afterUrl: c.status === "resolved_pending" || c.status === "closed" ? await sign(a?.storage_path ?? null) : null };
+  const [a] = await db`select blurred_path from media where complaint_id = ${c.id} and kind = 'after' order by created_at desc limit 1`;
+  // Blurred copy only: the officer's photo may show passers-by. No blurred copy → no photo.
+  return { status: c.status as string, fixCheck: c.fix_check as FixCheck | null, afterUrl: c.status === "resolved_pending" || c.status === "closed" ? await sign(a?.blurred_path ?? null) : null };
 }
 
 export async function sendText(to: string, body: string) { return sendMetaText(to, body); }

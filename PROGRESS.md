@@ -23,10 +23,14 @@ Team: Kavy + Sid (team size: confirm on dashboard).
 - [x] First real WhatsApp complaint end to end (photo → AI → NGR-0005 pothole 0.95 → location → "outside IMC" correctly). Kavy's number is a Meta test recipient; Sid still to be added.
 - [x] Photo accuracy test: 24/35 (69%) on 35 Hyderabad photos; 16/17 (94%) on clear photos. Details in `eval/RESULTS.md`.
 - [x] Try-it page `/try`: photo (shrunk in browser), voice note (recorded as WAV), text, map pin or sample spots; shows the WhatsApp-style reply.
-- [ ] **Next: officer page + truth-check** (Fri plan)
-- [ ] Try-it web page `/try` (no blocker, can build any time)
 - [x] Officer page `/officer` + automatic fix check (place ≤50 m, time, AI before/after) + citizen yes/no (WhatsApp buttons or Try-it chat)
-- [ ] **Kavy: add `OFFICER_PASSCODE` in Vercel** (value in `.env.local`)
+- [x] `OFFICER_PASSCODE` + long-lived Meta token (expires 27 Jan 2027) in Vercel
+- [x] Privacy blur: faces + number plates on every public photo (map card, citizen's after photo); no blurred copy → no photo
+- [x] Web form rate limit: 6 per 10 min, 30 per day per IP
+- [x] README (architecture diagram, sourced problem, evidence), DEMO.md (3-minute script)
+- [ ] **Kavy: send "hi" to +1 555-174-0332** to confirm the bot replies with the new token
+- [ ] **Delete the 12 test complaints (NGR-0001…0012)** before real Indore data, once the team agrees
+- [ ] Kavy: switch Vercel `META_*` and `OFFICER_PASSCODE` to Sensitive
 - [ ] **Team: one real fix in Indore** (before + after photo of the same spot) to complete a genuine loop
 - [ ] Run the outside tests in `TESTING.md`
 - [ ] Book a TiE mentor · collect 30–50 real Indore photos into `eval/photos/<category>/` (needed by Thu)
@@ -81,3 +85,4 @@ Stack: Next.js on Vercel · Supabase (Mumbai) · Gemini Flash · Twilio WhatsApp
 - **Fri 27 Nov (premium UI)**: Whole site restyled in forest #1F3D2B + sand #E8DCC4 + marigold accent, Geist + Instrument Serif. New home page (was the Next.js template). Chat: forest bubbles, ticket-style result card, smooth animations, Back button closes sheets instead of leaving, chat survives Back/reload (sessionStorage), warning before leaving mid-complaint, no pull-to-refresh bounce. "See it on the live map" opens /map?focus=NGR-xxxx on that complaint. Map: calm sand-toned tiles (OSM + CSS filter; CARTO needs an API key now), palette applied. Tested at 375×812.
 - **Fri 27 Nov (design-taste redesign)**: Ran the design-taste-frontend skill. Direction "The well-kept board" (seed 2024835662), palette kept from brand (forest/sand + marigold), type League Spartan + Figtree. Idea: Indore's own complaint tickets and 85 wards become the tiles of the board; live thing = departure board of real complaints from the DB. Home rebuilt as a tile board with 5 credited Indore photos (Wikimedia Commons, CC BY-SA, greyscale). /try: laptop split with story tiles, tablet centred chat panel, location sheet becomes a dialog on wide screens. /map fits Indore into the area not covered by the panel. Inspector: home 0 FAIL (2 WARN defended: user's sand palette; no honest Indore video clip exists in open collections). /try's remaining 2 FAILs are app-screen rules (few pictures, no headline on phone) that don't fit a chat screen.
 - **Sat 28 Nov (credible-winner pass)**: Research in `research/RESEARCH.md`: Indore 311 is the official app (3.4★, 8.9K reviews, 10L+ downloads) with a **published 24 h SLA** and officer "resolved" photos; 189/280 reviews are 1–2★ (bugs 81, OTP/login 62, slow 28, ignored 26, photo 17, **marked resolved without fixing 15**). IMC announced a WhatsApp chatbot (Aug 2025; live status unconfirmed). Routing now uses IMC's department names + 24 h target; IMC has 22 zones but no published ward→zone list; IMC's charter page shows no timelines. Built officer queue + fix check + citizen confirm. Tested: unfixed photo at the spot → flagged; unrelated photo 2.4 km away → flagged; wrong passcode 401; wrong citizen token 403/404; confirm before fix 409; 'not fixed' reopens; 'yes' closes (status set directly on test complaint NGR-0011 to test the code path; no real passing photo exists yet). `TESTING.md` has 4 outside-tester protocols.
+- 28 Nov: Privacy blur (Gemini finds faces/plates, sharp pixelates; tested on Hyderabad photos, plates unreadable) wired into filing, fix upload, map card and citizen view. Per-IP rate limit on web form (migration 004). README rewritten for judges + DEMO.md.
