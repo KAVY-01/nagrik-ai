@@ -1,298 +1,251 @@
 import Link from "next/link";
 import Image from "next/image";
 import LiveBoard from "@/components/home/LiveBoard";
-import HeroTicket from "@/components/home/HeroTicket";
+import StatesDemo from "@/components/home/StatesDemo";
 import Reveal from "@/components/home/Reveal";
 import rajwada from "../../public/img/rajwada-indore-2.jpg";
 import khan from "../../public/img/polluted-khan-river.jpg";
-import chhatri from "../../public/img/krishnapura-chhatri-on-khan-riverbank.jpg";
-import bus from "../../public/img/indore-city-bus.jpg";
 import mgRoad from "../../public/img/m-g-road-from-foot-overbridge-in.jpg";
+import bus from "../../public/img/indore-city-bus.jpg";
 
-const TABS = [["Home", "/"], ["How it works", "#how"], ["Live map", "/map"], ["Research", "/research"]] as const;
+const NAV = [["How it works", "#how"], ["Live", "#live"], ["Map", "/map"], ["Research", "/research"]] as const;
 
-const FEATURES = [
-  ["WhatsApp, no app", "Nothing to install", "M7 4h10v16H7z M11 17h2"],
-  ["Hindi voice notes", "Or Hinglish, or text", "M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z M18 11a6 6 0 0 1-12 0 M12 17v3"],
-  ["85 wards mapped", "Right office, by code", "M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21Z"],
-  ["24-hour target", "IMC's own promise", "M12 7v5l3 2 M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"],
-  ["Fix is checked", "Before it closes", "M20 6 9 17l-5-5"],
+// Indore 311 Play Store reviews we read (280, 27 Nov 2026), grouped by keyword. See /research.
+const REVIEWS = [
+  ["App bugs and crashes", 81], ["Login and OTP trouble", 62], ["Slow resolution", 28], ["Complaint ignored", 26],
+  ["Photo upload fails", 17], ["Marked resolved, not fixed", 15], ["Wrong category or place", 13],
 ] as const;
+const MAX = 81;
 
-const PROBLEM = [
-  ["3.4★", "Indore 311, the city's official app, from 8,900 Google Play reviews.", "Google Play", "https://play.google.com/store/apps/details?id=com.everythingcivic.indore&hl=en_IN"],
-  ["189/280", "recent reviews we read were 1–2 stars: crashes, OTP trouble, slow fixes.", "Our review study", "/research"],
-  ["15", "of them say complaints were marked resolved without being fixed.", "Our review study", "/research"],
+const DEPARTMENTS = ["Health and Swachh Bharat Mission", "Public Works", "Electricity & Mechanical", "Water Works & Drainage", "Zonal Office"];
+
+const TESTED = [
+  ["34 of 37 clear photos", "sorted into the right problem type: 69 real photos from Indian cities, all 10 civic categories, labelled by us."],
+  ["2 of 2 fake fixes caught", "an unfixed garbage photo and one taken 2.4 km away were flagged, not closed."],
+  ["3.7 seconds", "from photo to filed ticket, including face and number-plate blurring. One local run."],
 ] as const;
-
-const BUILT = [
-  { title: "The WhatsApp bot", text: "Send a photo, a Hindi voice note or a message. AI reads it and files a ticket with the ward, department and deadline.", cta: "Try the bot", href: "/try", img: mgRoad, alt: "MG Road in Indore at night" },
-  { title: "The live public map", text: "Every complaint across Indore's 85 wards, with its status. Overdue ones turn red, so nothing hides.", cta: "Open the map", href: "/map", img: rajwada, alt: "Rajwada palace, Indore" },
-  { title: "The officer app", text: "Officers upload an after photo. It's checked for place, time, reuse and whether the problem is gone.", cta: "Open the officer view", href: "/officer", img: bus, alt: "An Indore city bus by the Krishnapura chhatris" },
+const SAFE = [
+  "Faces and number plates are blurred before any photo is public.",
+  "Phone numbers are stored hashed and encrypted, never shown.",
+  "Emergencies get “call 112” at once and are never filed.",
+  "Data is stored in India, built for the DPDP Act 2023.",
 ];
 
-const STEPS = [
-  ["Send it", "Photo, voice note or text on WhatsApp, plus your location. About 20 seconds."],
-  ["It's routed", "AI names the problem. Code finds the ward and IMC department, and sets the 24-hour target."],
-  ["It's tracked", "The complaint appears on the public map. Overdue ones are shown in red."],
-  ["It's checked", "The officer's after photo must pass four checks, then you confirm it's really fixed."],
-] as const;
-
-const CHECKS = [
-  ["Same place", "Taken within 50 metres of your complaint."],
-  ["Taken after", "Newer than your complaint, so old photos fail."],
-  ["Problem gone", "AI compares before and after. Reused photos are caught."],
-  ["Your answer", "You're asked: is it really fixed? Say no, and it reopens."],
-] as const;
-
-const RESULTS = [
-  ["34/37", "clear photos sorted right", "69 real photos from Indian cities, all 10 civic categories. Labelled by us; an outside labeller is next."],
-  ["2/2", "fake fixes caught", "An unfixed garbage photo and one taken 2.4 km away were flagged, not closed."],
-  ["3.7s", "photo to filed ticket", "Including AI reading, ward lookup and face and plate blurring. One local run."],
-] as const;
-
-const PRIVACY = [
-  "Faces and number plates blurred before any photo is public",
-  "Phone numbers hashed and encrypted, never shown",
-  "Emergencies get “call 112” right away",
-  "Data stored in India, built for the DPDP Act 2023",
-];
-
-const CREDITS = [
-  ["Rajwada, Indore", "Dusanesurbhi", "CC BY-SA 4.0", "https://commons.wikimedia.org/w/index.php?curid=55893354"],
-  ["Polluted Khan River", "Abhishek727 Abhishek Mishra", "CC BY-SA 3.0", "https://commons.wikimedia.org/w/index.php?curid=8741900"],
-  ["Krishnapura Chhatri on Khan Riverbank", "Abhishek727 Abhishek Mishra", "CC BY-SA 3.0", "https://commons.wikimedia.org/w/index.php?curid=8741920"],
-  ["Indore City Bus", "Abhishek727 Abhishek Mishra", "CC BY-SA 3.0", "https://commons.wikimedia.org/w/index.php?curid=8741963"],
-  ["M G Road from foot overbridge, Indore", "Prateek Karandikar", "CC BY-SA 4.0", "https://commons.wikimedia.org/w/index.php?curid=11921188"],
-];
-
-const wrap = "mx-auto max-w-[1240px] px-4 md:px-8";
-const Icon = ({ d, className = "h-5 w-5" }: { d: string; className?: string }) => (
-  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
-);
+const panel = "rounded-xl bg-[#222427]";
+const muted = "text-[#9c9ea3]";
 
 export default function Home() {
   return (
-    <main className="bg-sand-light text-ink">
+    <main className="room min-h-dvh">
       <Reveal />
 
-      {/* ---------- Hero: Indore in navy, the promise in light type ---------- */}
-      <section className="p-2 md:p-3">
-        <div className="relative isolate flex min-h-[calc(100svh-16px)] flex-col overflow-hidden rounded-[28px] bg-forest text-sand-light md:min-h-[calc(100svh-24px)]">
-          <Image src={rajwada} alt="" fill priority sizes="100vw" className="drift -z-20 object-cover object-[50%_30%] opacity-90 grayscale" />
-          <div className="absolute inset-0 -z-10 bg-forest/55 mix-blend-multiply" />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-forest via-forest/45 to-forest/10" />
+      {/* ---------- Hero + how it works: the photograph stays while the right side scrolls ---------- */}
+      <div className="relative lg:grid lg:grid-cols-[47%_53%]">
+        <div className="relative h-[58svh] p-3 lg:sticky lg:top-0 lg:h-svh lg:p-5 lg:pr-0">
+          <div className="relative h-full overflow-hidden rounded-xl bg-[#222427]">
+            <Image src={rajwada} alt="The carved facade of Rajwada palace in Indore" fill priority sizes="(min-width: 1024px) 47vw, 100vw" className="drift object-cover object-[50%_30%] opacity-80 grayscale" />
+          </div>
+        </div>
 
+        <div className="relative">
           {/* Nav */}
-          <nav className="flex items-center justify-between gap-3 p-4 md:p-6">
-            <Link href="/" className="flex items-center gap-2.5 text-[17px] font-medium">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-sand-light text-[14px] font-semibold text-forest">न</span>
-              Nagrik AI
-            </Link>
-            <div className="glass hidden items-center gap-1 rounded-full p-1 md:flex">
-              {TABS.map(([label, href], i) => (
-                <Link key={label} href={href} className={`rounded-full px-4 py-1.5 text-[14px] transition ${i === 0 ? "bg-sand-light text-forest" : "text-sand-light/85 hover:bg-sand-light/10"}`}>{label}</Link>
+          <nav className="absolute right-0 top-0 z-20 flex items-center gap-1 p-3 text-[15px] max-lg:fixed max-lg:left-0 max-lg:justify-between lg:gap-2 lg:p-5 lg:pr-8">
+            <Link href="/" className="rounded-full bg-[#18191b]/70 px-3 py-2 font-medium lg:hidden">nagrik</Link>
+            <div className="flex items-center gap-1 lg:gap-2">
+              {NAV.map(([label, href]) => (
+                <Link key={label} href={href} className="hidden rounded-full px-3 py-2 text-[#eff0f1]/90 transition hover:bg-[#2b2d31] lg:inline-flex">{label}</Link>
               ))}
-            </div>
-            <div className="flex items-center gap-2">
-              <Link href="/map" className="glass grid h-10 w-10 place-items-center rounded-full md:hidden" aria-label="Live map"><Icon d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21Z" /></Link>
-              <Link href="/try" className="rounded-full bg-sand-light px-4 py-2 text-[14px] font-medium text-forest transition hover:bg-ivory">Try the bot</Link>
+              <Link href="/try" className="press rounded-full bg-[#ff4a1f] px-4 py-2 font-medium text-[#18191b] hover:bg-[#ff6a45]">Try the bot</Link>
             </div>
           </nav>
 
-          {/* Live card */}
-          <div className="absolute right-6 top-24 hidden lg:block"><HeroTicket /></div>
+          {/* First screen, right half */}
+          <section className="relative flex min-h-[42svh] flex-col justify-between px-5 pb-10 pt-8 lg:h-svh lg:px-8 lg:pb-10 lg:pt-0">
+            <p className="text-[clamp(20px,1.2rem+0.6vw,26px)] leading-[1.35] lg:mt-[40svh] lg:max-w-[26ch] lg:self-center">
+              Report Indore&apos;s civic problems on WhatsApp. They stay open until the fix is proven.
+            </p>
+            <h1 className="wordmark pointer-events-none mt-10 text-[21vw] lg:absolute lg:bottom-10 lg:right-8 lg:mt-0 lg:text-[clamp(120px,12vw,200px)] lg:[margin-left:-10vw]">
+              nagrik
+            </h1>
+          </section>
 
-          {/* Headline */}
-          <div className="mt-auto px-5 pb-8 md:px-8 md:pb-10">
-            <h1 className="display max-w-[14ch] text-[clamp(48px,7.4vw,112px)]">Civic problems, fixed for real.</h1>
-            <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-              <p className="max-w-[46ch] text-[16px] leading-relaxed text-sand-light/80 md:text-[17px]">
-                Indore&apos;s citizens report on WhatsApp in Hindi or English. Nagrik AI sends it to the right office, and it only closes when the fix is proven.
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <Link href="/try" className="press inline-flex h-12 items-center gap-2 rounded-full bg-sand-light px-6 text-[15px] font-medium text-forest hover:bg-ivory">Report a problem <span aria-hidden>→</span></Link>
-                <Link href="/map" className="press inline-flex h-12 items-center rounded-full border border-sand-light/30 px-6 text-[15px] font-medium hover:bg-sand-light/10">See the live map</Link>
-              </div>
-            </div>
+          {/* How it works: call and response */}
+          <section id="how" className="scroll-mt-6 px-5 pb-32 pt-24 lg:px-8 lg:pt-40">
+            <h2 data-reveal className="text-[28px] leading-tight tracking-[-0.03em]">How it works</h2>
+            <p className={`mt-2 text-[15px] ${muted}`}>An example conversation, the same as on WhatsApp.</p>
 
-            {/* Feature strip */}
-            <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-sand-light/20 pt-6 sm:grid-cols-3 lg:grid-cols-5">
-              {FEATURES.map(([t, s, d]) => (
-                <div key={t} className="flex items-start gap-3">
-                  <Icon d={d} className="mt-0.5 h-5 w-5 shrink-0 text-sand-light/80" />
-                  <div><div className="text-[14px] font-medium">{t}</div><div className="text-[13px] text-sand-light/60">{s}</div></div>
+            <div className="mt-14 grid max-w-[560px] gap-[88px]">
+              <div data-reveal>
+                <p className="text-[20px] font-medium">First, send what you see.</p>
+                <div className={`${panel} mt-4 p-5`}>
+                  <div className="flex items-center justify-between gap-3 rounded-full bg-[#2b2d31] py-2 pl-4 pr-2 text-[16px]">
+                    <span>Rajwada ke paas 3 din se kachra pada hai, badbu aa rahi hai</span>
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#ff4a1f] text-[#18191b]" aria-hidden>
+                      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+                    </span>
+                  </div>
                 </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- The problem ---------- */}
-      <section id="problem" className={`${wrap} scroll-mt-6 py-24 md:py-32`}>
-        <div className="grid gap-12 lg:grid-cols-[1fr_1.15fr]">
-          <div data-reveal>
-            <p className="text-[14px] font-medium text-marigold-deep">The problem</p>
-            <h2 className="display mt-3 text-[clamp(36px,4.6vw,64px)]">Indore has a complaint app. People don&apos;t trust it.</h2>
-            <p className="mt-5 max-w-[46ch] text-[17px] leading-relaxed text-muted">The official 311 app promises a 24-hour fix. Reviews tell another story: login trouble, crashes, and complaints closed without any work done.</p>
-          </div>
-          <div className="grid gap-3">
-            {PROBLEM.map(([fig, what, src, href], i) => (
-              <div key={fig} data-reveal style={{ ["--d" as string]: `${i * 80}ms` }} className="flex flex-col gap-3 rounded-[22px] bg-ivory p-6 sm:flex-row sm:items-center sm:gap-8">
-                <div className="display w-[190px] shrink-0 text-[56px] text-forest">{fig}</div>
-                <div>
-                  <p className="text-[16.5px] leading-relaxed">{what}</p>
-                  <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="mt-2 inline-block text-[13.5px] text-muted underline underline-offset-4 hover:text-ink">Source: {src}</a>
+                <div data-ui className="ml-0 mt-6 rounded-xl bg-[#2b2d31] p-5 text-[16px] leading-relaxed sm:ml-14">
+                  Got it: <b className="font-medium">a garbage pile near Rajwada</b>, there for three days.<br />Please share the location so it reaches the right ward.
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      {/* ---------- What we built ---------- */}
-      <section className="bg-forest py-24 text-sand-light md:py-32">
-        <div className={wrap}>
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div data-reveal>
-              <p className="text-[14px] font-medium text-marigold">What we built</p>
-              <h2 className="display mt-3 max-w-[16ch] text-[clamp(36px,4.6vw,64px)]">Three parts, one loop. All live.</h2>
+              <div data-reveal>
+                <p className="text-[20px] font-medium">Then drop a pin.</p>
+                <div className={`${panel} mt-4 flex items-center gap-4 p-5`}>
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#2b2d31]">
+                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z" /></svg>
+                  </span>
+                  <div><div className="text-[16px] font-medium">Rajwada, Indore</div><div className={`text-[14px] tabular-nums ${muted}`}>22.7186, 75.8551</div></div>
+                </div>
+                <div data-ui className="ml-0 mt-6 rounded-xl bg-[#2b2d31] p-5 sm:ml-14">
+                  <div className="flex items-baseline justify-between gap-4">
+                    <span className="text-[24px] tracking-[-0.02em] tabular-nums">NGR-0021</span>
+                    <span className="rounded-full bg-[#3a3c41] px-3 py-1 text-[13px]">Open</span>
+                  </div>
+                  <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-[15px]">
+                    <div><dt className={muted}>Ward</dt><dd>58, Emli Bazaar</dd></div>
+                    <div><dt className={muted}>Sent to</dt><dd>Health (Swachh Bharat Mission)</dd></div>
+                    <div><dt className={muted}>Problem</dt><dd>Garbage pile</dd></div>
+                    <div><dt className={muted}>Fix by</dt><dd>Tomorrow, 3:15 pm</dd></div>
+                  </dl>
+                </div>
+              </div>
+
+              <div data-reveal>
+                <p className="text-[20px] font-medium">Last, the fix comes back to you.</p>
+                <div className={`${panel} mt-4 p-5 text-[16px]`}>The officer uploads an after photo from the spot.</div>
+                <div data-ui className="mt-6 rounded-xl bg-[#2b2d31] p-5 sm:ml-14 lg:w-[min(680px,calc(53vw-120px))]">
+                  <div className="grid gap-5 sm:grid-cols-[180px_1fr]">
+                    <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-[#222427] sm:aspect-auto">
+                      <Image src={khan} alt="Before: rubbish in the Khan river, Indore" fill sizes="180px" className="object-cover grayscale" />
+                      <span className="absolute bottom-2 left-2 rounded-full bg-[#18191b]/80 px-2.5 py-1 text-[13px]">Citizen&apos;s photo</span>
+                    </div>
+                    <div>
+                      <div className="text-[18px] font-medium">Fix check</div>
+                      <ul className="mt-3 grid gap-2.5 text-[15px]">
+                        {[["Same place", "12 m from the complaint"], ["Taken after", "the complaint was filed"], ["Problem gone", "AI compared before and after"], ["New photo", "not reused from another complaint"]].map(([a, b]) => (
+                          <li key={a} className="flex gap-3"><span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#12331f] text-[#6fdc8c]"><svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span><span><b className="font-medium">{a}</b> <span className={muted}>· {b}</span></span></li>
+                        ))}
+                      </ul>
+                      <p className="mt-4 text-[15px]">Then the citizen is asked: <b className="font-medium">is it really fixed?</b> A &ldquo;no&rdquo; reopens it.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <p className="max-w-[40ch] text-[16px] leading-relaxed text-sand-light/70">Open each one and try it. The officer view needs the demo passcode we share with judges.</p>
-          </div>
-          <div className="mt-14 grid gap-4 md:grid-cols-3">
-            {BUILT.map((b, i) => (
-              <Link key={b.title} href={b.href} data-reveal style={{ ["--d" as string]: `${i * 90}ms` }} className="group overflow-hidden rounded-[24px] bg-forest-soft transition hover:-translate-y-1">
-                <div className="relative aspect-[16/10] overflow-hidden">
-                  <Image src={b.img} alt={b.alt} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover grayscale transition duration-700 group-hover:scale-105" />
-                  <div className="absolute inset-0 bg-forest/40 mix-blend-multiply" />
-                </div>
-                <div className="p-6">
-                  <h3 className="text-[20px] font-medium">{b.title}</h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-sand-light/70">{b.text}</p>
-                  <span className="mt-5 inline-flex items-center gap-1.5 text-[15px] font-medium text-marigold">{b.cta} <span className="transition group-hover:translate-x-1">→</span></span>
-                </div>
-              </Link>
-            ))}
-          </div>
+          </section>
+        </div>
+      </div>
+
+      {/* ---------- One complaint, three states (live middle row) ---------- */}
+      <section className="px-5 py-32 lg:px-8 lg:py-44">
+        <div className="mx-auto max-w-[1240px]">
+          <h2 data-reveal className="text-[clamp(26px,1.3rem+1.2vw,32px)] tracking-[-0.03em] md:ml-[25%] md:pl-8">One complaint, three states</h2>
+          <p className={`mt-2 text-[15px] md:ml-[25%] md:pl-8 ${muted}`}>Answer the middle one yourself.</p>
+          <div data-reveal className="mt-16"><StatesDemo /></div>
         </div>
       </section>
 
-      {/* ---------- Live complaints ---------- */}
-      <section id="board" className={`${wrap} scroll-mt-6 py-24 md:py-32`}>
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div data-reveal>
-            <p className="text-[14px] font-medium text-marigold-deep">Live</p>
-            <h2 className="display mt-3 text-[clamp(36px,4.6vw,64px)]">Happening now in Indore</h2>
-          </div>
-          <Link href="/map" className="press inline-flex h-11 w-fit items-center rounded-full border border-forest/20 px-5 text-[15px] font-medium hover:bg-ivory">View all on the map →</Link>
+      {/* ---------- The problem: bars standing on the edge ---------- */}
+      <section className="relative flex min-h-[90svh] flex-col bg-[#eff0f1] text-[#18191b]">
+        <div className="px-5 pt-16 lg:px-8 lg:pt-20">
+          <div className="text-[clamp(88px,10vw,168px)] font-light leading-[0.85] tracking-[-0.05em] tabular-nums">189/280</div>
+          <h2 className="mt-4 max-w-[24ch] text-[28px] leading-tight tracking-[-0.03em]">Indore 311 reviews are 1 or 2 stars</h2>
+          <p className="mt-3 max-w-[54ch] text-[16px] leading-relaxed text-[#55585e]">
+            The city&apos;s official complaint app is rated 3.4 stars from 8,900 reviews. We read 280. The orange bar is the one we set out to fix.{" "}
+            <Link href="/research" className="text-[#18191b] underline underline-offset-4">See the research</Link>
+          </p>
         </div>
-        <div data-reveal className="mt-10"><LiveBoard /></div>
-      </section>
-
-      {/* ---------- How it works ---------- */}
-      <section id="how" className={`${wrap} scroll-mt-6 pb-24 md:pb-32`}>
-        <div data-reveal>
-          <p className="text-[14px] font-medium text-marigold-deep">How it works</p>
-          <h2 className="display mt-3 max-w-[18ch] text-[clamp(36px,4.6vw,64px)]">Twenty seconds for you. The rest is on us.</h2>
-        </div>
-        <ol className="mt-14 grid gap-3 md:grid-cols-4">
-          {STEPS.map(([t, d], i) => (
-            <li key={t} data-reveal style={{ ["--d" as string]: `${i * 80}ms` }} className="rounded-[22px] bg-ivory p-6">
-              <span className="display block text-[44px] text-marigold-deep">{i + 1}</span>
-              <h3 className="mt-6 text-[19px] font-medium">{t}</h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-muted">{d}</p>
-            </li>
+        <div data-ui className="mt-auto hidden h-[46vh] grid-cols-7 items-end gap-2 pt-10 md:grid">
+          {REVIEWS.map(([label, n]) => (
+            <div key={label} tabIndex={0} data-hot={label.startsWith("Marked") ? "" : undefined} className="bar relative bg-[#c9cbcf] outline-none" style={{ height: `${Math.max(8, (n / MAX) * 100)}%` }} aria-label={`${label}: ${n} reviews`}>
+              <span className={`absolute -top-9 left-3 text-[clamp(20px,2vw,30px)] tabular-nums ${label.startsWith("Marked") || n >= 62 ? "" : "tip"}`}>{n}</span>
+              <span className="absolute bottom-3 left-3 right-3 text-[14px] leading-snug">{label}</span>
+            </div>
           ))}
-        </ol>
+        </div>
+        <div data-ui className="mt-10 grid gap-4 px-5 pb-12 md:hidden">
+          {REVIEWS.map(([label, n]) => (
+            <div key={label}>
+              <div className="flex justify-between text-[15px]"><span>{label}</span><span className="tabular-nums">{n}</span></div>
+              <div className={`mt-1.5 h-3 ${label.startsWith("Marked") ? "bg-[#ff4a1f]" : "bg-[#c9cbcf]"}`} style={{ width: `${Math.max(6, (n / MAX) * 100)}%` }} />
+            </div>
+          ))}
+        </div>
       </section>
 
-      {/* ---------- The fix check ---------- */}
-      <section className="px-2 md:px-3">
-        <div className="grid overflow-hidden rounded-[28px] bg-forest text-sand-light lg:grid-cols-2">
-          <div className="relative min-h-[320px]">
-            <Image src={khan} alt="Rubbish floating in the Khan river below old chhatris in Indore" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover grayscale" />
-            <div className="absolute inset-0 bg-forest/45 mix-blend-multiply" />
+      {/* ---------- The live thing: real complaints ---------- */}
+      <section id="live" className="scroll-mt-6 px-5 py-32 lg:px-8 lg:py-44">
+        <div className="mx-auto grid max-w-[1240px] grid-cols-1 gap-10 lg:grid-cols-[1fr_1.6fr]">
+          <div data-reveal>
+            <h2 className="text-[clamp(26px,1.3rem+1.2vw,32px)] tracking-[-0.03em]">Open in Indore right now</h2>
+            <p className={`mt-3 max-w-[36ch] text-[17px] leading-relaxed ${muted}`}>Real complaints from the database, with their ward and status. Tap one for details.</p>
+            <Link href="/map" className="mt-6 inline-flex text-[16px] font-medium underline underline-offset-4 hover:text-[#ff4a1f]">Open the live map</Link>
+            <div className="relative mt-10 hidden aspect-[4/3] overflow-hidden rounded-xl bg-[#222427] lg:block">
+              <Image src={mgRoad} alt="MG Road in Indore at night under a line of streetlights" fill sizes="30vw" className="object-cover opacity-80 grayscale" />
+            </div>
           </div>
-          <div className="p-8 md:p-14">
-            <p className="text-[14px] font-medium text-marigold">What&apos;s new</p>
-            <h2 className="display mt-3 text-[clamp(34px,4vw,56px)]">It only closes when it&apos;s really fixed.</h2>
-            <p className="mt-4 max-w-[46ch] text-[16px] leading-relaxed text-sand-light/70">Every &ldquo;fixed&rdquo; photo from an officer is checked four ways before the citizen is even asked.</p>
-            <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-              {CHECKS.map(([t, d]) => (
-                <li key={t} className="rounded-[18px] bg-forest-soft p-5">
-                  <div className="flex items-center gap-2 text-[16px] font-medium"><Icon d="M20 6 9 17l-5-5" className="h-4 w-4 text-marigold" />{t}</div>
-                  <p className="mt-1.5 text-[14.5px] leading-relaxed text-sand-light/70">{d}</p>
-                </li>
-              ))}
+          <div data-reveal className="min-w-0" style={{ ["--d" as string]: "90ms" }}><LiveBoard /></div>
+        </div>
+      </section>
+
+      {/* ---------- Where it goes: one quiet row ---------- */}
+      <section className="px-5 py-[120px] lg:px-8">
+        <div className="mx-auto flex max-w-[1240px] flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <span className={`shrink-0 text-[18px] ${muted}`}>Sent straight to IMC&apos;s</span>
+          {DEPARTMENTS.map((d, i) => <span key={d} data-reveal style={{ ["--d" as string]: `${i * 70}ms` }} className="text-[clamp(18px,1.2vw,22px)]">{d}</span>)}
+        </div>
+      </section>
+
+      {/* ---------- Practical details ---------- */}
+      <section className="px-5 py-24 lg:px-8">
+        <div className="relative mx-auto mb-24 aspect-[21/9] max-w-[1240px] overflow-hidden rounded-xl bg-[#222427]">
+          <Image src={bus} alt="An Indore city bus passing the Krishnapura chhatris" fill sizes="(min-width: 1240px) 1240px, 100vw" className="object-cover opacity-80 grayscale" />
+        </div>
+        <div className="mx-auto grid max-w-[1240px] gap-16 md:grid-cols-2">
+          <div>
+            <h2 className="text-[28px] tracking-[-0.03em]">Tested so far</h2>
+            <ul className="mt-6 grid gap-5 text-[17px] leading-relaxed">
+              {TESTED.map(([a, b], i) => <li key={a} data-reveal style={{ ["--d" as string]: `${i * 70}ms` }}><span className="font-medium">{a}</span> <span className={muted}>{b}</span></li>)}
             </ul>
-            <p className="mt-6 text-[14.5px] text-sand-light/70">Fire, accident or someone in danger? The bot says <b className="text-sand-light">call 112</b> straight away.</p>
+            <p className={`mt-6 text-[15px] ${muted}`}>Our own tests. Tests anyone outside the team can run are next.</p>
+          </div>
+          <div>
+            <h2 className="text-[28px] tracking-[-0.03em]">Safe by design</h2>
+            <ul className="mt-6 grid gap-5 text-[17px] leading-relaxed">
+              {SAFE.map((t, i) => <li key={t} data-reveal style={{ ["--d" as string]: `${i * 70}ms` }}>{t}</li>)}
+            </ul>
+            <p className={`mt-6 text-[15px] ${muted}`}>The AI only reads the problem. Plain code decides the ward, the department and the deadline.</p>
           </div>
         </div>
       </section>
 
-      {/* ---------- Results ---------- */}
-      <section id="results" className={`${wrap} scroll-mt-6 py-24 md:py-32`}>
-        <div className="grid gap-12 lg:grid-cols-[1fr_2fr]">
-          <div data-reveal>
-            <p className="text-[14px] font-medium text-marigold-deep">Results so far</p>
-            <h2 className="display mt-3 text-[clamp(36px,4.6vw,64px)]">Tested, and honest about it.</h2>
-            <p className="mt-5 text-[16px] leading-relaxed text-muted">Our own tests so far. Tests anyone outside the team can run come next.</p>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {RESULTS.map(([fig, what, note], i) => (
-              <div key={fig} data-reveal style={{ ["--d" as string]: `${i * 80}ms` }} className="rounded-[22px] bg-ivory p-6">
-                <div className="display text-[56px] text-forest">{fig}</div>
-                <div className="mt-3 text-[16px] font-medium">{what}</div>
-                <p className="mt-2 text-[14px] leading-relaxed text-muted">{note}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="mt-16 flex flex-wrap gap-2">
-          {PRIVACY.map((t) => (
-            <span key={t} className="inline-flex items-center gap-2 rounded-full bg-ivory px-4 py-2.5 text-[14.5px]">
-              <Icon d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z" className="h-4 w-4 text-forest" />{t}
-            </span>
-          ))}
-        </div>
-      </section>
-
-      {/* ---------- Call to action ---------- */}
-      <section className="px-2 pb-2 md:px-3 md:pb-3">
-        <div className="relative isolate overflow-hidden rounded-[28px] bg-forest px-6 py-24 text-center text-sand-light md:py-32">
-          <Image src={chhatri} alt="" fill sizes="100vw" className="-z-20 object-cover grayscale" />
-          <div className="absolute inset-0 -z-10 bg-forest/75" />
-          <h2 className="display mx-auto max-w-[16ch] text-[clamp(40px,5.6vw,84px)]">Seen a problem? Send it.</h2>
-          <p className="mx-auto mt-5 max-w-[46ch] text-[17px] text-sand-light/75">Try it in your browser now, or message the bot on WhatsApp (test number during the pilot).</p>
-          <div className="mt-9 flex flex-wrap justify-center gap-3">
-            <Link href="/try" className="press inline-flex h-12 items-center gap-2 rounded-full bg-sand-light px-6 text-[15px] font-medium text-forest hover:bg-ivory">Try the bot <span aria-hidden>→</span></Link>
-            <a href="https://wa.me/15551740332" className="press inline-flex h-12 items-center rounded-full border border-sand-light/30 px-6 text-[15px] font-medium hover:bg-sand-light/10">WhatsApp +1 555 174 0332</a>
+      {/* ---------- Close: one sentence, one action ---------- */}
+      <section className="px-5 pb-[20svh] pt-[30svh] lg:px-8">
+        <div className="mx-auto max-w-[1240px]">
+          <p data-reveal className="max-w-[34ch] text-[22px] leading-snug">Seen something broken on your street? Send it now. It takes about twenty seconds.</p>
+          <div className="mt-6 flex flex-wrap items-center gap-6">
+            <Link href="/try" className="press inline-flex h-11 items-center rounded-full bg-[#ff4a1f] px-5 text-[16px] font-medium text-[#18191b] hover:bg-[#ff6a45]">Try the bot</Link>
+            <a href="https://wa.me/15551740332" className="text-[16px] underline underline-offset-4 hover:text-[#ff4a1f]">WhatsApp +1 555 174 0332 (test number)</a>
           </div>
         </div>
       </section>
 
-      {/* ---------- Footer ---------- */}
-      <footer className={`${wrap} py-10 text-[13.5px] text-muted`}>
-        <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-          <div className="max-w-[46ch]">
-            <div className="flex items-center gap-2 text-[16px] font-medium text-ink"><span className="grid h-7 w-7 place-items-center rounded-full bg-forest text-[12px] text-sand-light">न</span>Nagrik AI</div>
-            <p className="mt-3 leading-relaxed">A prototype for BUILD 2036 (TiE Global Summit). Not an official Indore Municipal Corporation service.</p>
-          </div>
-          <div className="flex flex-wrap gap-x-6 gap-y-2 font-medium text-ink">
-            <Link href="/try" className="hover:underline">Try the bot</Link>
-            <Link href="/map" className="hover:underline">Live map</Link>
-            <Link href="/research" className="hover:underline">Research</Link>
-            <Link href="/officer" className="hover:underline">Officer login</Link>
-          </div>
+      {/* ---------- Footer: a single quiet line ---------- */}
+      <footer className="px-5 pb-8 lg:px-8">
+        <div className={`mx-auto grid max-w-[1240px] gap-2 text-[14px] md:grid-cols-[1fr_auto_1fr] md:items-baseline ${muted}`}>
+          <span>Nagrik AI, a prototype for BUILD 2036</span>
+          <span className="flex flex-wrap gap-6 text-[#eff0f1]">
+            <Link href="/try" className="hover:text-[#ff4a1f]">Try</Link>
+            <Link href="/map" className="hover:text-[#ff4a1f]">Map</Link>
+            <Link href="/research" className="hover:text-[#ff4a1f]">Research</Link>
+            <Link href="/officer" className="hover:text-[#ff4a1f]">Officer</Link>
+          </span>
+          <span className="md:text-right">Not an official IMC service · 2026</span>
         </div>
-        <p className="mt-8 leading-relaxed">
-          Photos:{" "}
-          {CREDITS.map(([t, by, lic, page], i) => (
-            <span key={t}><a href={page} className="underline underline-offset-2">{t}</a> by {by}, {lic}{i < CREDITS.length - 1 ? "; " : ", via Wikimedia Commons, tinted. "}</span>
-          ))}
-          Wards: OpenCity (CC0). Map © OpenStreetMap contributors.
+        <p className={`mx-auto mt-4 max-w-[1240px] text-[13px] ${muted}`}>
+          Photos: <a href="https://commons.wikimedia.org/w/index.php?curid=55893354" className="underline underline-offset-2">Rajwada, Indore</a> by Dusanesurbhi, CC BY-SA 4.0; <a href="https://commons.wikimedia.org/w/index.php?curid=8741900" className="underline underline-offset-2">Polluted Khan River</a> and <a href="https://commons.wikimedia.org/w/index.php?curid=8741963" className="underline underline-offset-2">Indore City Bus</a> by Abhishek Mishra, CC BY-SA 3.0; <a href="https://commons.wikimedia.org/w/index.php?curid=11921188" className="underline underline-offset-2">M G Road from foot overbridge</a> by Prateek Karandikar, CC BY-SA 4.0; via Wikimedia Commons, in greyscale.
         </p>
       </footer>
     </main>

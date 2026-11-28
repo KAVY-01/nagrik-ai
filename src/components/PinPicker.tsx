@@ -20,7 +20,7 @@ export default function PinPicker({ value, onChange }: { value: { lat: number; l
     L.control.attribution({ prefix: false }).addAttribution(ATTRIBUTION).addTo(m);
     L.tileLayer(TILE_URL, TILE_OPTIONS).addTo(m);
     fetch("/api/public/wards").then((r) => r.json()).then((fc) =>
-      L.geoJSON(fc, { style: { color: "#14213d", weight: 1, opacity: 0.35, fillOpacity: 0.02, fillColor: "#14213d" } }).addTo(m).bringToBack(),
+      L.geoJSON(fc, { style: { color: "#18191b", weight: 1, opacity: 0.35, fillOpacity: 0.02, fillColor: "#18191b" } }).addTo(m).bringToBack(),
     ).catch(() => {});
     m.on("click", (e: L.LeafletMouseEvent) => cb.current({ lat: e.latlng.lat, lng: e.latlng.lng }));
     map.current = m;
@@ -32,7 +32,7 @@ export default function PinPicker({ value, onChange }: { value: { lat: number; l
     if (!m) return;
     pin.current?.remove();
     if (value) {
-      pin.current = L.circleMarker([value.lat, value.lng], { radius: 10, color: "#fbf9f4", weight: 3, fillColor: "#c0281b", fillOpacity: 1 }).addTo(m);
+      pin.current = L.circleMarker([value.lat, value.lng], { radius: 10, color: "#ffffff", weight: 3, fillColor: "#c0281b", fillOpacity: 1 }).addTo(m);
       if (!m.getBounds().contains([value.lat, value.lng])) m.setView([value.lat, value.lng], 15);
     }
   }, [value]);

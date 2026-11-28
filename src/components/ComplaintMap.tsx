@@ -121,7 +121,7 @@ export default function ComplaintMap() {
       .then((fc: FeatureCollection<MultiPolygon, WardProps>) => {
         const wl = L.geoJSON(fc, {
           // uses the map's canvas renderer (set via preferCanvas/renderer above)
-          style: { color: "#14213d", weight: 1, opacity: 0.35, fillOpacity: 0.02, fillColor: "#14213d" },
+          style: { color: "#18191b", weight: 1, opacity: 0.35, fillOpacity: 0.02, fillColor: "#18191b" },
           onEachFeature: (f, layer) => {
             if (!isMobile()) layer.bindTooltip(`Ward ${f.properties.ward_no} · ${f.properties.ward_name}`, { sticky: true, direction: "top" });
           },
@@ -200,7 +200,7 @@ export default function ComplaintMap() {
       L.circleMarker([c.lat, c.lng], {
         renderer: renderer.current!,
         radius: Math.min(8 + c.upvotes * 2, 18),
-        color: c.overdue ? "#c0281b" : "#fbf9f4",
+        color: c.overdue ? "#c0281b" : "#ffffff",
         weight: c.overdue ? 3 : 2,
         fillColor: color,
         fillOpacity: c.status === "closed" ? 0.35 : 0.95,
@@ -218,7 +218,7 @@ export default function ComplaintMap() {
     if (!layer) return;
     layer.clearLayers();
     if (selected) L.circleMarker([selected.lat, selected.lng], {
-      renderer: renderer.current!, radius: 22, color: "#14213d", weight: 2.5, fill: false, interactive: false,
+      renderer: renderer.current!, radius: 22, color: "#18191b", weight: 2.5, fill: false, interactive: false,
     }).addTo(layer);
   }, [selected]);
 
@@ -230,8 +230,8 @@ export default function ComplaintMap() {
         setLocating(false);
         const ll: L.LatLngTuple = [p.coords.latitude, p.coords.longitude];
         meLayer.current?.clearLayers();
-        L.circle(ll, { radius: p.coords.accuracy, color: "#14213d", weight: 0, fillOpacity: 0.12, interactive: false, renderer: renderer.current! }).addTo(meLayer.current!);
-        L.circleMarker(ll, { radius: 7, color: "#fff", weight: 3, fillColor: "#14213d", fillOpacity: 1, interactive: false, renderer: renderer.current! }).addTo(meLayer.current!);
+        L.circle(ll, { radius: p.coords.accuracy, color: "#18191b", weight: 0, fillOpacity: 0.12, interactive: false, renderer: renderer.current! }).addTo(meLayer.current!);
+        L.circleMarker(ll, { radius: 7, color: "#fff", weight: 3, fillColor: "#18191b", fillOpacity: 1, interactive: false, renderer: renderer.current! }).addTo(meLayer.current!);
         map.current?.flyTo(ll, 15, { duration: 0.6 });
       },
       () => { setLocating(false); setError("Couldn't get your location. Allow location access and try again."); },
