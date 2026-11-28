@@ -43,7 +43,7 @@ const SAMPLES = [
   "Big pothole near the bus stop, two bikes slipped today",
 ];
 const WELCOME =
-  "Namaste! I'm Nagrik AI for Indore.\nSend a *photo*, *voice note* or *message* about the problem, then share the *location*.\n\nफोटो, वॉइस नोट या मैसेज भेजें, फिर लोकेशन शेयर करें।";
+  "Namaste! I'm Nagrik AI for Indore.\nSend a *photo*, *voice note* or *message* about the problem, then share the *location*.\n\nनमस्ते! मैं इंदौर के लिए नागरिक AI हूँ।\nसमस्या की *फोटो*, *वॉइस नोट* या *मैसेज* भेजें, फिर *लोकेशन* शेयर करें।";
 
 const clock = () => new Date().toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
 const md = (s: string) => s.split(/(\*[^*]+\*)/g).map((p, i) => (p.startsWith("*") && p.endsWith("*") ? <b key={i} className="font-semibold">{p.slice(1, -1)}</b> : p));

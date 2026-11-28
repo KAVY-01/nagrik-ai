@@ -5,7 +5,7 @@ import type { MediaPart } from "./triage";
 // Shared WhatsApp conversation logic for every provider (Twilio, Meta). Providers only parse + send.
 
 export const HELP =
-  "🙏 Namaste! This is Nagrik AI for Indore.\nSend a *photo* or *voice note* of the problem (garbage, pothole, streetlight, drain, water leak…) and share your *location* 📍.\n\nफोटो या वॉइस नोट भेजें और लोकेशन 📍 शेयर करें।";
+  "Namaste! This is Nagrik AI for Indore.\nSend a *photo* or *voice note* of the problem (garbage, pothole, streetlight, drain, water leak…) and share your *location* 📍.\n\nनमस्ते! यह इंदौर के लिए नागरिक AI है।\nसमस्या की *फोटो* या *वॉइस नोट* भेजें (कचरा, गड्ढा, स्ट्रीटलाइट, नाली, पानी का रिसाव…) और अपनी *लोकेशन* 📍 शेयर करें।";
 
 export type Incoming = {
   phone: string;                 // normalised "+91…" so the same person hashes the same on any provider
