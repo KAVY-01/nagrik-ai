@@ -60,6 +60,8 @@ export async function createComplaint(input: NewComplaint): Promise<Outcome> {
   const t0 = Date.now();
   const kinds = [input.text && "text", input.image && "image", input.audio && "audio"].filter(Boolean) as string[];
   let t = verifyTriage(input.signedTriage, input);
+  // Web chat: the citizen already saw "This looks like X" (and could correct it) before sharing the place.
+  const shownToCitizen = !!t;
   try {
     t ??= await triage(input);
   } catch (e) {
@@ -118,7 +120,7 @@ export async function createComplaint(input: NewComplaint): Promise<Outcome> {
   const confirmToken = input.channel === "web" ? newToken() : undefined;
 
   // 5. Status: decided by rules, not by the AI
-  const status = !hasLoc ? "awaiting_location" : t.confidence < LOW_CONFIDENCE ? "needs_confirmation" : "open";
+  const status = !hasLoc ? "awaiting_location" : t.confidence < LOW_CONFIDENCE && !shownToCitizen ? "needs_confirmation" : "open";
 
   const [row] = await db`
     insert into complaints (category, confidence, severity, summary_en, summary_hi, transcript, location_hint,

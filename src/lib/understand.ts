@@ -80,7 +80,7 @@ export async function understand(input: Input): Promise<Understood> {
     category: t.category,
     summary: t.summary_en,
     description: t.description_en || t.summary_en,
-    reply: `${seen(t, !!input.image)}\n\nThis looks like: *${info?.label ?? t.category.replaceAll("_", " ")}*${info ? ` (${info.hi})` : ""}.${urgent ? `\n${URGENT_NOTE}` : ""}\nNow tell me *where* it is.`,
+    reply: `${seen(t, !!input.image)}\n\nThis looks like: *${info?.label ?? t.category.replaceAll("_", " ")}*${info ? ` (${info.hi})` : ""}.${t.confidence < 0.7 ? "\nI'm not fully sure about the type. If it's wrong, send one more line saying what the problem is." : ""}${urgent ? `\n${URGENT_NOTE}` : ""}\nNow tell me *where* it is.`,
     signed: signTriage(t, input),
   };
 }

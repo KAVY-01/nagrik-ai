@@ -1,48 +1,52 @@
 # Polish later (after the prototype works)
 
-Prototype first. These are known catches to fix in the polish pass (Sat 28). Add to this list, don't fix now unless blocking.
+Known weak spots. The prototype works end to end; these are what to fix next, most urgent first.
+Add to this list rather than fixing mid-build unless it blocks. Tidied 28 Nov night (Sid): stale items ticked, duplicates merged.
 
-- [ ] **AI speed + free quota**: 3.8/3.7-flash gave 503 (overloaded) then 429 (free quota used up). Switched primary to 3.5-flash (16–34 s per complaint, still slow for WhatsApp). One complaint failed when all 3 models failed. Before demo: billing/Cloud trial, re-measure, consider a faster Lite model.
-- [ ] **Real accuracy number**: current 7/7 is easy hand-written cases + 2 synthetic voices. Need real Indore photos + real voice notes.
+## 🔴 Before submitting (Sun 29 Nov) — only Kavy/Sid can do these
+- [ ] **Privacy: Gemini free tier.** Google's terms for unpaid Gemini API use: inputs may be used "to provide, improve, and develop Google products", "human reviewers may read, annotate, and process your API input and output", and "Do not submit sensitive, confidential, or personal information to the Unpaid Services" ([Gemini API terms](https://ai.google.dev/gemini-api/terms), read 28 Nov). Citizen photos (faces, plates) go to Gemini *before* blurring. → Turn on billing (paid tier) before real citizen photos, and say so honestly in the pitch.
+- [ ] **WhatsApp token**: Vercel `META_WA_TOKEN` is the expired short-lived one → paste the 60-day token from `.env.local`, Redeploy, send "hi". (See HANDOFF.md.)
+- [ ] **Vercel security**: set up 2FA (the account holds all keys); re-save `META_WA_TOKEN`, `META_APP_SECRET`, `META_VERIFY_TOKEN`, `OFFICER_PASSCODE` as Sensitive (Vercel flags them "Needs Attention"); add `CRON_SECRET` for the daily overdue job.
+- [ ] **Delete test complaints NGR-0001 … NGR-0024** (all are team tests, incl. NGR-0020 flagged by a fake-fix test, NGR-0024 in the test area) — only once the team agrees.
+- [ ] **Real phone check**: map (locate-me needs HTTPS), sheet swipe, mic recording, WhatsApp "Send location" button (falls back to text if Meta rejects it), Android "Share → Nagrik AI".
+- [ ] **Free quota on demo day**: check Gemini quota in AI Studio; 503/429s happened before (one complaint failed when all 3 models failed). Billing (above) fixes both.
+
+## 🟠 Before the finale (14–15 Dec)
+- [ ] **Bot can't message officials itself**: Meta only allows business-initiated messages with approved templates, and the test number only reaches verified testers. Today the citizen forwards from their own WhatsApp. → Approved utility templates (also needed for "Is it fixed?" after 24 h and the overdue reminder) + a real business number.
+- [ ] **Verified official contacts**: `src/data/authorities.ts` → `VERIFIED_WHATSAPP` is empty. Add ward offices / councils / panchayats one by one, each with a source.
+- [ ] **Meta permanent token**: create a System User token (Business Settings → System users) with whatsapp_business_messaging + whatsapp_business_management; the 60-day token ends 27 Jan 2027.
+- [ ] **Meta government/political use rules**: read WhatsApp Business "government and political use restrictions" before any real launch with IMC.
+- [ ] **Real accuracy number**: eval is on photos we labelled ourselves (34/37 clear, 51/69 overall). Get an outside labeller (photo-sorting page) and real Indore photos + real voice notes. No photos yet for water leak, toilet, dead animal, dustbin, garbage van.
+- [ ] **Prompt tuning** (eval/RESULTS.md): pothole vs drain/manhole and rubble vs garbage confusions; wrong answers still had 0.75–0.95 confidence. (Web chat now shows the type before filing and lets the citizen correct it; WhatsApp still asks "1/2" only below 0.7.)
 - [ ] **Ward check**: verify Rajwada→58, Vijay Nagar sq→29, Palasia sq→47 against the official IMC ward map.
-- [ ] **Zones**: ward→zone list for IMC needs a source. Not in ward data.
-- [x] ~~SLA placeholders~~ → IMC's published 24 h 311 SLA (smartcityindore.org/311-app).
-- [ ] **Free-tier limits / demo day**: check quota in AI Studio; add billing or Cloud trial before demo.
-- [ ] **Privacy**: check Google's terms on whether free-tier inputs are used to improve its products before sending real citizen photos.
-- [ ] **Media test**: only a voice note has been stored so far; no real photo through the full pipeline yet.
-- [ ] **Map on a real phone**: tested in a 375×812 emulator only; check on a real phone over HTTPS (needed for locate-me) after deploy. Swipe on the sheet handle not tested with a real finger.
-- [ ] **Twilio trial limits (big for the demo)**: sandbox number +1 737 221 2163, code `join twilio-trial`; only **100 free messages** and only **one verified recipient active at a time**. Judges can't text the bot themselves → the web Try-it page is how they test. For the finale: upgrade Twilio or move to Meta Cloud API.
-- [ ] **Meta permanent token**: the dashboard's temporary token expires quickly (Meta docs). Before demo, create a System User token (Business Settings → System users) with whatsapp_business_messaging + whatsapp_business_management.
-- [ ] **Meta Graph API version**: set to v23.0 (from Meta's own get-started sample); docs also mention v26.0. Confirm/bump via `META_GRAPH_VERSION`.
-- [ ] **Meta government/political use rules**: WhatsApp Business terms link "government and political use restrictions". Read before any real launch with IMC.
-- [ ] **Vercel 2FA**: Vercel prompted to set up an authenticator app; do it (the account holds all keys).
-- [ ] **Vercel: META_WA_TOKEN / META_APP_SECRET / META_VERIFY_TOKEN were saved as "Config" (readable), not "Secret"**. Re-add them as Secret type (Vercel flags them "Needs Attention").
-- [ ] **Lite vs Flash accuracy**: switched to gemini-3.5-flash-lite (Flash models gave 503 overload; Lite answers in 2–5 s). Both Lite models 7/7 on starter cases; compare on the real photo eval.
-- [ ] **Prompt tuning from photo eval** (eval/RESULTS.md): pothole vs drain/manhole and rubble vs garbage confusions; wrong answers still had 0.75–0.95 confidence, so consider always asking the citizen to confirm the category (one tap) instead of relying on the 0.7 threshold. Re-run `npm run eval -- photo` after changes.
-- [ ] **More eval categories**: no photos yet for water leak, toilet, dead animal, dustbin, garbage van.
-- [x] **Abuse protection on /api/complaints** (done 28 Nov: 6/10 min, 30/day per IP) (public, calls Gemini): add a simple rate limit per IP and mark /try entries as demo (`channel=web`) so they can be filtered or cleared.
-- [ ] **Test data cleanup**: NGR-0001…0007 are test complaints; delete before seeding real demo data.
-- [ ] **Remove "Coming next" tags** on step 03 (home + /try) once the officer page + fix-check is built.
-- [ ] **OSM tile usage**: fine for a demo; for real traffic use a tile provider with a key (CARTO now needs one).
-- [ ] **Photo licences**: home uses 5 CC BY-SA photos from Wikimedia Commons, credited in the footer (shown greyscale via CSS, files unaltered). Keep credits if images change.
-- [ ] **Home page copy to confirm**: department-to-category mapping and "12 hours to 7 days" target (placeholders until IMC SLAs are sourced).
-- [ ] **WhatsApp "Is it fixed?" after 24 h**: Meta only allows free-form messages within 24 h of the citizen's last message. Production needs an approved utility template for the fix question.
-- [ ] **Officer auth**: one shared demo passcode (`OFFICER_PASSCODE`). Real deployment: per-officer IMC logins.
-- [ ] **Clean test data before the demo**: NGR-0001…0011 (NGR-0001 is flagged and NGR-0011 closed by tests).
-- [ ] **Sid's GitHub**: own account for commit credit (currently shared KAVY-01 login).
-- [ ] Blur is AI-detected: a missed face/plate would show. Spot-check public photos before the demo; consider a stricter fallback (blur whole lower third if a vehicle is detected but no plate).
-- [ ] Blur runs even for complaints that end as emergency/duplicate (one wasted AI call); fine at demo scale.
-- [x] (done 28 Nov; heavy crops still pass) **Duplicate "after" photo check:** an officer could reuse one after photo for several complaints (seen on Smart City Indore's own before/after page: one photo used for two streets). Store a perceptual hash of every after photo; flag if it matches an earlier one. See `eval/FIXCHECK-INDORE.md`.
-- [ ] AI `same_place` is unreliable alone (accepted a different street); keep GPS as the deciding place check and tell supervisors the AI place answer is advisory.
-- [ ] Photos with no EXIF time fall back to upload time, so an old photo (e.g. from 2020) passes the time check. Consider requiring the in-app camera for officers, or flag "no photo time" as a warning.
-- [ ] WhatsApp "Send location" button (interactive location_request_message) not yet seen on a real phone; falls back to plain text if Meta rejects it.
-- [ ] Complaints outside Indore have no officer/department login and no published target time; the receipt says "routed to", not "delivered to". Real delivery needs each city's system (IMC 311 etc.).
-- [ ] Hyderabad TEST box still wins over GHMC routing; set `TEST_AREA=off` once real Hyderabad complaints should go to GHMC.
-- [ ] /map still opens on Indore; complaints in other cities are there but off-screen.
-- [ ] Web "Is this about X?" (low-confidence) can't be answered in the web chat (1/2 replies are WhatsApp-only).
-- [ ] The bot can't message officials itself: Meta only allows business-initiated messages with approved templates, and the test number only reaches verified testers. For now the citizen forwards from their own WhatsApp. Production: approved template + verified official numbers.
+- [ ] **City → body names** in `src/lib/place.ts`: check each against the body's own website.
+- [ ] **Officer auth**: one shared passcode (`OFFICER_PASSCODE`). Real deployment: per-officer logins per body.
+- [ ] **Sid's GitHub credit**: commits are authored KAVY-01 (Vercel Hobby blocks other authors).
+
+## 🟡 Known limits of the fix check
+- [ ] AI `same_place` is unreliable alone (accepted a different street) → GPS stays the deciding place check; tell supervisors the AI place answer is advisory.
+- [ ] Photos with no EXIF time fall back to upload time, so an old photo passes the time check. → Require the in-app camera for officers, or flag "no photo time".
+- [ ] Heavy crops can beat the reused-photo fingerprint check.
+- [ ] Citizen after photos sent on WhatsApp have no GPS (WhatsApp strips it), so the place check is skipped for the citizen's own photo; AI before/after + time + reuse still apply.
 - [ ] Fix links are bearer links: anyone the message is forwarded to can upload a fix photo. The fix check + citizen confirmation still guard closing.
-- [ ] Citizen after photos sent on WhatsApp have no GPS (WhatsApp strips it), so the place check is skipped for the citizen's own photo; AI "same place" + time + reuse still apply.
-- [ ] Nominatim usage policy: max 1 request/second. Fine for a demo; production needs our own geocoder or a paid one.
-- [ ] Rural detection uses OpenStreetMap tags (city/town/village); some places are tagged wrong (e.g. a small town tagged city).
-- [ ] Overdue WhatsApp reminder is free-form text: Meta delivers it only within 24 h of the citizen's last message. Needs an approved utility template for production.
+- [ ] Blur is AI-detected: a missed face/plate would show. Spot-check public photos; consider blurring the lower third when a vehicle is seen but no plate.
+
+## 🟢 Scale and data sources
+- [ ] Outside Indore there is no department login and no published deadline; the receipt says "routed to", not "delivered to", and the 7-day / 4-hour targets are Nagrik AI's own.
+- [ ] Rural detection uses OpenStreetMap tags (city/town/village); some places are tagged wrong.
+- [ ] Nominatim policy: max 1 request/second; OSM tiles: fine for a demo. Production needs a geocoder and tile provider with a key.
+- [ ] IMC zones: ward→zone list needs a source (not in the ward data).
+- [ ] Hyderabad TEST box wins over GHMC routing; set `TEST_AREA=off` once real Hyderabad complaints should go to GHMC.
+- [ ] Meta Graph API version is v23.0 (`META_GRAPH_VERSION`); confirm/bump.
+- [ ] Blur runs even for complaints that end as emergency/duplicate (one wasted AI call); fine at demo scale.
+- [ ] Photo licences: home uses CC BY-SA photos from Wikimedia Commons, credited in the footer. Keep credits if images change.
+
+## ✅ Done
+- [x] SLA placeholders → IMC's published 24 h 311 SLA (smartcityindore.org/311-app).
+- [x] Rate limit on web filing (6 per 10 min, 30/day per IP) and on chat reading.
+- [x] Reused "after" photo check (perceptual hash), see eval/FIXCHECK-INDORE.md.
+- [x] Twilio sandbox limits → no longer relevant: the bot runs on Meta's WhatsApp Cloud API (Twilio kept as backup).
+- [x] "Coming next" tags removed; "12 hours to 7 days" copy replaced by sourced/labelled targets.
+- [x] Map opened only on Indore → India-wide with an "All India" button (28 Nov).
+- [x] Web "Is this about X?" dead end → web citizens see the type before sharing the place and can correct it; WhatsApp keeps 1/2 (28 Nov).
+- [x] Real photo through the AI on the live site (Khan river photo described and sorted, 28 Nov).
