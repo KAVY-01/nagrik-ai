@@ -7,7 +7,9 @@ import { CATEGORY_INFO } from "@/lib/categories";
 import type { OfficerComplaint } from "@/lib/fixloop";
 import type { FixCheck } from "@/lib/fixcheck";
 
-const DEPTS = ["all", "Health (Swachh Bharat Mission)", "Health", "Swachh Bharat Mission (CT/PT)", "PWD", "Electricity & Mechanical", "Water Works & Drainage", "Zonal Office"];
+const DEPTS = ["all", "Health (Swachh Bharat Mission)", "Health", "Swachh Bharat Mission (CT/PT)", "PWD", "Electricity & Mechanical", "Water Works & Drainage", "Zonal Office",
+  // outside Indore (plain department types)
+  "Solid waste / sanitation", "Public health / sanitation", "Sanitation (public toilets)", "Roads / public works", "Street lighting / electrical", "Water supply & sewerage", "Ward / zonal office"];
 const TABS = [["open", "To fix"], ["flagged", "Flagged"], ["done", "Fixed"]] as const;
 const PASS_KEY = "nagrik-officer-pass";
 const MAX_DIRECT = 4 * 1024 * 1024; // Vercel's request limit is ~4.5 MB
@@ -23,6 +25,7 @@ export default function OfficerConsole() {
   const [pass, setPass] = useState<string | null>(() => { try { return sessionStorage.getItem(PASS_KEY); } catch { return null; } });
   const [passInput, setPassInput] = useState("");
   const [dept, setDept] = useState("all");
+  const [auth, setAuth] = useState("all");
   const [tab, setTab] = useState<(typeof TABS)[number][0]>("open");
   const [rows, setRows] = useState<OfficerComplaint[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -46,6 +49,9 @@ export default function OfficerConsole() {
   const load = useCallback(() => setReload((n) => n + 1), []);
 
   const selected = useMemo(() => rows?.find((r) => r.public_id === sel) ?? null, [rows, sel]);
+  // Which body the complaint went to (IMC, a town council, a gram panchayat...). Filtered here, in the browser.
+  const authorities = useMemo(() => [...new Set((rows ?? []).map((r) => r.authority ?? "Unknown"))].sort(), [rows]);
+  const shown = useMemo(() => auth === "all" ? rows : rows?.filter((r) => (r.authority ?? "Unknown") === auth) ?? null, [rows, auth]);
 
   if (!pass) {
     return (
@@ -80,13 +86,17 @@ export default function OfficerConsole() {
         <select value={dept} onChange={(e) => { setDept(e.target.value); setSel(null); }} className="mt-2 h-11 w-full bg-ivory px-3 text-[16px] text-ink outline-none">
           {DEPTS.map((d) => <option key={d} value={d}>{d === "all" ? "All departments" : d}</option>)}
         </select>
+        <select value={auth} onChange={(e) => { setAuth(e.target.value); setSel(null); }} aria-label="Authority" className="mt-2 h-11 w-full bg-ivory px-3 text-[16px] text-ink outline-none">
+          <option value="all">All authorities (IMC, councils, gram panchayats…)</option>
+          {[...new Set([...authorities, ...(auth !== "all" ? [auth] : [])])].map((a) => <option key={a} value={a}>{a}</option>)}
+        </select>
       </div>
 
       <div className="grid gap-2 px-2 pb-6 lg:grid-cols-[minmax(0,420px)_1fr]">
         <ul className={`flex flex-col gap-2 ${selected ? "hidden lg:flex" : ""}`}>
-          {rows === null && <li className="bg-ivory p-5 text-[16px] text-muted">Loading…</li>}
-          {rows?.length === 0 && <li className="bg-ivory p-5 text-[16px] text-muted">Nothing here. {tab === "open" ? "All caught up." : ""}</li>}
-          {rows?.map((c) => {
+          {shown === null && <li className="bg-ivory p-5 text-[16px] text-muted">Loading…</li>}
+          {shown?.length === 0 && <li className="bg-ivory p-5 text-[16px] text-muted">Nothing here. {tab === "open" ? "All caught up." : ""}</li>}
+          {shown?.map((c) => {
             const info = CATEGORY_INFO[c.category]; const d = due(c.sla_due_at);
             return (
               <li key={c.public_id}>
@@ -171,6 +181,7 @@ function Detail({ c, pass, onBack, onDone }: { c: OfficerComplaint; pass: string
       <p className="text-[16px] text-muted">{c.summary_hi}</p>
       <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-[15px] md:grid-cols-4">
         <div><dt className="text-muted">Ward</dt><dd className="font-semibold">{c.is_test ? <span className="text-alert">{c.ward_name}</span> : <>{c.ward_no}{c.ward_name ? ` · ${c.ward_name}` : ""}</>}</dd></div>
+        <div><dt className="text-muted">Authority</dt><dd className="font-semibold">{c.authority ?? "—"}</dd></div>
         <div><dt className="text-muted">Department</dt><dd className="font-semibold">{c.department}</dd></div>
         <div><dt className="text-muted">Reported</dt><dd className="font-semibold">{fmt(c.created_at)}</dd></div>
         <div><dt className="text-muted">Fix by</dt><dd className="font-semibold">{fmt(c.sla_due_at)}</dd></div>

@@ -91,7 +91,8 @@ export default function Home() {
                   </div>
                 </div>
                 <div data-ui className="ml-0 mt-6 rounded-xl bg-[#2b2d31] p-5 text-[16px] leading-relaxed sm:ml-14">
-                  Got it: <b className="font-medium">a garbage pile near Rajwada</b>, there for three days.<br />Please share the location so it reaches the right ward.
+                  I understood: <b className="font-medium">garbage has been lying near Rajwada for three days</b> and it smells.<br />This looks like a <b className="font-medium">garbage pile</b>. Now tell me where it is.
+                  <p className={`mt-3 text-[14px] ${muted}`}>A photo works too: the bot says what it sees in it. A selfie or &ldquo;hi&rdquo; is never filed.</p>
                 </div>
               </div>
 
@@ -109,17 +110,22 @@ export default function Home() {
                     <span className="rounded-full bg-[#3a3c41] px-3 py-1 text-[13px]">Open</span>
                   </div>
                   <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-[15px]">
+                    <div className="col-span-2"><dt className={muted}>Routed to</dt><dd>Indore Municipal Corporation · Health (Swachh Bharat Mission)</dd></div>
                     <div><dt className={muted}>Ward</dt><dd>58, Emli Bazaar</dd></div>
-                    <div><dt className={muted}>Sent to</dt><dd>Health (Swachh Bharat Mission)</dd></div>
-                    <div><dt className={muted}>Problem</dt><dd>Garbage pile</dd></div>
+                    <div><dt className={muted}>Filed</dt><dd>Today, 3:15 pm</dd></div>
                     <div><dt className={muted}>Fix by</dt><dd>Tomorrow, 3:15 pm</dd></div>
+                    <div><dt className={muted}>If not fixed</dt><dd>IMC Commissioner</dd></div>
                   </dl>
+                  <div className="mt-4 flex items-center justify-center gap-2 rounded-full bg-[#25d366] py-2.5 text-[15px] font-medium text-[#0b3d1f]">
+                    <WhatsAppIcon className="h-4 w-4" /> Send it to them from your WhatsApp
+                  </div>
+                  <p className={`mt-2 text-[13.5px] ${muted}`}>The message is ready, with the photo, map pin, deadline and a link where they upload the fix photo. Anywhere in India: a city corporation, a town council or a gram panchayat.</p>
                 </div>
               </div>
 
               <div data-reveal>
                 <p className="text-[20px] font-medium">Last, the fix comes back to you.</p>
-                <div className={`${panel} mt-4 p-5 text-[16px]`}>The officer uploads an after photo from the spot.</div>
+                <div className={`${panel} mt-4 p-5 text-[16px]`}>Whoever fixes it uploads an after photo from the spot, or you send one yourself.</div>
                 <div data-ui className="mt-6 rounded-xl bg-[#2b2d31] p-5 sm:ml-14 lg:w-[min(680px,calc(53vw-120px))]">
                   <div className="grid gap-5 sm:grid-cols-[180px_1fr]">
                     <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-[#222427] sm:aspect-auto">

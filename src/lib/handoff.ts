@@ -20,6 +20,8 @@ export const fixKeyOk = (publicId: string, k: string | null) => {
   return want.length === k.length && timingSafeEqual(Buffer.from(want), Buffer.from(k));
 };
 export const fixUrl = (publicId: string) => `${SITE}/fix/${publicId}?k=${fixKey(publicId)}`;
+/** Short link that opens WhatsApp with the message for the authority (used in WhatsApp receipts). */
+export const shareShortUrl = (publicId: string) => `${SITE}/s/${publicId}/${fixKey(publicId)}`;
 
 const fmt = (d: Date | string | null) =>
   d ? new Date(d).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) : null;
@@ -48,3 +50,21 @@ export function authorityMessage(o: {
 /** wa.me link: opens WhatsApp on the citizen's phone with the message ready. number = verified contact, if any. */
 export const waShare = (text: string, number?: string) =>
   `https://wa.me/${number ? number.replace(/[^\d]/g, "") : ""}?text=${encodeURIComponent(text)}`;
+
+/** When the target time passes: a ready message for the next office up (e.g. the District Collector). */
+export function escalationMessage(o: { publicId: string; authority: string | null; escalation: string | null; summary: string; address: string | null;
+  lat: number; lng: number; filedAt: Date | string; due: Date | string | null }): string {
+  return [
+    `Escalation: civic complaint ${o.publicId} is past its deadline (filed via Nagrik AI)`,
+    o.escalation ? `To: ${o.escalation}` : null,
+    o.authority ? `It was sent to ${o.authority} and is still not fixed.` : "It is still not fixed.",
+    "",
+    `Problem: ${o.summary}`,
+    `Where: ${o.address ?? "see map"}`,
+    `Map: https://maps.google.com/?q=${o.lat.toFixed(5)},${o.lng.toFixed(5)}`,
+    `Filed: ${fmt(o.filedAt)} IST · deadline was ${fmt(o.due)}`,
+    "",
+    `Fix photo upload link: ${fixUrl(o.publicId)}`,
+  ].filter((l) => l !== null).join("\n");
+}
+

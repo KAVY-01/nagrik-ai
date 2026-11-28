@@ -59,9 +59,9 @@ export default function ComplaintMap() {
       zoomDelta: desktop ? 1 : 0.5,
       scrollWheelZoom: !desktop,
       wheelPxPerZoomLevel: 90,
-      maxBounds: [[22.45, 75.55], [23.0, 76.2]], // keep users near Indore
+      maxBounds: [[4, 64], [38, 101]], // India: complaints can come from anywhere in the country
       maxBoundsViscosity: 0.8,
-      minZoom: 11,
+      minZoom: 4,
     }).setView(INDORE, isMobile() ? 11.5 : 12);
     // Fit the 85 wards into the part of the map the panel doesn't cover (panel left on tablet/laptop, sheet below on phones)
     const IMC_BOUNDS: L.LatLngBoundsExpression = [[22.625, 75.769], [22.821, 75.987]];
@@ -222,6 +222,22 @@ export default function ComplaintMap() {
     }).addTo(layer);
   }, [selected]);
 
+  // Zoom between Indore (our first city, ward-level) and every complaint in India.
+  const [india, setIndia] = useState(false);
+  const toggleIndia = () => {
+    const m = map.current;
+    if (!m) return;
+    const pad = isMobile() ? { paddingTopLeft: [24, 120] as L.PointTuple, paddingBottomRight: [24, Math.round(window.innerHeight * 0.38)] as L.PointTuple }
+      : { paddingTopLeft: [396, 40] as L.PointTuple, paddingBottomRight: [72, 40] as L.PointTuple };
+    if (india) m.flyToBounds([[22.625, 75.769], [22.821, 75.987]], { ...pad, duration: 0.8 });
+    else {
+      const pts = (data ?? []).map((c) => [c.lat, c.lng] as L.LatLngTuple);
+      const b = L.latLngBounds([[8, 68.5], [35.5, 97.3], ...pts]);
+      m.flyToBounds(b, { ...pad, duration: 0.8 });
+    }
+    setIndia(!india);
+  };
+
   const locate = () => {
     if (!navigator.geolocation) return setError("Location not available on this device");
     setLocating(true);
@@ -283,6 +299,10 @@ export default function ComplaintMap() {
           ${expanded ? "max-h-[75dvh]" : "max-h-[45dvh]"}
           sm:inset-x-auto sm:bottom-auto sm:left-3 sm:top-3 sm:max-h-[calc(100dvh-24px)] sm:w-[360px] sm:rounded-xl sm:shadow-lg sm:ring-1 sm:ring-forest/10`}
       >
+        <button onClick={toggleIndia} aria-label={india ? "Zoom to Indore" : "Show all of India"}
+          className="fixed bottom-6 right-[76px] z-[1001] flex h-12 items-center rounded-full bg-ivory px-4 text-[14px] font-medium shadow-md ring-1 ring-forest/10 active:scale-95 max-sm:absolute max-sm:-top-16 max-sm:bottom-auto max-sm:right-[68px]">
+          {india ? "Indore" : "All India"}
+        </button>
         {/* Locate-me FAB rides on top of the sheet on phones; bottom-right on desktop */}
         <button onClick={locate} aria-label="Show my location"
           className="fixed bottom-6 right-4 z-[1001] grid h-12 w-12 place-items-center rounded-full bg-ivory shadow-md ring-1 ring-forest/10 active:scale-95 max-sm:absolute max-sm:-top-16 max-sm:bottom-auto max-sm:right-3">

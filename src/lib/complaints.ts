@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { triage, ROUTING, GENERIC_DEPARTMENT, type Category, type MediaPart } from "./triage";
 import { resolveArea, type Area } from "./place";
 import { verifyTriage } from "./understand";
-import { authorityMessage, waShare } from "./handoff";
+import { authorityMessage, shareShortUrl, waShare } from "./handoff";
 import type { Channel } from "../data/authorities";
 import { looksLikeEmergency, EMERGENCY_REPLY } from "./emergency";
 import { sql, storage } from "./db";
@@ -208,7 +208,7 @@ export function receipt(o: { publicId: string; summary: string; category: string
     due ? `⏱ Fix by: ${due}${area.imc ? " (IMC's 24-hour target)" : " (Nagrik AI's 7-day target; no official deadline published)"}` : null,
     o.category === "dead_animal" && area.imc ? "📞 IMC dead animal line: 0731-2535555" : null,
     area.escalation ? `⬆️ If not fixed in time: ${area.escalation}` : null,
-    handoff ? `\n📲 *Send it to them from your WhatsApp* (the message is ready, with a link where they upload the fix photo):\n${handoff.url}` : null,
+    handoff ? `\n📲 *Send it to them from your WhatsApp* (the message is ready, with a link where they upload the fix photo):\n${shareShortUrl(o.publicId)}` : null,
     phones.length ? `☎️ ${phones.join(" · ")}` : null,
     webs.length ? `🌐 ${webs.join(" · ")}` : null,
     area.test ? null : `\n📸 Fixed? Send a photo of the same spot with the word *fixed* and I'll check it.`,

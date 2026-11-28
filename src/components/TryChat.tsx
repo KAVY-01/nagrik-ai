@@ -23,6 +23,7 @@ type Msg = { id: number; at?: string } & (
   | { from: "bot"; type: "typing"; label?: string }
   | { from: "bot"; type: "result"; out: Outcome }
   | { from: "bot"; type: "fix"; publicId: string; afterUrl: string | null; reason: string; answered?: "yes" | "no" }
+  | { from: "bot"; type: "escalate"; publicId: string; escalation: string | null; url: string }
   | { from: "me"; type: "text"; text: string }
   | { from: "me"; type: "image"; url?: string }
   | { from: "me"; type: "audio"; url?: string; secs: number }
@@ -209,10 +210,15 @@ export default function TryChat() {
     const tick = async () => {
       const tokens = readTokens();
       const asked = new Set(msgs.filter((m) => m.type === "fix").map((m) => (m as { publicId: string }).publicId));
+      const escalated = new Set(msgs.filter((m) => m.type === "escalate").map((m) => (m as { publicId: string }).publicId));
       for (const [id, token] of Object.entries(tokens)) {
         if (asked.has(id)) continue;
         const r = await fetch(`/api/complaints/${id}/status?token=${encodeURIComponent(token)}`, { cache: "no-store" }).catch(() => null);
         const d = r && r.ok ? await r.json() : null;
+        if (alive && d?.overdue && d.escalate && !escalated.has(id)) {
+          setMsgs((xs) => xs.some((m) => m.type === "escalate" && m.publicId === id) ? xs
+            : [...xs, { id: seq.current++, at: clock(), from: "bot", type: "escalate", publicId: id, escalation: d.escalate.escalation, url: d.escalate.url }]);
+        }
         if (!alive || !d || d.status !== "resolved_pending") continue;
         setMsgs((xs) => xs.some((m) => m.type === "fix" && m.publicId === id) ? xs
           : [...xs, { id: seq.current++, at: clock(), from: "bot", type: "fix", publicId: id, afterUrl: d.afterUrl, reason: d.fixCheck?.ai?.reason ?? "" }]);
@@ -594,6 +600,21 @@ function Turn({ m, onFix, onAfter }: { m: Msg; onFix: (id: string, fixed: boolea
             <div className="text-[15px] font-semibold">{m.pin.label ?? "Pinned location"}</div>
             <div className="text-[13px] tabular-nums text-[#5d5d5d]">{m.pin.lat.toFixed(4)}, {m.pin.lng.toFixed(4)}</div>
           </div>
+        </div>
+      </div>
+    );
+
+  if (m.type === "escalate")
+    return (
+      <div className={row}>
+        {avatar}
+        <div className="w-[min(88%,420px)] rounded-[24px] border border-[#f3c9bd] bg-[#fff6f3] p-5">
+          <div className="text-[17px] font-semibold">⏰ {m.publicId} missed its deadline</div>
+          <p className="mt-1.5 text-[15px] leading-relaxed text-[#3d3d3d]">It&apos;s still not fixed. Take it one step up{m.escalation ? <> to <b className="font-semibold">{m.escalation}</b></> : ""}: the message is ready, with the photo link, map pin and the fix-photo link.</p>
+          <a href={m.url} target="_blank" rel="noopener noreferrer"
+            className="mt-4 flex h-11 items-center justify-center gap-2 rounded-full bg-[#25d366] text-[15px] font-medium text-[#0b3d1f] transition hover:bg-[#1fbe5b]">
+            <WhatsAppIcon className="h-[18px] w-[18px]" /> Escalate on WhatsApp
+          </a>
         </div>
       </div>
     );

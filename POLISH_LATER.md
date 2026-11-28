@@ -45,3 +45,4 @@ Prototype first. These are known catches to fix in the polish pass (Sat 28). Add
 - [ ] Citizen after photos sent on WhatsApp have no GPS (WhatsApp strips it), so the place check is skipped for the citizen's own photo; AI "same place" + time + reuse still apply.
 - [ ] Nominatim usage policy: max 1 request/second. Fine for a demo; production needs our own geocoder or a paid one.
 - [ ] Rural detection uses OpenStreetMap tags (city/town/village); some places are tagged wrong (e.g. a small town tagged city).
+- [ ] Overdue WhatsApp reminder is free-form text: Meta delivers it only within 24 h of the citizen's last message. Needs an approved utility template for production.

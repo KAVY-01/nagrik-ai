@@ -7,12 +7,14 @@ import type { MediaPart } from "./triage";
 import { blurForPublic } from "./privacy";
 import { uploadBlurred } from "./blurstore";
 import { photoHash, REUSE_MAX_BITS } from "./phash";
+import { escalationMessage, shareShortUrl, waShare } from "./handoff";
 
 export type OfficerComplaint = {
   id: string; public_id: string; category: string; summary_en: string; summary_hi: string; severity: string;
   ward_no: number | null; ward_name: string | null; department: string | null; status: string;
   lat: number; lng: number; created_at: string; sla_due_at: string | null; upvotes: number;
   before_url: string | null; after_url: string | null; fix_check: FixCheck | null; reopen_count: number; is_test: boolean;
+  authority: string | null;
 };
 
 const sign = async (path: string | null) => {
@@ -26,6 +28,8 @@ export async function listForOfficer(opts: { department?: string; status?: strin
   const rows = await db`
     select c.id, c.public_id, c.category, c.summary_en, c.summary_hi, c.severity, c.ward_no, coalesce(w.ward_name, case when c.is_test then 'TEST · Hyderabad (not IMC)' end) as ward_name, c.is_test, c.department, c.status,
            c.lat, c.lng, c.created_at, c.sla_due_at, c.upvotes, c.fix_check, c.reopen_count,
+           coalesce((select e.payload->>'authority' from events e where e.complaint_id = c.id and e.payload ? 'authority' order by e.created_at desc limit 1),
+                    case when c.ward_no is not null then 'Indore Municipal Corporation (IMC)' end) as authority,
            (select storage_path from media m where m.complaint_id = c.id and m.kind = 'before' order by created_at limit 1) as before_path,
            (select storage_path from media m where m.complaint_id = c.id and m.kind = 'after' order by created_at desc limit 1) as after_path
     from complaints c left join wards w on w.ward_no = c.ward_no
@@ -162,11 +166,52 @@ export async function citizenConfirm(publicId: string, fixed: boolean, proof: { 
 /** For the citizen's own view (web token): status + after photo + the check summary. */
 export async function citizenStatus(publicId: string, token: string) {
   const db = sql();
-  const [c] = await db`select id, status, citizen_token_hash, fix_check from complaints where public_id = ${publicId}`;
+  const [c] = await db`select id, public_id, status, citizen_token_hash, fix_check, summary_en, lat, lng, created_at, sla_due_at,
+                              (sla_due_at is not null and sla_due_at < now() and status in ('open','in_progress','needs_confirmation','needs_review','flagged')) as overdue,
+                              (select e.payload from events e where e.complaint_id = complaints.id and e.payload ? 'authority' order by e.created_at desc limit 1) as area
+                       from complaints where public_id = ${publicId}`;
   if (!c || !c.citizen_token_hash || !sameHash(hashToken(token), c.citizen_token_hash)) return null;
   const [a] = await db`select blurred_path from media where complaint_id = ${c.id} and kind = 'after' order by created_at desc limit 1`;
+  const area = (c.area ?? {}) as { authority?: string; escalation?: string; address?: string };
+  const escalate = c.overdue ? {
+    escalation: area.escalation ?? null,
+    url: waShare(escalationMessage({ publicId: c.public_id, authority: area.authority ?? null, escalation: area.escalation ?? null, summary: c.summary_en,
+      address: area.address ?? null, lat: c.lat, lng: c.lng, filedAt: c.created_at, due: c.sla_due_at })),
+  } : null;
   // Blurred copy only: the officer's photo may show passers-by. No blurred copy → no photo.
-  return { status: c.status as string, fixCheck: c.fix_check as FixCheck | null, afterUrl: c.status === "resolved_pending" || c.status === "closed" ? await sign(a?.blurred_path ?? null) : null };
+  return { status: c.status as string, fixCheck: c.fix_check as FixCheck | null, afterUrl: c.status === "resolved_pending" || c.status === "closed" ? await sign(a?.blurred_path ?? null) : null,
+    overdue: !!c.overdue, escalate };
 }
 
 export async function sendText(to: string, body: string) { return sendMetaText(to, body); }
+
+/**
+ * Daily: complaints past their target that were filed on WhatsApp get one reminder with the escalation step.
+ * Meta only delivers free-form messages within 24 h of the citizen's last message, so older chats may not get it
+ * (production needs an approved template). Each complaint is nudged once; attempts are logged either way.
+ */
+export async function nudgeOverdue(limit = 50) {
+  const db = sql();
+  const rows = await db`
+    select c.id, c.public_id, c.summary_en, c.phone_enc,
+           (select e.payload->>'escalation' from events e where e.complaint_id = c.id and e.payload ? 'authority' order by e.created_at desc limit 1) as escalation
+    from complaints c
+    where c.parent_id is null and not c.is_test and c.channel = 'whatsapp' and c.phone_enc is not null
+      and c.sla_due_at < now() and c.status in ('open','in_progress','needs_confirmation','needs_review','flagged')
+      and not exists (select 1 from events e where e.complaint_id = c.id and e.type = 'overdue_nudge')
+    order by c.sla_due_at limit ${limit}`;
+  let sent = 0, failed = 0;
+  for (const c of rows) {
+    let ok = true;
+    try {
+      await sendMetaText(decryptPhone(c.phone_enc).replace(/[^\d]/g, ""),
+        `⏰ ${c.public_id} has passed its fix-by time and is still open: ${c.summary_en}\n` +
+        (c.escalation ? `Next step: ${c.escalation}.\n` : "") +
+        `Send it to them again from your WhatsApp: ${shareShortUrl(c.public_id)}\nAlready fixed? Send a photo of the spot with the word *fixed*.`);
+      sent++;
+    } catch (e) { ok = false; failed++; console.error("overdue nudge failed", c.public_id, e); }
+    await db`insert into events (complaint_id, type, payload) values (${c.id}, 'overdue_nudge', ${db.json({ ok })})`;
+  }
+  return { checked: rows.length, sent, failed };
+}
+

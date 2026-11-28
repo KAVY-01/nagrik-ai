@@ -3,7 +3,7 @@ import MapLoader from "@/components/MapLoader";
 
 export const metadata: Metadata = {
   title: "Live complaint map · Nagrik AI",
-  description: "Civic complaints across Indore's 85 wards, sorted by AI and routed to IMC departments.",
+  description: "Civic complaints across India, sorted by AI and routed to the body that looks after each spot (ward-level in Indore).",
 };
 
 export const viewport: Viewport = {
