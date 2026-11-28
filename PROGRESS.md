@@ -32,7 +32,11 @@ Team: Kavy + Sid (team size: confirm on dashboard).
 - [x] Reused-photo check: officer fix photos fingerprinted; reuse → flagged (eval/FIXCHECK-INDORE.md)
 - [x] Installable web app + Android "Share → Nagrik AI" from the gallery (manifest share_target + public/sw.js → /try). iPhone can't do this for web apps.
 - [ ] **Kavy/Sid: test on a real Android phone:** open the site in Chrome → Install app (or ⋮ → Add to Home screen) → Gallery → Share → Nagrik AI
-- [ ] **Delete the 15 test complaints (NGR-0001…0015)** before real Indore data, once the team agrees
+- [x] Hyderabad TEST area: complaints there are filed as TEST (not IMC), hidden from public lists; officer can still fix-check them. Turn off with `TEST_AREA=off`.
+- [ ] **Kavy: real fix loop in Hyderabad:** report litter on your street → clean it → officer page after-photo at the same spot → tap Yes on WhatsApp
+- [x] 34 openly licensed photos for the untested categories: AI 27/34 (79%), 18/20 clear (eval/RESULTS.md Run 2)
+- [ ] **Kavy: share the photo-sorting page with one friend outside the team** (https://claude.ai/artifact/4GLgP61KRwsbJ1bKX6HXpz)
+- [ ] **Delete the 16 test complaints (NGR-0001…0015)** before real Indore data, once the team agrees
 - [ ] Kavy: switch Vercel `META_*` and `OFFICER_PASSCODE` to Sensitive
 - [ ] **Team: one real fix in Indore** (before + after photo of the same spot) to complete a genuine loop
 - [ ] Run the outside tests in `TESTING.md`
@@ -92,3 +96,4 @@ Stack: Next.js on Vercel · Supabase (Mumbai) · Gemini Flash · Twilio WhatsApp
 - 28 Nov: Tested our AI fix check on Smart City Indore's before/after photos (eval/FIXCHECK-INDORE.md): AI 'same place' unreliable alone; site reuses one after photo for two streets → added photo fingerprint reuse check (migration 005).
 - 28 Nov: Share-from-gallery on Android (installable app, service worker catches the shared photo, opens it in the chat; photo stays on the phone until sent). Tested in headless Chrome: installable, no manifest errors, photo + text arrive in chat.
 - 28 Nov: Welcome message: namaste emoji removed, full Hindi version added (WhatsApp + /try).
+- 28 Nov: Hyderabad TEST area (migration 006). 34 open photos (Wikimedia, credited) → AI 27/34, all 10 civic categories now covered. Photo-sorting page for an outside labeller.

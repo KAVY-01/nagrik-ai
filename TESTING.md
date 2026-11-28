@@ -32,6 +32,7 @@ Comparison: the same people file the same problem on Indore 311 (count taps and 
 ## Test 2: Accuracy on Indore photos labelled by an outsider
 
 **Photos:** 30–50 real photos of civic problems taken **in Indore** (anyone can take them; WhatsApp-forwarded is fine).
+**Ready-made sheet (28 Nov):** 34 openly licensed photos from other cities, on one page the labeller fills on their phone: https://claude.ai/artifact/4GLgP61KRwsbJ1bKX6HXpz (Kavy must share it with them; answers save for us, or they tap Copy and send on WhatsApp). Compare against the AI with the labels in `eval/labels-open.csv`'s photo ids.
 **Labeller:** one person **outside the team** labels each photo with one of the 12 categories, using only this sheet: [`src/lib/triage.ts` category list](src/lib/triage.ts). They don't see the AI's answer. Write the labels in `eval/labels-indore.csv` as `photo,category`.
 **Run:** put photos in `eval/photos/<category>/indore_*.jpg` per the outsider's labels, then:
 

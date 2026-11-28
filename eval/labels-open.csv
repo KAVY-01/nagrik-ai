@@ -1,0 +1,35 @@
+photo,proposed_label,sure,what_claude_sees
+o01,water_leak,no,gutter downpipe spilling water across pavement (may be rainwater)
+o02,water_leak,yes,broken standpipe with water pooling on the road
+o03,public_toilet,yes,run-down public toilet block with litter around
+o04,public_toilet,no,community toilet building; no fault visible
+o05,public_toilet,yes,dirty stained urinals
+o06,dustbin_overflow,yes,close-up of a bin overflowing with cups
+o07,public_toilet,yes,broken toilet cubicles with litter
+o08,garbage_vehicle,yes,small garbage truck full of waste on a street
+o09,sewer_drainage,yes,open drain with broken slabs
+o10,dustbin_overflow,yes,big blue bin overflowing
+o11,water_leak,no,water running across a lane from a leak
+o12,water_leak,no,countryside road with water running beside it
+o13,garbage_vehicle,yes,municipal garbage truck being loaded
+o14,water_leak,no,dug-up pipe with cones and water (repair work)
+o15,garbage_dump,no,waste spread around a skip bin by the road
+o16,streetlight,no,lamppost leaning/bent against the sky
+o17,pothole_road,yes,water-filled potholes on a city road
+o18,sewer_drainage,no,flooded street with a truck (waterlogging)
+o19,garbage_vehicle,yes,garbage truck being loaded on a street
+o20,garbage_vehicle,yes,e-rickshaw garbage collection van
+o21,sewer_drainage,no,flooded street with a cyclist (waterlogging)
+o22,dead_animal,yes,animal carcass among waste
+o23,public_toilet,no,busy public urinal; no fault visible
+o24,pothole_road,yes,large pothole in an unpaved road
+o25,garbage_vehicle,no,waste collection van partly in frame
+o26,sewer_drainage,no,open drain/canal behind a wall
+o27,dangerous_other,no,open trench with barricades
+o28,garbage_vehicle,yes,open garbage truck full of waste on a street
+o29,dustbin_overflow,yes,overflowing street bin
+o30,pothole_road,yes,water-filled potholes on a lane
+o31,pothole_road,yes,auto-rickshaw driving through potholes
+o32,pothole_road,no,hole in the road with rubbish inside (could be open manhole)
+o33,dustbin_overflow,yes,bin with bags and litter around it
+o34,dustbin_overflow,yes,bin overflowing with bags

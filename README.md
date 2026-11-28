@@ -75,7 +75,7 @@ flowchart LR
 
 | What | Result | Caveat |
 |---|---|---|
-| Photo category accuracy | **16/17 clear photos (94%)**, 24/35 overall (69%) | Hyderabad photos labelled by us, 6 of 12 categories. [eval/RESULTS.md](eval/RESULTS.md) |
+| Photo category accuracy | **34/37 clear photos (92%)**, 51/69 overall (74%) | 35 Hyderabad photos + 34 openly licensed photos from other cities, all 10 civic categories, labelled by us (not outside evidence yet). [eval/RESULTS.md](eval/RESULTS.md) |
 | Fix check catches fakes | Unfixed garbage photo at the spot → flagged ("garbage dump is still clearly visible"). Unrelated photo 2,379 m away → flagged | Run by us, 28 Nov. A genuine passing fix needs a real repair in Indore |
 | Filing time | 3.7 s from photo upload to ticket (blur included) | One local run |
 
