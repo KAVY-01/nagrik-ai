@@ -91,7 +91,7 @@ export async function createComplaint(input: NewComplaint): Promise<Outcome> {
     return { kind: "outside_area", reply: OUTSIDE_REPLY };
   }
   const urgent = isUrgent(input.urgent, t, input.text);
-  const route = routeFor(t.category, area, urgent);
+  const route = routeFor(t.category, area, urgent, isElectrical(input.text, t.transcript, t.summary_en, t.description_en));
 
   // 4. Duplicate check: same category, still open, within 50 m → +1 on the existing one
   if (hasLoc) {
@@ -182,15 +182,21 @@ export const NAGRIK_TARGET_HOURS = 7 * 24;
 /** Nagrik AI's own target for urgent hazards, everywhere (inside IMC's published 24 h). Not an official deadline. */
 export const URGENT_TARGET_HOURS = 4;
 
+const ELECTRICAL = /\b(wire|wires|electric|electricity|current|transformer|pole|spark|sparking|short circuit|cable|karant|bijli|taar)\b|करंट|तार|बिजली|ट्रांसफार्मर|खंभा/i;
+/** Does the complaint (text, voice transcript or what the AI read) talk about electricity? Code check, no AI. */
+const isElectrical = (...xs: Array<string | null | undefined>) => xs.some((x) => !!x && ELECTRICAL.test(x));
+
 /** Urgent = the citizen said so, danger words in the message/voice, or the AI sees a high-severity hazard. Code decides. */
 function isUrgent(asked: boolean | undefined, t: { category: string; severity: string; transcript: string | null }, text?: string) {
   return !!asked || looksUrgent(text) || looksUrgent(t.transcript) || (t.severity === "high" && t.category === "dangerous_other");
 }
 
 /** Department + target for a category in this place. IMC names and IMC's 24 h target only inside Indore (and the test area). */
-function routeFor(category: Category, area: Area | null, urgent = false): { department: string | null; slaHours: number | null } {
-  const imc = ROUTING[category];
-  const base = !area || area.imc || area.test ? imc : { department: GENERIC_DEPARTMENT[category], slaHours: GENERIC_DEPARTMENT[category] ? NAGRIK_TARGET_HOURS : null };
+function routeFor(category: Category, area: Area | null, urgent = false, electrical = false): { department: string | null; slaHours: number | null } {
+  // Electrical hazards (live wire, sparking pole, transformer) go to the electrical department, not the general hazard desk.
+  const cat: Category = category === "dangerous_other" && electrical ? "streetlight" : category;
+  const imc = ROUTING[cat];
+  const base = !area || area.imc || area.test ? imc : { department: GENERIC_DEPARTMENT[cat], slaHours: GENERIC_DEPARTMENT[cat] ? NAGRIK_TARGET_HOURS : null };
   return urgent && base.department ? { ...base, slaHours: URGENT_TARGET_HOURS } : base;
 }
 
@@ -242,7 +248,7 @@ export async function attachLocation(phone: string, lat: number, lng: number): P
   if (!area) return OUTSIDE_REPLY;
   const [ev] = await db`select (payload->>'urgent')::boolean as urgent from events where complaint_id = ${c.id} and type = 'created' limit 1`;
   const urgent = !!ev?.urgent;
-  const route = routeFor(c.category, area, urgent);
+  const route = routeFor(c.category, area, urgent, isElectrical(c.summary_en));
 
   const [dup] = await db`
     select id, public_id from complaints
