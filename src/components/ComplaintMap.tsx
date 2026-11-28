@@ -59,9 +59,7 @@ export default function ComplaintMap() {
       zoomDelta: desktop ? 1 : 0.5,
       scrollWheelZoom: !desktop,
       wheelPxPerZoomLevel: 90,
-      maxBounds: [[-12, 45], [50, 120]], // India (with room for the side panel): complaints can come from anywhere in the country
-      maxBoundsViscosity: 0.8,
-      minZoom: 3,
+      minZoom: 3, // no maxBounds: complaints can come from anywhere in India, and the side panel needs room to the left
     }).setView(INDORE, isMobile() ? 11.5 : 12);
     // Fit the 85 wards into the part of the map the panel doesn't cover (panel left on tablet/laptop, sheet below on phones)
     const IMC_BOUNDS: L.LatLngBoundsExpression = [[22.625, 75.769], [22.821, 75.987]];
