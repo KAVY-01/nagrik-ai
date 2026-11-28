@@ -12,7 +12,7 @@ export type OfficerComplaint = {
   id: string; public_id: string; category: string; summary_en: string; summary_hi: string; severity: string;
   ward_no: number | null; ward_name: string | null; department: string | null; status: string;
   lat: number; lng: number; created_at: string; sla_due_at: string | null; upvotes: number;
-  before_url: string | null; after_url: string | null; fix_check: FixCheck | null; reopen_count: number;
+  before_url: string | null; after_url: string | null; fix_check: FixCheck | null; reopen_count: number; is_test: boolean;
 };
 
 const sign = async (path: string | null) => {
@@ -24,7 +24,7 @@ const sign = async (path: string | null) => {
 export async function listForOfficer(opts: { department?: string; status?: string }) {
   const db = sql();
   const rows = await db`
-    select c.id, c.public_id, c.category, c.summary_en, c.summary_hi, c.severity, c.ward_no, w.ward_name, c.department, c.status,
+    select c.id, c.public_id, c.category, c.summary_en, c.summary_hi, c.severity, c.ward_no, coalesce(w.ward_name, case when c.is_test then 'TEST · Hyderabad (not IMC)' end) as ward_name, c.is_test, c.department, c.status,
            c.lat, c.lng, c.created_at, c.sla_due_at, c.upvotes, c.fix_check, c.reopen_count,
            (select storage_path from media m where m.complaint_id = c.id and m.kind = 'before' order by created_at limit 1) as before_path,
            (select storage_path from media m where m.complaint_id = c.id and m.kind = 'after' order by created_at desc limit 1) as after_path

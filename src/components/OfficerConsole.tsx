@@ -102,7 +102,7 @@ export default function OfficerConsole() {
                     </span>
                     <span className="mt-0.5 block truncate text-[15px] text-ink">{c.summary_en}</span>
                     <span className="mt-1 flex flex-wrap gap-x-3 text-[13px] text-muted">
-                      <span>Ward {c.ward_no}{c.ward_name ? ` · ${c.ward_name}` : ""}</span>
+                      <span>{c.is_test ? <b className="text-alert">{c.ward_name}</b> : <>Ward {c.ward_no}{c.ward_name ? ` · ${c.ward_name}` : ""}</>}</span>
                       {c.status === "flagged" ? <span className="font-semibold text-alert">Flagged</span> : tab === "open" && <span className={d.late ? "font-semibold text-alert" : ""}>{d.text}</span>}
                       {c.upvotes > 0 && <span>{c.upvotes + 1} reports</span>}
                     </span>
@@ -170,7 +170,7 @@ function Detail({ c, pass, onBack, onDone }: { c: OfficerComplaint; pass: string
       <p className="mt-2 text-[17px] leading-relaxed">{c.summary_en}</p>
       <p className="text-[16px] text-muted">{c.summary_hi}</p>
       <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-[15px] md:grid-cols-4">
-        <div><dt className="text-muted">Ward</dt><dd className="font-semibold">{c.ward_no}{c.ward_name ? ` · ${c.ward_name}` : ""}</dd></div>
+        <div><dt className="text-muted">Ward</dt><dd className="font-semibold">{c.is_test ? <span className="text-alert">{c.ward_name}</span> : <>{c.ward_no}{c.ward_name ? ` · ${c.ward_name}` : ""}</>}</dd></div>
         <div><dt className="text-muted">Department</dt><dd className="font-semibold">{c.department}</dd></div>
         <div><dt className="text-muted">Reported</dt><dd className="font-semibold">{fmt(c.created_at)}</dd></div>
         <div><dt className="text-muted">Fix by</dt><dd className="font-semibold">{fmt(c.sla_due_at)}</dd></div>

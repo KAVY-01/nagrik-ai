@@ -96,7 +96,7 @@ export default function ComplaintMap() {
     let alive = true;
     const load = () => {
       if (document.hidden) return; // don't poll in a background tab
-      fetch("/api/public/complaints", { cache: "no-store" })
+      fetch(`/api/public/complaints${new URLSearchParams(window.location.search).get("test") === "1" ? "?test=1" : ""}`, { cache: "no-store" })
         .then((r) => r.json())
         .then((d) => {
           if (!alive) return;
@@ -295,7 +295,7 @@ export default function ComplaintMap() {
               <p className="mt-1 text-[15px] leading-snug text-muted">{selected.summary_hi}</p>
 
               <dl className="mt-4 divide-y divide-forest/10 text-sm">
-                <Row k="Ward">{selected.ward_no ? `${selected.ward_no} · ${selected.ward_name}` : "—"}</Row>
+                <Row k="Ward">{selected.is_test ? <b className="text-alert">{selected.ward_name}</b> : selected.ward_no ? `${selected.ward_no} · ${selected.ward_name}` : "—"}</Row>
                 <Row k="Department">{selected.department ?? "—"}</Row>
                 <Row k="Reported">{ago(selected.created_at)} · {fmt(selected.created_at)}</Row>
                 <Row k="Fix by"><span className={selected.overdue ? "font-medium text-alert" : ""}>{fmt(selected.sla_due_at)}</span></Row>

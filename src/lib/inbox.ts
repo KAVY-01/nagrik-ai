@@ -42,7 +42,7 @@ export async function handleIncoming(m: Incoming): Promise<string> {
     const yes = fix[1] === "yes";
     const r = await citizenConfirm(fix[2], yes, { phoneHash: hashPhone(m.phone) ?? undefined });
     if (!r.ok) return r.error === "not_waiting" ? `${fix[2]} is not waiting for your answer any more.` : "Sorry, I couldn't record that answer.";
-    return yes ? `🙏 Thank you! ${fix[2]} is now closed.` : `Thanks for telling us. ${fix[2]} is reopened and goes back to the department.`;
+    return yes ? `Thank you! ${fix[2]} is now closed.` : `Thanks for telling us. ${fix[2]} is reopened and goes back to the department.`;
   }
 
   if (m.lat !== undefined && m.lng !== undefined && !m.media.length) {

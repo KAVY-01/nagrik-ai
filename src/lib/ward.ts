@@ -23,3 +23,22 @@ export function findWard(lat: number, lng: number): Ward | null {
 }
 
 export const WARD_COUNT = wards.features.length;
+
+// ---------------------------------------------------------------------------------------------
+// TEST AREA (clearly labelled, not IMC). The team is in Hyderabad, so a real before → after fix
+// can only be filmed there. Complaints inside this box are filed as is_test = true: never routed
+// to IMC, shown with a TEST label, and left out of public counts. Switch off with TEST_AREA=off.
+const TEST_BOX = { name: "TEST · Hyderabad (not IMC)", minLng: 78.2, maxLng: 78.75, minLat: 17.2, maxLat: 17.65 };
+
+export type Place = { ward_no: number | null; ward_name: string; test: boolean };
+
+/** IMC ward if inside Indore; the labelled test area if inside it; otherwise null. */
+export function findPlace(lat: number, lng: number): Place | null {
+  const w = findWard(lat, lng);
+  if (w) return { ward_no: w.ward_no, ward_name: w.ward_name, test: false };
+  if (process.env.TEST_AREA === "off" || !Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  if (lng >= TEST_BOX.minLng && lng <= TEST_BOX.maxLng && lat >= TEST_BOX.minLat && lat <= TEST_BOX.maxLat)
+    return { ward_no: null, ward_name: TEST_BOX.name, test: true };
+  return null;
+}
+export const TEST_AREA_NAME = TEST_BOX.name;
