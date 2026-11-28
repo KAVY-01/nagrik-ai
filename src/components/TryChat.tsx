@@ -1,16 +1,12 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { shrinkImage, startWavRecording, type WavRecorder } from "@/lib/wav";
 import AppInstall from "@/components/AppInstall";
+import LocationSheet, { type LocationMode } from "@/components/LocationSheet";
 import { CATEGORY_INFO } from "@/lib/categories";
 import { useBackToClose } from "@/lib/useBackToClose";
 
-const PinPicker = dynamic(() => import("./PinPicker"), {
-  ssr: false,
-  loading: () => <div className="grid h-72 place-items-center bg-sand-light text-sm text-muted">Loading map…</div>,
-});
 
 type Pin = { lat: number; lng: number; label?: string };
 type Outcome = { kind: string; reply: string; confirmToken?: string; publicId?: string; category?: string; department?: string | null; wardNo?: number | null; wardName?: string | null; slaDueAt?: string | null; error?: string };
@@ -31,12 +27,6 @@ const TOKENS = "nagrik-try-tokens-v1"; // { "NGR-0012": "token" } for complaints
 const readTokens = (): Record<string, string> => { try { return JSON.parse(sessionStorage.getItem(TOKENS) || "{}"); } catch { return {}; } };
 const saveToken = (id: string, t: string) => { try { sessionStorage.setItem(TOKENS, JSON.stringify({ ...readTokens(), [id]: t })); } catch {} };
 const MAX_REC = 60;
-const SPOTS: Pin[] = [
-  { label: "Rajwada", lat: 22.7186, lng: 75.8551 },
-  { label: "Vijay Nagar", lat: 22.7533, lng: 75.8937 },
-  { label: "Palasia", lat: 22.7244, lng: 75.8869 },
-  { label: "Sarafa Bazaar", lat: 22.7179, lng: 75.8569 },
-];
 const SAMPLES = [
   "Rajwada ke paas 3 din se kachra pada hai, badbu aa rahi hai",
   "हमारी गली की स्ट्रीट लाइट एक हफ्ते से बंद है",
@@ -71,8 +61,7 @@ export default function TryChat() {
   const [msgs, setMsgs] = useState<Msg[]>(loadChat);
   const [text, setText] = useState("");
   const [attachOpen, setAttachOpen] = useState(false);
-  const [mapOpen, setMapOpen] = useState(false);
-  const [pickPin, setPickPin] = useState<Pin | null>(null);
+  const [locMode, setLocMode] = useState<LocationMode | null>(null);
   const [rec, setRec] = useState<WavRecorder | null>(null);
   const [recSecs, setRecSecs] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -86,9 +75,9 @@ export default function TryChat() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const closeAttach = useCallback(() => setAttachOpen(false), []);
-  const closeMap = useCallback(() => setMapOpen(false), []);
+  const closeMap = useCallback(() => setLocMode(null), []);
   useBackToClose(attachOpen, closeAttach);
-  useBackToClose(mapOpen, closeMap);
+  useBackToClose(locMode !== null, closeMap);
 
   useEffect(() => { saveChat(msgs); }, [msgs]);
   useEffect(() => {
@@ -120,7 +109,7 @@ export default function TryChat() {
 
   const next = () => {
     if (hasContent() && draft.current.pin) return void file();
-    if (hasContent()) botSay("Got it. Now share the *location* of the problem.\nTap ＋ → *Location*.");
+    if (hasContent()) botSay("Got it. Now tell me *where* it is.\nUse one of the buttons below: your current location, an address, or the map.");
     else if (draft.current.pin) botSay("Got your location. Now send a *photo*, *voice note* or *message* about the problem.");
   };
 
@@ -254,18 +243,11 @@ export default function TryChat() {
   };
 
   const sendPin = (p: Pin) => {
-    setMapOpen(false);
+    setLocMode(null);
     push({ from: "me", type: "location", pin: p });
     draft.current.pin = p;
     next();
   };
-  const myLocation = () =>
-    navigator.geolocation?.getCurrentPosition(
-      (p) => setPickPin({ lat: p.coords.latitude, lng: p.coords.longitude, label: "My location" }),
-      () => botSay("Couldn't get your location. Tap the map instead.", 0),
-      { enableHighAccuracy: true, timeout: 10000 },
-    );
-
   const restart = () => {
     if (busy) return;
     draft.current = { text: [] };
@@ -280,7 +262,7 @@ export default function TryChat() {
   const stepNow = filed ? 3 : !described ? 0 : !located ? 1 : 2;
   const STEPS = [
     ["Describe the problem", "Photo, voice note or text"],
-    ["Share the location", "Tap ＋ → Share location"],
+    ["Share the location", "Current location, address or map"],
     ["Get your ticket", busy ? "Filing it now…" : "Ward, department and fix-by time"],
   ] as const;
   const empty = msgs.length === 1 && !busy && !rec;
@@ -308,7 +290,7 @@ export default function TryChat() {
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendText(); } }}
               rows={1}
               enterKeyHint="send"
-              placeholder={stepNow === 1 ? "Tap ＋ to share the location" : "Describe the problem"}
+              placeholder={stepNow === 1 ? "Add more details (optional)" : "Describe the problem"}
               className="max-h-[160px] min-h-10 flex-1 resize-none bg-transparent px-1 py-2 text-[16px] leading-6 text-[#0d0d0d] outline-none placeholder:text-[#8f8f8f]"
             />
             <button onClick={() => camRef.current?.click()} disabled={busy} aria-label="Take a photo"
@@ -434,6 +416,20 @@ export default function TryChat() {
             </div>
             <div className="relative z-10 bg-white px-3 pb-[max(env(safe-area-inset-bottom),10px)] pt-1 md:px-6">
               <div className="mx-auto w-full max-w-[760px]">
+                {stepNow === 1 && !busy && !rec && (
+                  <div className="anim-rise mb-2.5">
+                    <p className="mb-2 text-[13px] font-medium text-[#5d5d5d]">Where is the problem? Tap one:</p>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                      {([["locate", "Use my current location", "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v3M12 19v3M2 12h3M19 12h3"], ["search", "Type an address", "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM20 20l-3.5-3.5"], ["map", "Pick on the map", "M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21Z"]] as const).map(([m, label, d], i) => (
+                        <button key={m} onClick={() => setLocMode(m)}
+                          className={`flex h-12 items-center justify-center gap-2 rounded-full px-4 text-[15px] font-medium transition active:scale-[0.98] ${i === 0 ? "bg-[#0d0d0d] text-white hover:bg-[#2f2f2f]" : "border border-[#e5e5e5] bg-white hover:bg-[#f4f4f4]"}`}>
+                          <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 {composer}
                 <p className="py-2 text-center text-[12px] text-[#8f8f8f]">The AI can be wrong. Unsure cases ask you, and flagged fixes go to a person.</p>
               </div>
@@ -449,7 +445,7 @@ export default function TryChat() {
               <div className="w-[230px] rounded-2xl border border-[#e5e5e5] bg-white p-1.5 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.18)]">
                 <AttachBtn label="Take a photo" onClick={() => camRef.current?.click()} icon={<CamIcon className="h-5 w-5" />} />
                 <AttachBtn label="Photo from gallery" onClick={() => galRef.current?.click()} icon={<GalleryIcon />} />
-                <AttachBtn label="Share location" onClick={() => { setAttachOpen(false); setPickPin(draft.current.pin ?? null); setTimeout(() => setMapOpen(true), 60); }} icon={<PinIcon className="h-5 w-5" />} />
+                <AttachBtn label="Share location" onClick={() => { setAttachOpen(false); setTimeout(() => setLocMode("choose"), 60); }} icon={<PinIcon className="h-5 w-5" />} />
               </div>
             </div>
           </>
@@ -458,34 +454,8 @@ export default function TryChat() {
         <input ref={galRef} type="file" accept="image/*" className="hidden" onChange={(e) => { void onPhoto(e.target.files?.[0]); e.target.value = ""; }} />
       </div>
 
-      {/* Location sheet */}
-      {mapOpen && (
-        <div className="anim-fade absolute inset-0 z-40 flex flex-col justify-end bg-black/40 md:items-center md:justify-center md:p-6" onClick={() => setMapOpen(false)}>
-          <div role="dialog" aria-label="Share location" className="anim-sheet w-full rounded-t-[28px] bg-white px-4 pb-[max(env(safe-area-inset-bottom),16px)] pt-3 md:max-w-[520px] md:rounded-[28px] md:px-5 md:pb-5 md:pt-5" onClick={(e) => e.stopPropagation()}>
-            <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[#e5e5e5] md:hidden" />
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-[20px] font-semibold">Where is it?</h3>
-              <button onClick={myLocation} className="flex h-9 items-center gap-1.5 rounded-full border border-[#e5e5e5] px-3.5 text-[14px] font-medium transition hover:bg-[#f4f4f4] active:scale-95">
-                <PinIcon className="h-4 w-4" /> My location
-              </button>
-            </div>
-            <p className="mb-3 mt-1 text-[14px] text-[#5d5d5d]">Tap the map where the problem is, or pick a spot in Indore.</p>
-            <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {SPOTS.map((s) => (
-                <button key={s.label} onClick={() => setPickPin(s)}
-                  className={`h-9 shrink-0 rounded-full px-3.5 text-[14px] font-medium transition active:scale-95 ${pickPin?.label === s.label ? "bg-[#0d0d0d] text-white" : "border border-[#e5e5e5] hover:bg-[#f4f4f4]"}`}>
-                  {s.label}
-                </button>
-              ))}
-            </div>
-            <div className="overflow-hidden rounded-2xl"><PinPicker value={pickPin} onChange={(p) => setPickPin(p)} /></div>
-            <button disabled={!pickPin} onClick={() => pickPin && sendPin(pickPin)}
-              className="mt-3 h-12 w-full rounded-full bg-[#0d0d0d] text-[15px] font-medium text-white transition hover:bg-[#2f2f2f] active:scale-[0.99] disabled:bg-[#e5e5e5] disabled:text-[#8f8f8f]">
-              {pickPin ? `Send ${pickPin.label ?? "this location"}` : "Tap the map to drop a pin"}
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Location: every way to say where */}
+      {locMode && <LocationSheet mode={locMode} onClose={() => setLocMode(null)} onSend={sendPin} />}
     </div>
   );
 }

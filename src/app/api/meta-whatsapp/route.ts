@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import { handleIncoming, isSlow, normalisePhone, quickReply, type Incoming } from "@/lib/inbox";
-import { fetchMetaMedia, sendMetaText, validMetaSignature, type MetaMessage } from "@/lib/meta";
+import { fetchMetaMedia, sendMetaLocationRequest, sendMetaText, validMetaSignature, type MetaMessage } from "@/lib/meta";
+import { ASK_LOCATION } from "@/lib/complaints";
 import { sql } from "@/lib/db";
 
 export const maxDuration = 60;
@@ -49,7 +50,10 @@ export async function POST(req: Request) {
         const quick = quickReply(m);
         if (quick) { await sendMetaText(msg.from, quick); continue; }
         if (isSlow(m) && !m.buttonId) await sendMetaText(msg.from, "⏳ Got it, checking your complaint…");
-        await sendMetaText(msg.from, await handleIncoming(m));
+        const reply = await handleIncoming(m);
+        // Asking for the location? Send WhatsApp's one-tap "Send location" button (falls back to plain text).
+        if (reply.includes(ASK_LOCATION)) await sendMetaLocationRequest(msg.from, reply).catch(() => sendMetaText(msg.from, reply));
+        else await sendMetaText(msg.from, reply);
       } catch (e) {
         console.error("meta-whatsapp processing failed", e);
         await sendMetaText(msg.from, "⚠️ Sorry, something went wrong on our side. Please try again in a minute.").catch(() => {});

@@ -10,6 +10,8 @@ import { photoHash } from "./phash";
 
 export const LOW_CONFIDENCE = 0.7;
 export const DUPLICATE_RADIUS_M = 50;
+/** Marker the WhatsApp sender looks for to attach a "Send location" button. */
+export const ASK_LOCATION = "Now send the location of the problem";
 
 export type NewComplaint = {
   text?: string;
@@ -131,7 +133,7 @@ export async function createComplaint(input: NewComplaint): Promise<Outcome> {
   const due = row.sla_due_at ? new Date(row.sla_due_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : null;
   const reply =
     status === "awaiting_location"
-      ? `📝 Got it: ${t.summary_en}\nPlease share your location 📍 so we can send it to the right ward.`
+      ? `📝 Got it: ${t.summary_en}\n\n${ASK_LOCATION} 📍\nTap the *Send location* button below. If you don't see it: 📎 → Location → Send your current location.\n\nअब समस्या की लोकेशन भेजें: नीचे *Send location* बटन दबाएँ।`
       : status === "needs_confirmation"
       ? `🤔 Is this about *${t.category.replaceAll("_", " ")}*? Reply 1 = yes, 2 = no.`
       : ward!.test

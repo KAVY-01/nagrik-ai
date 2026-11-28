@@ -57,3 +57,16 @@ export async function sendMetaButtons(toDigits: string, body: string, buttons: A
   });
   if (!res.ok) throw new Error(`meta buttons failed: ${res.status} ${(await res.text()).slice(0, 300)}`);
 }
+
+/** WhatsApp's built-in "Send location" button (interactive location request). */
+export async function sendMetaLocationRequest(toDigits: string, body: string): Promise<void> {
+  const res = await fetch(`${graph()}/${process.env.META_WA_PHONE_NUMBER_ID}/messages`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token()}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      messaging_product: "whatsapp", recipient_type: "individual", to: toDigits, type: "interactive",
+      interactive: { type: "location_request_message", body: { text: body.slice(0, 1024) }, action: { name: "send_location" } },
+    }),
+  });
+  if (!res.ok) throw new Error(`meta location request failed: ${res.status} ${(await res.text()).slice(0, 300)}`);
+}

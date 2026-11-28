@@ -1,0 +1,159 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+
+const PinPicker = dynamic(() => import("./PinPicker"), {
+  ssr: false,
+  loading: () => <div className="grid h-[220px] place-items-center rounded-2xl bg-[#f4f4f4] text-[14px] text-[#5d5d5d]">Loading map…</div>,
+});
+
+export type Pin = { lat: number; lng: number; label?: string };
+type Place = { name: string; area: string; lat: number; lng: number };
+export type LocationMode = "choose" | "locate" | "search" | "map";
+
+const SPOTS: Place[] = [
+  { name: "Rajwada", area: "Old city", lat: 22.7186, lng: 75.8551 },
+  { name: "Vijay Nagar", area: "Square", lat: 22.7533, lng: 75.8937 },
+  { name: "Palasia", area: "Square", lat: 22.7244, lng: 75.8869 },
+  { name: "Sarafa Bazaar", area: "Old city", lat: 22.7179, lng: 75.8569 },
+];
+
+const PinIcon = ({ className = "h-5 w-5" }: { className?: string }) => <svg viewBox="0 0 24 24" className={className} fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z" /></svg>;
+const LocateIcon = () => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>;
+const SearchIcon = () => <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>;
+
+/** One screen with every way to say where the problem is: current location, type an address, tap the map, or a popular spot. */
+export default function LocationSheet({ mode, onClose, onSend }: { mode: LocationMode; onClose: () => void; onSend: (p: Pin) => void }) {
+  const [picked, setPicked] = useState<Place | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [locErr, setLocErr] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+  const [results, setResults] = useState<Place[]>([]);
+  const [searching, setSearching] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const started = useRef(false);
+
+  // Turn a point into words people recognise ("Old A. B. Road, Indore").
+  const describe = async (lat: number, lng: number, fallback: string) => {
+    setPicked({ name: fallback, area: "Finding the address…", lat, lng });
+    const d = await fetch(`/api/geocode?lat=${lat}&lng=${lng}`).then((r) => r.json()).catch(() => null);
+    setPicked((p) => (p && p.lat === lat && p.lng === lng ? { name: d?.result?.name ?? fallback, area: d?.result?.area ?? `${lat.toFixed(4)}, ${lng.toFixed(4)}`, lat, lng } : p));
+  };
+
+  const locate = () => {
+    setLocErr(null);
+    if (!navigator.geolocation) { setLocErr("This browser can't share location. Type the address or tap the map."); return; }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (p) => { setLocating(false); void describe(p.coords.latitude, p.coords.longitude, "Your current location"); },
+      (e) => { setLocating(false); setLocErr(e.code === 1 ? "Location permission is off. Allow it in your browser, or type the address below." : "Couldn't find you right now. Type the address or tap the map."); },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 },
+    );
+  };
+
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    if (mode === "locate") setTimeout(locate, 0);
+    if (mode === "search") setTimeout(() => inputRef.current?.focus(), 250);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Address search, debounced
+  useEffect(() => {
+    const term = q.trim();
+    if (term.length < 2) return;
+    const t = setTimeout(async () => {
+      const d = await fetch(`/api/geocode?q=${encodeURIComponent(term)}`).then((r) => r.json()).catch(() => null);
+      setResults(Array.isArray(d?.results) ? d.results : []);
+      setSearching(false);
+    }, 350);
+    return () => clearTimeout(t);
+  }, [q]);
+
+  const choose = (p: Place) => { setPicked(p); setQ(""); setResults([]); };
+
+  return (
+    <div className="anim-fade absolute inset-0 z-40 flex flex-col justify-end bg-black/40 md:items-center md:justify-center md:p-6" onClick={onClose}>
+      <div role="dialog" aria-label="Share the location" onClick={(e) => e.stopPropagation()}
+        className="anim-sheet flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-[28px] bg-white md:max-w-[540px] md:rounded-[28px]">
+        <div className="flex items-center justify-between gap-2 px-5 pb-2 pt-4">
+          <div>
+            <h3 className="text-[20px] font-semibold">Where is the problem?</h3>
+            <p className="text-[14px] text-[#5d5d5d]">समस्या कहाँ है? Pick any one way.</p>
+          </div>
+          <button onClick={onClose} aria-label="Close" className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-[22px] text-[#5d5d5d] transition hover:bg-[#f4f4f4]">×</button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-5 pb-4">
+          {/* 1. Current location */}
+          <button onClick={locate} disabled={locating}
+            className="mt-2 flex h-14 w-full items-center gap-3 rounded-2xl bg-[#0d0d0d] px-4 text-left text-white transition hover:bg-[#2f2f2f] active:scale-[0.99] disabled:opacity-70">
+            <LocateIcon />
+            <span className="flex-1">
+              <span className="block text-[16px] font-medium">{locating ? "Finding you…" : "Use my current location"}</span>
+              <span className="block text-[12.5px] text-white/70">If you&apos;re standing at the problem right now</span>
+            </span>
+          </button>
+          {locErr && <p className="mt-2 rounded-xl bg-[#fdecea] px-3 py-2 text-[14px] text-[#b42318]">{locErr}</p>}
+
+          {/* 2. Type an address */}
+          <div className="relative mt-3">
+            <div className="flex h-14 items-center gap-3 rounded-2xl border border-[#e5e5e5] bg-white px-4 focus-within:border-[#0d0d0d]">
+              <SearchIcon />
+              <input ref={inputRef} id="loc-search" value={q} onChange={(e) => { setQ(e.target.value); setSearching(e.target.value.trim().length >= 2); }} placeholder="Type an address or landmark"
+                autoComplete="off" enterKeyHint="search"
+                className="h-full flex-1 bg-transparent text-[16px] outline-none placeholder:text-[#8f8f8f]" />
+              {searching && <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#e5e5e5] border-t-[#0d0d0d]" />}
+            </div>
+            {q.trim().length >= 2 && !searching && (
+              <ul className="mt-1.5 overflow-hidden rounded-2xl border border-[#e5e5e5]">
+                {results.length === 0 && <li className="px-4 py-3 text-[14px] text-[#5d5d5d]">No match in Indore. Try a nearby landmark, or tap the map.</li>}
+                {results.map((r) => (
+                  <li key={`${r.lat},${r.lng}`}>
+                    <button onClick={() => choose(r)} className="flex w-full items-start gap-3 px-4 py-3 text-left transition hover:bg-[#f4f4f4]">
+                      <PinIcon className="mt-0.5 h-4 w-4 shrink-0 text-[#8f8f8f]" />
+                      <span><span className="block text-[15px] font-medium">{r.name}</span><span className="block text-[13px] text-[#5d5d5d]">{r.area}</span></span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          {/* 3. Popular spots */}
+          <div className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {SPOTS.map((s) => (
+              <button key={s.name} onClick={() => choose(s)}
+                className={`h-9 shrink-0 rounded-full px-3.5 text-[14px] font-medium transition active:scale-95 ${picked?.name === s.name ? "bg-[#0d0d0d] text-white" : "border border-[#e5e5e5] hover:bg-[#f4f4f4]"}`}>
+                {s.name}
+              </button>
+            ))}
+          </div>
+
+          {/* 4. Tap the map */}
+          <p className="mb-2 mt-4 text-[13px] font-medium text-[#5d5d5d]">Or tap the exact spot on the map</p>
+          <div className={`overflow-hidden rounded-2xl ${mode === "map" ? "ring-2 ring-[#0d0d0d]" : ""}`}>
+            <PinPicker value={picked} onChange={(p) => void describe(p.lat, p.lng, "Pinned on the map")} />
+          </div>
+        </div>
+
+        {/* Chosen place + send */}
+        <div className="border-t border-[#f0f0f0] px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3">
+          {picked ? (
+            <div className="mb-3 flex items-start gap-3">
+              <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#fdecea] text-[#c0281b]"><PinIcon className="h-4 w-4" /></span>
+              <div className="min-w-0"><div className="truncate text-[15px] font-semibold">{picked.name}</div><div className="truncate text-[13px] text-[#5d5d5d]">{picked.area}</div></div>
+            </div>
+          ) : (
+            <p className="mb-3 text-[14px] text-[#5d5d5d]">Choose a place above. You&apos;ll see it here before sending.</p>
+          )}
+          <button disabled={!picked} onClick={() => picked && onSend({ lat: picked.lat, lng: picked.lng, label: picked.area && !picked.area.startsWith("Finding") ? `${picked.name}, ${picked.area.split(",")[0]}` : picked.name })}
+            className="h-12 w-full rounded-full bg-[#0d0d0d] text-[16px] font-medium text-white transition hover:bg-[#2f2f2f] active:scale-[0.99] disabled:bg-[#e5e5e5] disabled:text-[#8f8f8f]">
+            {picked ? "Send this location" : "Pick a location first"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

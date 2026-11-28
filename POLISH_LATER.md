@@ -35,3 +35,4 @@ Prototype first. These are known catches to fix in the polish pass (Sat 28). Add
 - [x] (done 28 Nov; heavy crops still pass) **Duplicate "after" photo check:** an officer could reuse one after photo for several complaints (seen on Smart City Indore's own before/after page: one photo used for two streets). Store a perceptual hash of every after photo; flag if it matches an earlier one. See `eval/FIXCHECK-INDORE.md`.
 - [ ] AI `same_place` is unreliable alone (accepted a different street); keep GPS as the deciding place check and tell supervisors the AI place answer is advisory.
 - [ ] Photos with no EXIF time fall back to upload time, so an old photo (e.g. from 2020) passes the time check. Consider requiring the in-app camera for officers, or flag "no photo time" as a warning.
+- [ ] WhatsApp "Send location" button (interactive location_request_message) not yet seen on a real phone; falls back to plain text if Meta rejects it.
