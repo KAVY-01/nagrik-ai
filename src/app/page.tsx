@@ -27,6 +27,32 @@ const CHECKS = [
   ["Your answer", "You get a message: is it really fixed? Say no, and it reopens."],
 ];
 
+
+const PROBLEM = [
+  ["3.4★", "rating for Indore 311, the city's official complaint app, from 8,900 reviews", "Google Play, Nov 2026", "https://play.google.com/store/apps/details?id=com.everythingcivic.indore&hl=en_IN"],
+  ["189 of 280", "recent reviews we read were 1 or 2 stars: app crashes, OTP and login trouble, slow fixes", "Our review study", "/research"],
+  ["15", "of those reviews say complaints were marked resolved without the problem being fixed", "Our review study", "/research"],
+] as const;
+
+const BUILT = [
+  { title: "WhatsApp bot", text: "Citizens send a photo, a Hindi voice note or a text. No app, no login. AI reads it and files a ticket in seconds.", cta: "Try it in your browser", href: "/try" },
+  { title: "Live public map", text: "Every complaint in Indore's 85 wards, with its department, deadline and status. Overdue ones show in red.", cta: "Open the map", href: "/map" },
+  { title: "Officer app with fix check", text: "Officers upload an after photo. It's checked for place, time, reuse and whether the problem is gone before the citizen is asked.", cta: "Open the officer view", href: "/officer" },
+];
+
+const RESULTS = [
+  ["34 of 37", "clear photos sorted into the right problem type", "69 real photos from Indian cities across all 10 civic categories, labelled by us. An outside labeller is next."],
+  ["2 of 2", "fake fixes caught in our test", "An unfixed garbage photo and a photo from 2.4 km away were both flagged, not closed."],
+  ["3.7 s", "from photo to filed ticket", "Including AI reading, ward lookup and face and number-plate blurring. One local run."],
+] as const;
+
+const PRIVACY = [
+  "Faces and number plates are blurred before any photo is shown publicly.",
+  "Phone numbers are stored only as a hash and in encrypted form, never shown.",
+  "Emergencies get “call 112” straight away and are never filed as tickets.",
+  "Data is stored in India (Mumbai). Built for the DPDP Act 2023.",
+];
+
 const pill = "inline-flex h-12 items-center justify-center rounded-full px-6 text-[15px] font-medium transition active:scale-[0.98]";
 
 export default function Home() {
@@ -42,7 +68,9 @@ export default function Home() {
             Nagrik AI
           </Link>
           <div className="flex items-center gap-1 md:gap-2">
+            <a href="#problem" className="hidden rounded-full px-4 py-2 text-[15px] text-[#3d3d3d] transition hover:bg-[#f4f4f4] lg:inline-flex">The problem</a>
             <a href="#how" className="hidden rounded-full px-4 py-2 text-[15px] text-[#3d3d3d] transition hover:bg-[#f4f4f4] md:inline-flex">How it works</a>
+            <a href="#results" className="hidden rounded-full px-4 py-2 text-[15px] text-[#3d3d3d] transition hover:bg-[#f4f4f4] lg:inline-flex">Results</a>
             <Link href="/map" className="rounded-full px-4 py-2 text-[15px] text-[#3d3d3d] transition hover:bg-[#f4f4f4]">Live map</Link>
             <Link href="/try" className="rounded-full bg-[#0d0d0d] px-4 py-2 text-[15px] font-medium text-white transition hover:bg-[#2f2f2f]">Try it</Link>
           </div>
@@ -62,6 +90,38 @@ export default function Home() {
           <Link href="/map" className={`${pill} border border-[#e5e5e5] hover:bg-[#f4f4f4]`}>See the live map</Link>
         </div>
         <p className="mt-6 text-[14px] text-[#8f8f8f]">Free · Hindi, Hinglish or English · No app, no login</p>
+      </section>
+
+      {/* The problem */}
+      <section id="problem" className="mx-auto max-w-[1100px] scroll-mt-20 px-4 pb-24 md:px-6">
+        <h2 className="text-[clamp(28px,4vw,40px)] font-semibold tracking-[-0.02em]">The problem</h2>
+        <p className="mt-3 max-w-[640px] text-[17px] leading-relaxed text-[#5d5d5d]">Indore already has a complaint app with a 24-hour fix promise. People still struggle to use it, and many don&apos;t trust that &ldquo;resolved&rdquo; means fixed.</p>
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
+          {PROBLEM.map(([fig, what, src, href], i) => (
+            <div key={fig} data-reveal style={{ ["--d" as string]: `${i * 80}ms` }} className="flex flex-col rounded-3xl bg-[#f7f7f7] p-6">
+              <div className="text-[44px] font-semibold leading-none tracking-[-0.03em]">{fig}</div>
+              <p className="mt-3 flex-1 text-[16px] leading-relaxed">{what}</p>
+              <a href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer" className="mt-4 text-[13.5px] text-[#5d5d5d] underline underline-offset-4 hover:text-[#0d0d0d]">Source: {src}</a>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* What we built */}
+      <section className="mx-auto max-w-[1100px] px-4 pb-24 md:px-6">
+        <h2 className="text-[clamp(28px,4vw,40px)] font-semibold tracking-[-0.02em]">What we built</h2>
+        <p className="mt-3 max-w-[640px] text-[17px] leading-relaxed text-[#5d5d5d]">Three connected parts. Everything below is live and working, so you can try each one.</p>
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
+          {BUILT.map((b, i) => (
+            <Link key={b.title} href={b.href} data-reveal style={{ ["--d" as string]: `${i * 80}ms` }}
+              className="group flex flex-col rounded-3xl border border-[#e5e5e5] p-6 transition hover:border-[#cfcfcf] hover:bg-[#fafafa]">
+              <h3 className="text-[19px] font-semibold">{b.title}</h3>
+              <p className="mt-2 flex-1 text-[15.5px] leading-relaxed text-[#5d5d5d]">{b.text}</p>
+              <span className="mt-5 inline-flex items-center gap-1 text-[15px] font-medium">{b.cta} <span className="transition group-hover:translate-x-0.5">→</span></span>
+            </Link>
+          ))}
+        </div>
+        <p className="mt-4 text-[13.5px] text-[#8f8f8f]">The officer view needs the demo passcode, which we share with judges.</p>
       </section>
 
       {/* Live complaints */}
@@ -124,6 +184,42 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Results so far */}
+      <section id="results" className="scroll-mt-20 bg-[#f9f9f9] py-24">
+        <div className="mx-auto max-w-[1100px] px-4 md:px-6">
+          <h2 className="text-[clamp(28px,4vw,40px)] font-semibold tracking-[-0.02em]">Results so far</h2>
+          <p className="mt-3 max-w-[640px] text-[17px] leading-relaxed text-[#5d5d5d]">Our own tests, stated plainly. Tests anyone outside the team can run are written up next.</p>
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
+            {RESULTS.map(([fig, what, note], i) => (
+              <div key={fig} data-reveal style={{ ["--d" as string]: `${i * 80}ms` }} className="rounded-3xl bg-white p-6 shadow-[0_1px_3px_rgba(0,0,0,0.06)]">
+                <div className="text-[44px] font-semibold leading-none tracking-[-0.03em]">{fig}</div>
+                <div className="mt-3 text-[16px] font-semibold">{what}</div>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-[#5d5d5d]">{note}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Privacy and safety */}
+      <section className="mx-auto max-w-[1100px] px-4 py-24 md:px-6">
+        <div className="grid gap-10 md:grid-cols-2">
+          <div>
+            <h2 className="text-[clamp(28px,4vw,40px)] font-semibold leading-tight tracking-[-0.02em]">Safe by design</h2>
+            <p className="mt-4 text-[17px] leading-relaxed text-[#5d5d5d]">A public complaint system sees people&apos;s faces, homes and phone numbers. We protect them from the start.</p>
+            <p className="mt-6 text-[14px] leading-relaxed text-[#8f8f8f]">Built with Google Gemini, the WhatsApp Cloud API, Supabase (Mumbai) and Next.js. The AI only reads the problem; plain code decides the ward, department and deadline.</p>
+          </div>
+          <ul className="grid gap-3">
+            {PRIVACY.map((t, i) => (
+              <li key={t} data-reveal style={{ ["--d" as string]: `${i * 70}ms` }} className="flex gap-3 rounded-2xl bg-[#f7f7f7] p-4 text-[15.5px] leading-relaxed">
+                <svg viewBox="0 0 24 24" className="mt-0.5 h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z" /></svg>
+                {t}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       {/* Call to action */}
       <section className="px-4 pb-24 md:px-6">
         <div className="mx-auto max-w-[1100px] rounded-[32px] bg-[#0d0d0d] px-6 py-16 text-center text-white md:py-20">
@@ -144,6 +240,7 @@ export default function Home() {
           <div className="flex gap-5">
             <Link href="/try" className="hover:text-[#0d0d0d]">Try it</Link>
             <Link href="/map" className="hover:text-[#0d0d0d]">Live map</Link>
+            <Link href="/research" className="hover:text-[#0d0d0d]">Research</Link>
             <Link href="/officer" className="hover:text-[#0d0d0d]">Officer login</Link>
           </div>
         </div>
