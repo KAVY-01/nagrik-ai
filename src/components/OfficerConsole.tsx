@@ -60,6 +60,7 @@ export default function OfficerConsole() {
           <Link href="/" className="font-display text-[28px] tracking-[-0.03em] text-forest">Nagrik AI</Link>
           <h1 className="mt-6 text-[22px] font-semibold text-forest-deep">Officer sign-in</h1>
           <p className="mt-1 text-[15px] text-muted">This is the city office&apos;s side: see the complaints, then upload the after photo to run the fix check. Demo access uses a shared passcode; a real deployment would use IMC staff logins.</p>
+          <p className="mt-3 bg-sand-light px-3 py-2 text-[15px] text-forest-deep">Demo passcode for judges: <b>1234</b></p>
           <input autoFocus type="password" value={passInput} onChange={(e) => setPassInput(e.target.value)} placeholder="Passcode"
             className="mt-5 h-12 w-full bg-sand-light px-4 text-[17px] outline-none ring-1 ring-forest/15 focus:ring-forest/40" />
           {err && <p className="mt-2 text-[15px] text-alert">{err}</p>}
