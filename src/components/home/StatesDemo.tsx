@@ -18,7 +18,7 @@ function Row({ state, onAnswer }: { state: "filed" | "claimed" | "closed"; onAns
       </div>
       {state === "claimed" && onAnswer && (
         <div className="mt-4 border-2 border-[#12372A] bg-[#F4F6F1] p-4">
-          <p className="text-[15px]">The department says it&apos;s fixed. Their photo passed the check: taken 12 m away, after your complaint, garbage gone.</p>
+          <p className="text-[15px]">The office says it&apos;s fixed. Its photo passed all four checks: taken 12 m away, after your complaint, garbage gone, never used before.</p>
           <p className="mt-2 text-[15px] font-medium">Is it really fixed?</p>
           <div className="mt-3 flex gap-2">
             <button onClick={() => onAnswer(true)} className="px-btn h-10 bg-[#8BCB4A] px-5 text-[15px]">Yes, fixed</button>

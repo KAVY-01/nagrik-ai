@@ -10,7 +10,7 @@ const bit = VT323({ variable: "--font-bit", subsets: ["latin"], weight: "400" })
 
 export const metadata: Metadata = {
   title: "Nagrik AI · Report civic problems",
-  description: "Report a civic problem on WhatsApp, anywhere in India (ward-level in Indore). AI reads it, code routes it to the right municipal body and department, and every complaint is tracked on a live board.",
+  description: "Report a civic problem on WhatsApp with a photo or a Hindi voice note. Nagrik AI sends it to the right city office, shows it on a public map, and only closes it when a new photo proves it is fixed and you agree.",
   icons: { icon: "/favicon.ico", apple: "/icons/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: "Nagrik AI", statusBarStyle: "default" },
 };
