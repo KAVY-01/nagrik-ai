@@ -10,13 +10,13 @@ import { Win, PixelIcon, Bit } from "@/components/Pixel";
 import { waLink, WA_DISPLAY } from "@/lib/whatsapp";
 import khan from "../../public/img/polluted-khan-river.jpg";
 
-const NAV = [["How it works", "#how"], ["See it work", "#demo"], ["Live", "#live"], ["Map", "/map"], ["Research", "/research"]] as const;
+const NAV = [["How it works", "#how"], ["Example", "#demo"], ["Live", "#live"], ["Map", "/map"], ["Research", "/research"]] as const;
 
 const STEPS = [
   { icon: "chat", title: "You send it", text: "Take a photo, record a voice note in Hindi, or type a message on WhatsApp. One tap shares where it is." },
   { icon: "brain", title: "AI gets it", text: "It works out the problem and tells you back in plain words, so you know it understood. Selfies and “hi” are ignored." },
-  { icon: "office", title: "Right office", text: "It finds the exact ward and the department in charge, anywhere in India, sets a deadline and puts it on a public map." },
-  { icon: "eye", title: "Proof of fix", text: "To close it, the office must send a new photo from the same spot with the problem gone. AI checks it. Then you have the final say." },
+  { icon: "office", title: "Right office", text: "It finds the ward and the office in charge, anywhere in India, and sets a deadline. One tap sends it to them on WhatsApp." },
+  { icon: "eye", title: "Proof of fix", text: "To close it, the office uploads a new photo from the same spot. AI checks the problem is really gone. Then you have the final say." },
 ] as const;
 
 // Indore 311 Play Store reviews we read (280, 27 Nov 2026), grouped by keyword. See /research.
@@ -27,7 +27,7 @@ const REVIEWS = [
 const MAX = 81;
 
 const RESULTS = [
-  ["34/37", "clear photos sorted correctly", "Real photos from Indian cities, all 10 problem types (51/69 counting blurry ones). Labelled by us; an outside check is next."],
+  ["34/37", "photos put in the right category", "Real photos from Indian cities, all 10 problem types (51/69 counting blurry ones). Labelled by us; an outside check is next."],
   ["3/3", "fake fixes caught", "A photo with the garbage still there, one taken 2.4 km away, and a reused photo. All flagged, none closed."],
   ["3.7s", "from photo to ticket", "Including the AI reading it, finding the ward and blurring faces and number plates. One local run."],
 ] as const;
@@ -136,10 +136,10 @@ export default function Home() {
                   <div className="sm:col-span-2"><dt className="font-bit text-[18px] text-[#55625A]">ROUTED TO</dt><dd>Indore Municipal Corporation · Health (Swachh Bharat Mission)</dd></div>
                   <div><dt className="font-bit text-[18px] text-[#55625A]">WARD</dt><dd>58, Emli Bazaar</dd></div>
                   <div><dt className="font-bit text-[18px] text-[#55625A]">FIX BY</dt><dd>Tomorrow, 3:15 pm (24 h)</dd></div>
-                  <div><dt className="font-bit text-[18px] text-[#55625A]">IF NOT FIXED</dt><dd>IMC Commissioner</dd></div>
+                  <div><dt className="font-bit text-[18px] text-[#55625A]">IF LATE, GOES UP TO</dt><dd>IMC Commissioner</dd></div>
                   <div><dt className="font-bit text-[18px] text-[#55625A]">OUTSIDE INDORE</dt><dd>That city, town or village council</dd></div>
                 </dl>
-                <div className="px-btn mt-5 h-11 w-full bg-[#25d366] text-[15px] text-[#0b3d1f]"><WhatsAppIcon className="h-4 w-4" />Send it to them from your WhatsApp</div>
+                <div className="px-btn mt-5 h-11 w-full bg-[#25d366] text-[15px] text-[#0b3d1f]"><WhatsAppIcon className="h-4 w-4" />Forward it to the office on WhatsApp</div>
               </Win>
             </div>
 
@@ -147,10 +147,11 @@ export default function Home() {
               <Win title="fix_check.exe" bodyClass="grid gap-5 p-5 sm:grid-cols-[200px_1fr]">
                 <div className="relative aspect-[4/5] overflow-hidden border-2 border-[#12372A] bg-[#E3E8DD] sm:aspect-auto">
                   <Image src={khan} alt="Before: rubbish in the Khan river, Indore" fill sizes="200px" className="object-cover grayscale" />
-                  <Bit className="absolute bottom-0 left-0 bg-[#12372A] px-2 py-1 text-[#F4F6F1]">CITIZEN&apos;S PHOTO</Bit>
+                  <Bit className="absolute bottom-0 left-0 bg-[#12372A] px-2 py-1 text-[#F4F6F1]">BEFORE · CITIZEN&apos;S PHOTO</Bit>
                 </div>
                 <div>
                   <h3 className="font-pixel text-[24px] font-bold">Is the &ldquo;fixed&rdquo; photo real?</h3>
+                  <p className="mt-2 text-[15.5px] leading-relaxed">When the office says it&apos;s done, it uploads an after photo. Nagrik AI checks four things:</p>
                   <ul className="mt-3 grid gap-2.5 text-[15.5px]">
                     {[["Same place", "taken 12 m from the complaint"], ["Taken after", "newer than the complaint"], ["Problem gone", "AI compared before and after"], ["Never used before", "not copied from another complaint"]].map(([a, b]) => (
                       <li key={a} className="flex items-center gap-3"><span className="grid h-6 w-6 shrink-0 place-items-center border-2 border-[#12372A] bg-[#8BCB4A]"><PixelIcon name="check" size={14} /></span><span><b>{a}</b> · {b}</span></li>
@@ -205,12 +206,12 @@ export default function Home() {
         <div className="grid gap-10 lg:grid-cols-[1fr_1.5fr] lg:items-start">
           <div>
             <h2 className="font-pixel text-[clamp(32px,4.4vw,56px)] font-bold leading-none">Open right now</h2>
-            <p className="mt-3 max-w-[40ch] text-[17px] leading-relaxed">Straight from the live database: what was reported, where, when, and whether it&apos;s fixed. Any citizen can see this. Tap one for details.</p>
+            <p className="mt-3 max-w-[40ch] text-[17px] leading-relaxed">Straight from the live database: what was reported, where, when, and whether it&apos;s fixed. Anyone can see this. While we test, most are complaints we filed ourselves. Tap one for details.</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/map" className="px-btn h-11 bg-[#8BCB4A] px-5 text-[15px]"><PixelIcon name="pin" size={16} />Open the live map</Link>
             </div>
             <div className="mt-8 grid gap-2">
-              {[["#D9F2C4", "Fixed"], ["#FBEFD5", "Waiting for the citizen"], ["#FBE3DF", "Overdue or fix rejected"], ["#E3E8DD", "Open"]].map(([c, l]) => (
+              {[["#E3E8DD", "Open"], ["#FBEFD5", "Fixed, waiting for the citizen’s yes"], ["#D9F2C4", "Fixed and confirmed"], ["#FBE3DF", "Overdue, or fake fix caught"], ["#d92d20", "Urgent: danger to people"]].map(([c, l]) => (
                 <Bit key={l} className="flex items-center gap-2"><span className="h-4 w-4 border-2 border-[#12372A]" style={{ background: c }} />{l}</Bit>
               ))}
             </div>

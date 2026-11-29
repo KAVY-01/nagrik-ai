@@ -10,9 +10,9 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   needs_confirmation: { label: "Open", cls: "bg-[#E8EDE3] text-[#12372A]" },
   needs_review: { label: "Open", cls: "bg-[#E8EDE3] text-[#12372A]" },
   in_progress: { label: "Being fixed", cls: "bg-[#E2ECFA] text-[#1E4F9A]" },
-  resolved_pending: { label: "Awaiting confirmation", cls: "bg-[#FBEFD5] text-[#8A5A0B]" },
+  resolved_pending: { label: "Waiting for citizen", cls: "bg-[#FBEFD5] text-[#8A5A0B]" },
   closed: { label: "Fixed", cls: "bg-[#D9F2C4] text-[#2E5A10]" },
-  flagged: { label: "Fix rejected", cls: "bg-[#FBE3DF] text-[#A3271B]" },
+  flagged: { label: "Fake fix caught", cls: "bg-[#FBE3DF] text-[#A3271B]" },
 };
 const OVERDUE = { label: "Overdue", cls: "bg-[#FBE3DF] text-[#A3271B]" };
 const URGENT = { label: "Urgent", cls: "bg-[#d92d20] text-white" };

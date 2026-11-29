@@ -87,9 +87,9 @@ pothole_road (pothole or damaged road), streetlight (not working/damaged), sewer
 water_leak (pipeline leak, no water supply, dirty water), dangerous_other (fallen tree, exposed wire, collapsing structure, other public hazard),
 not_civic (unrelated, spam, selfie, private dispute), emergency (fire, accident, crime, medical — person at risk right now).
 Rules: if anyone may be in immediate danger, choose emergency. If voice is given, put a verbatim transcript in "transcript" (else null).
-"location_hint": any landmark/colony/street mentioned (else null). summary_en and summary_hi: one short sentence each.
+"location_hint": any landmark/colony/street mentioned (else null). summary_en and summary_hi: one short sentence each, stating the problem itself (not "The citizen reports...").
 description_en: 1–2 plain sentences saying what you actually see in the photo (the scene, objects, their condition, how big/bad it looks),
-or without a photo what the person said. Always describe, even when it is not a civic problem (e.g. "A selfie of a man indoors.").
+or without a photo, the problem the person described, stated plainly (e.g. "A large pothole near the bus stop; two bikes slipped on it today."). Never start with "The citizen reports" or "The user says". Always describe, even when it is not a civic problem (e.g. "A selfie of a man indoors.").
 Greetings, chit-chat, jokes or random words with no problem described are not_civic.
 confidence: 0–1, be honest. contains_faces_or_plates: true if the photo shows identifiable faces or vehicle number plates.`;
 

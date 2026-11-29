@@ -430,7 +430,7 @@ export default function ComplaintMap() {
               </button>
 
               <p className="text-xs text-muted">
-                Red ring = past target time · bigger pin = more reports{updated && <> · updated {ago(updated)}</>}
+                Red ring = past its deadline · bigger pin = more people reported it{updated && <> · updated {ago(updated)}</>}
               </p>
             </div>
           )}
