@@ -90,7 +90,7 @@ export default function LocationSheet({ mode, onClose, onSend }: { mode: Locatio
         <div className="flex-1 overflow-y-auto px-5 pb-4">
           {/* 1. Current location */}
           <button onClick={locate} disabled={locating}
-            className="mt-2 flex h-14 w-full items-center gap-3 rounded-2xl bg-[#0d0d0d] px-4 text-left text-white transition hover:bg-[#2f2f2f] active:scale-[0.99] disabled:opacity-70">
+            className="mt-2 flex h-14 w-full items-center gap-3 rounded-2xl bg-[#12372A] px-4 text-left text-white transition hover:bg-[#1E4D3B] active:scale-[0.99] disabled:opacity-70">
             <LocateIcon />
             <span className="flex-1">
               <span className="block text-[16px] font-medium">{locating ? "Finding you…" : "Use my current location"}</span>
@@ -101,7 +101,7 @@ export default function LocationSheet({ mode, onClose, onSend }: { mode: Locatio
 
           {/* 2. Type an address */}
           <div className="relative mt-3">
-            <div className="flex h-14 items-center gap-3 rounded-2xl border border-[#e5e5e5] bg-white px-4 focus-within:border-[#0d0d0d]">
+            <div className="flex h-14 items-center gap-3 rounded-2xl border border-[#e5e5e5] bg-white px-4 focus-within:border-[#12372A]">
               <SearchIcon />
               <input ref={inputRef} id="loc-search" value={q} onChange={(e) => { setQ(e.target.value); setSearching(e.target.value.trim().length >= 2); }} placeholder="Type an address or landmark"
                 autoComplete="off" enterKeyHint="search"
@@ -128,7 +128,7 @@ export default function LocationSheet({ mode, onClose, onSend }: { mode: Locatio
           <div className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {SPOTS.map((s) => (
               <button key={s.name} onClick={() => choose(s)}
-                className={`h-9 shrink-0 rounded-full px-3.5 text-[14px] font-medium transition active:scale-95 ${picked?.name === s.name ? "bg-[#0d0d0d] text-white" : "border border-[#e5e5e5] hover:bg-[#f4f4f4]"}`}>
+                className={`h-9 shrink-0 rounded-full px-3.5 text-[14px] font-medium transition active:scale-95 ${picked?.name === s.name ? "bg-[#12372A] text-white" : "border border-[#e5e5e5] hover:bg-[#f4f4f4]"}`}>
                 {s.name}
               </button>
             ))}
@@ -152,7 +152,7 @@ export default function LocationSheet({ mode, onClose, onSend }: { mode: Locatio
             <p className="mb-3 text-[14px] text-[#5d5d5d]">Choose a place above. You&apos;ll see it here before sending.</p>
           )}
           <button disabled={!picked} onClick={() => picked && onSend({ lat: picked.lat, lng: picked.lng, label: picked.area && !picked.area.startsWith("Finding") ? `${picked.name}, ${picked.area.split(",")[0]}` : picked.name })}
-            className="h-12 w-full rounded-full bg-[#0d0d0d] text-[16px] font-medium text-white transition hover:bg-[#2f2f2f] active:scale-[0.99] disabled:bg-[#e5e5e5] disabled:text-[#8f8f8f]">
+            className="h-12 w-full rounded-full bg-[#12372A] text-[16px] font-medium text-white transition hover:bg-[#1E4D3B] active:scale-[0.99] disabled:bg-[#e5e5e5] disabled:text-[#8f8f8f]">
             {picked ? "Send this location" : "Pick a location first"}
           </button>
         </div>

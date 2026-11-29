@@ -400,7 +400,7 @@ export default function TryChat() {
           onClick={() => (rec ? void stopRec() : text.trim() ? sendText() : void startRec())}
           disabled={busy}
           aria-label={rec ? "Send voice note" : text.trim() ? "Send" : "Record a voice note"}
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#0d0d0d] text-white transition duration-200 hover:bg-[#2f2f2f] active:scale-90 disabled:bg-[#d7d7d7]"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#12372A] text-white transition duration-200 hover:bg-[#1E4D3B] active:scale-90 disabled:bg-[#d7d7d7]"
         >
           {rec || text.trim() ? <SendIcon /> : <MicIcon />}
         </button>
@@ -429,12 +429,12 @@ export default function TryChat() {
   return (
     <div data-ui className="gpt app-screen relative flex h-full overflow-hidden bg-white text-[#0d0d0d]">
       {/* Sidebar (laptops): who this is, and where you are in the 3 steps */}
-      <aside className="hidden w-[272px] shrink-0 flex-col bg-[#f9f9f9] p-3 lg:flex">
-        <Link href="/" className="flex items-center gap-2.5 rounded-lg px-2 py-2 transition hover:bg-[#ececec]">
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-[#0d0d0d] text-[14px] font-semibold text-white">न</span>
+      <aside className="hidden w-[272px] shrink-0 flex-col bg-[#F4F6F1] p-3 lg:flex">
+        <Link href="/" className="flex items-center gap-2.5 rounded-lg px-2 py-2 transition hover:bg-[#E8EDE3]">
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-[#12372A] text-[14px] font-semibold text-white">न</span>
           <span className="text-[16px] font-semibold">Nagrik AI</span>
         </Link>
-        <button onClick={restart} disabled={busy} className="mt-2 flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[15px] transition hover:bg-[#ececec] disabled:opacity-40">
+        <button onClick={restart} disabled={busy} className="mt-2 flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[15px] transition hover:bg-[#E8EDE3] disabled:opacity-40">
           <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
           New complaint
         </button>
@@ -445,8 +445,8 @@ export default function TryChat() {
             const done = i < stepNow || (i === 2 && filed);
             const now = i === stepNow && !filed;
             return (
-              <li key={t} className={`flex gap-3 rounded-lg px-3 py-2.5 ${now ? "bg-[#ececec]" : ""}`}>
-                <span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[12px] font-semibold ${done ? "bg-[#10a37f] text-white" : now ? "bg-[#0d0d0d] text-white" : "bg-[#e5e5e5] text-[#5d5d5d]"}`}>
+              <li key={t} className={`flex gap-3 rounded-lg px-3 py-2.5 ${now ? "bg-[#E8EDE3]" : ""}`}>
+                <span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[12px] font-semibold ${done ? "bg-[#5E9A2A] text-white" : now ? "bg-[#12372A] text-white" : "bg-[#e5e5e5] text-[#5d5d5d]"}`}>
                   {done ? <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg> : i + 1}
                 </span>
                 <span className="min-w-0">
@@ -459,8 +459,8 @@ export default function TryChat() {
         </ol>
 
         <div className="mt-auto grid gap-1">
-          <Link href="/map" className="rounded-lg px-3 py-2.5 text-[14.5px] transition hover:bg-[#ececec]">See the live map</Link>
-          <Link href="/" className="rounded-lg px-3 py-2.5 text-[14.5px] transition hover:bg-[#ececec]">About Nagrik AI</Link>
+          <Link href="/map" className="rounded-lg px-3 py-2.5 text-[14.5px] transition hover:bg-[#E8EDE3]">See the live map</Link>
+          <Link href="/" className="rounded-lg px-3 py-2.5 text-[14.5px] transition hover:bg-[#E8EDE3]">About Nagrik AI</Link>
           <p className="px-3 pb-1 pt-2 text-[12.5px] leading-snug text-[#8f8f8f]">Test chat. Complaints filed here appear on the public live map.</p>
         </div>
       </aside>
@@ -474,7 +474,7 @@ export default function TryChat() {
           <div className="min-w-0 flex-1">
             <div className="truncate text-[17px] font-semibold leading-tight">Report a civic problem</div>
             <div className="flex items-center gap-1.5 truncate text-[13px] text-[#5d5d5d]">
-              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${busy || rec ? "bg-[#d9461f]" : "bg-[#10a37f]"}`} />
+              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${busy || rec ? "bg-[#d9461f]" : "bg-[#5E9A2A]"}`} />
               {busy ? "Reading…" : rec ? "Listening…" : "Nagrik AI · anywhere in India · replies in seconds"}
             </div>
           </div>
@@ -482,7 +482,7 @@ export default function TryChat() {
             className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#25d366] px-3 py-2 text-[13px] font-medium text-[#0b3d1f] transition hover:bg-[#1fbe5b] active:scale-95">
             <WhatsAppIcon className="h-4 w-4" /><span className="hidden sm:inline">WhatsApp</span>
           </a>
-          <AppInstall className="shrink-0 rounded-full bg-[#0d0d0d] px-3.5 py-2 text-[13px] font-medium text-white transition hover:bg-[#2f2f2f] active:scale-95" />
+          <AppInstall className="shrink-0 rounded-full bg-[#12372A] px-3.5 py-2 text-[13px] font-medium text-white transition hover:bg-[#1E4D3B] active:scale-95" />
           <button onClick={restart} disabled={busy} className="flex shrink-0 items-center gap-1.5 rounded-full border border-[#e5e5e5] px-3.5 py-2 text-[13px] font-medium transition hover:bg-[#f4f4f4] active:scale-95 disabled:opacity-40 lg:hidden">
             New
           </button>
@@ -494,7 +494,7 @@ export default function TryChat() {
             const done = i < stepNow || (i === 2 && filed);
             return (
               <div key={t} className="min-w-0 flex-1">
-                <div className={`h-1 rounded-full ${done ? "bg-[#10a37f]" : i === stepNow ? "bg-[#0d0d0d]" : "bg-[#e5e5e5]"}`} />
+                <div className={`h-1 rounded-full ${done ? "bg-[#5E9A2A]" : i === stepNow ? "bg-[#12372A]" : "bg-[#e5e5e5]"}`} />
                 <div className={`mt-1 truncate text-[11.5px] ${i === stepNow && !filed ? "font-medium text-[#0d0d0d]" : "text-[#8f8f8f]"}`}>{t}</div>
               </div>
             );
@@ -532,7 +532,7 @@ export default function TryChat() {
                 {(stepNow <= 1 || ready) && !rec && (
                   <div className="mb-2 flex items-center gap-2">
                     {urgentToggle}
-                    {urgent && <a href="tel:112" className="inline-flex h-9 items-center rounded-full bg-[#0d0d0d] px-3.5 text-[13.5px] font-medium text-white">Call 112</a>}
+                    {urgent && <a href="tel:112" className="inline-flex h-9 items-center rounded-full bg-[#12372A] px-3.5 text-[13.5px] font-medium text-white">Call 112</a>}
                   </div>
                 )}
                 {stepNow === 1 && !busy && !rec && (
@@ -541,7 +541,7 @@ export default function TryChat() {
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                       {([["locate", "Use my current location", "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v3M12 19v3M2 12h3M19 12h3"], ["search", "Type an address", "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM20 20l-3.5-3.5"], ["map", "Pick on the map", "M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21Z"]] as const).map(([m, label, d], i) => (
                         <button key={m} onClick={() => setLocMode(m)}
-                          className={`flex h-12 items-center justify-center gap-2 rounded-full px-4 text-[15px] font-medium transition active:scale-[0.98] ${i === 0 ? "bg-[#0d0d0d] text-white hover:bg-[#2f2f2f]" : "border border-[#e5e5e5] bg-white hover:bg-[#f4f4f4]"}`}>
+                          className={`flex h-12 items-center justify-center gap-2 rounded-full px-4 text-[15px] font-medium transition active:scale-[0.98] ${i === 0 ? "bg-[#12372A] text-white hover:bg-[#1E4D3B]" : "border border-[#e5e5e5] bg-white hover:bg-[#f4f4f4]"}`}>
                           <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
                           {label}
                         </button>
@@ -588,7 +588,7 @@ function Turn({ m, onFix, onAfter }: { m: Msg; onFix: (id: string, fixed: boolea
   const said = "min-w-0 max-w-[88%] whitespace-pre-line pt-1 text-[16px] leading-[1.65] text-[#0d0d0d]";
 
   if (m.type === "typing")
-    return <div className={row}>{avatar}<div className="flex items-center gap-2 pt-2 text-[15px] text-[#5d5d5d]"><span className="h-3 w-3 animate-pulse rounded-full bg-[#0d0d0d]" /> {m.label ?? "Checking your complaint…"}</div></div>;
+    return <div className={row}>{avatar}<div className="flex items-center gap-2 pt-2 text-[15px] text-[#5d5d5d]"><span className="h-3 w-3 animate-pulse rounded-full bg-[#12372A]" /> {m.label ?? "Checking your complaint…"}</div></div>;
 
   if (m.type === "image")
     return (
@@ -657,7 +657,7 @@ function Turn({ m, onFix, onAfter }: { m: Msg; onFix: (id: string, fixed: boolea
               <p className="mt-2 text-[15px] text-[#5d5d5d]">You answered: {m.answered === "yes" ? "Yes, fixed" : "Not fixed"}</p>
             ) : (
               <div className="mt-4 grid grid-cols-2 gap-2">
-                <button onClick={() => onFix(m.publicId, true)} className="h-11 rounded-full bg-[#0d0d0d] text-[15px] font-medium text-white transition hover:bg-[#2f2f2f] active:scale-[0.98]">Yes, fixed</button>
+                <button onClick={() => onFix(m.publicId, true)} className="h-11 rounded-full bg-[#12372A] text-[15px] font-medium text-white transition hover:bg-[#1E4D3B] active:scale-[0.98]">Yes, fixed</button>
                 <button onClick={() => onFix(m.publicId, false)} className="h-11 rounded-full border border-[#e5e5e5] text-[15px] font-medium transition hover:bg-[#f4f4f4] active:scale-[0.98]">Not fixed</button>
               </div>
             )}

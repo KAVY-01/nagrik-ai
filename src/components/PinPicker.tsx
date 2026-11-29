@@ -20,7 +20,7 @@ export default function PinPicker({ value, onChange }: { value: { lat: number; l
     L.control.attribution({ prefix: false }).addAttribution(ATTRIBUTION).addTo(m);
     L.tileLayer(TILE_URL, TILE_OPTIONS).addTo(m);
     fetch("/api/public/wards").then((r) => r.json()).then((fc) =>
-      L.geoJSON(fc, { style: { color: "#18191b", weight: 1, opacity: 0.35, fillOpacity: 0.02, fillColor: "#18191b" } }).addTo(m).bringToBack(),
+      L.geoJSON(fc, { style: { color: "#12372a", weight: 1, opacity: 0.35, fillOpacity: 0.02, fillColor: "#12372a" } }).addTo(m).bringToBack(),
     ).catch(() => {});
     m.on("click", (e: L.LeafletMouseEvent) => cb.current({ lat: e.latlng.lat, lng: e.latlng.lng }));
     map.current = m;

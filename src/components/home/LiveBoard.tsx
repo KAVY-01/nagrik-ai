@@ -6,15 +6,15 @@ import type { PublicComplaint } from "@/app/api/public/complaints/route";
 
 // One clear status per complaint, in plain words.
 const STATUS: Record<string, { label: string; cls: string }> = {
-  open: { label: "Open", cls: "bg-[#2b2d31] text-[#eff0f1]" },
-  needs_confirmation: { label: "Open", cls: "bg-[#2b2d31] text-[#eff0f1]" },
-  needs_review: { label: "Open", cls: "bg-[#2b2d31] text-[#eff0f1]" },
-  in_progress: { label: "Being fixed", cls: "bg-[#14243f] text-[#8ab4ff]" },
-  resolved_pending: { label: "Awaiting confirmation", cls: "bg-[#3a2a10] text-[#f5b74a]" },
-  closed: { label: "Fixed", cls: "bg-[#12331f] text-[#6fdc8c]" },
-  flagged: { label: "Fix rejected", cls: "bg-[#3d1a14] text-[#ff8a6b]" },
+  open: { label: "Open", cls: "bg-[#E8EDE3] text-[#12372A]" },
+  needs_confirmation: { label: "Open", cls: "bg-[#E8EDE3] text-[#12372A]" },
+  needs_review: { label: "Open", cls: "bg-[#E8EDE3] text-[#12372A]" },
+  in_progress: { label: "Being fixed", cls: "bg-[#E2ECFA] text-[#1E4F9A]" },
+  resolved_pending: { label: "Awaiting confirmation", cls: "bg-[#FBEFD5] text-[#8A5A0B]" },
+  closed: { label: "Fixed", cls: "bg-[#D9F2C4] text-[#2E5A10]" },
+  flagged: { label: "Fix rejected", cls: "bg-[#FBE3DF] text-[#A3271B]" },
 };
-const OVERDUE = { label: "Overdue", cls: "bg-[#3d1a14] text-[#ff8a6b]" };
+const OVERDUE = { label: "Overdue", cls: "bg-[#FBE3DF] text-[#A3271B]" };
 const URGENT = { label: "🚨 Urgent", cls: "bg-[#d92d20] text-white" };
 
 const ago = (iso: string) => {
@@ -40,45 +40,45 @@ export default function LiveBoard() {
   }, []);
 
   return (
-    <div className="text-[#eff0f1]">
+    <div className="text-[#12372A]">
       <ul aria-live="polite" className="grid gap-1.5">
         {rows === null && !failed && Array.from({ length: 4 }, (_, i) => (
-          <li key={i} className="flex items-center gap-4 rounded-xl bg-[#222427] px-5 py-4">
-            <span className="h-10 w-10 rounded-full bg-[#2b2d31]" />
-            <span className="h-4 w-1/2 rounded-full bg-[#2b2d31]" />
+          <li key={i} className="flex items-center gap-4 rounded-xl bg-[#FFFFFF] px-5 py-4">
+            <span className="h-10 w-10 rounded-full bg-[#E8EDE3]" />
+            <span className="h-4 w-1/2 rounded-full bg-[#E8EDE3]" />
           </li>
         ))}
         {failed && (
-          <li className="px-5 py-6 text-[15px] text-[#9c9ea3]">
-            Couldn&apos;t load complaints right now. <Link href="/map" className="font-medium text-[#eff0f1] underline underline-offset-4">Open the map</Link>
+          <li className="px-5 py-6 text-[15px] text-[#55625A]">
+            Couldn&apos;t load complaints right now. <Link href="/map" className="font-medium text-[#12372A] underline underline-offset-4">Open the map</Link>
           </li>
         )}
-        {rows?.length === 0 && <li className="px-5 py-6 text-[15px] text-[#9c9ea3]">No open complaints right now.</li>}
+        {rows?.length === 0 && <li className="px-5 py-6 text-[15px] text-[#55625A]">No open complaints right now.</li>}
         {rows?.map((c) => {
           const info = CATEGORY_INFO[c.category];
           const st = c.overdue ? OVERDUE : c.urgent && ["open", "in_progress", "needs_confirmation", "needs_review"].includes(c.status) ? URGENT : STATUS[c.status] ?? STATUS.open;
           const isOpen = c.public_id === open;
           const where = [c.ward_no ? `Ward ${c.ward_no}` : null, c.ward_name].filter(Boolean).join(", ");
           return (
-            <li key={c.public_id} className="overflow-hidden rounded-xl bg-[#222427]">
+            <li key={c.public_id} className="overflow-hidden rounded-xl bg-[#FFFFFF]">
               <button onClick={() => setOpen(isOpen ? null : c.public_id)} aria-expanded={isOpen}
-                className="flex w-full items-center gap-4 px-4 py-4 text-left transition hover:bg-[#26282b] md:px-5">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#2b2d31]" aria-hidden>
+                className="flex w-full items-center gap-4 px-4 py-4 text-left transition hover:bg-[#F8FAF6] md:px-5">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#E8EDE3]" aria-hidden>
                   <CatIcon cat={c.category} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[16px] font-medium">{info?.label ?? c.category}</span>
-                  <span className="block truncate text-[14px] text-[#9c9ea3]">{where || "Location shared"} · {ago(c.created_at)}</span>
+                  <span className="block truncate text-[14px] text-[#55625A]">{where || "Location shared"} · {ago(c.created_at)}</span>
                 </span>
                 <span className={`shrink-0 rounded-full px-3 py-1 text-[13px] font-medium ${st.cls}`}>{st.label}</span>
               </button>
               {isOpen && (
                 <div className="anim-fade px-4 pb-5 pl-[72px] text-[15px] leading-relaxed md:px-5 md:pl-[76px]">
                   <p>{c.summary_en}</p>
-                  <p className="mt-1 text-[14px] text-[#9c9ea3]">
+                  <p className="mt-1 text-[14px] text-[#55625A]">
                     {c.public_id} · Sent to {c.authority ? `${c.authority} · ` : ""}{c.department ?? "the zonal office"}{c.upvotes > 0 ? ` · ${c.upvotes + 1} people reported it` : ""}
                   </p>
-                  <Link href={`/map?focus=${c.public_id}`} className="mt-3 inline-flex rounded-full border border-[#3a3c41] px-3.5 py-1.5 text-[14px] font-medium transition hover:bg-[#2b2d31]">Show on map →</Link>
+                  <Link href={`/map?focus=${c.public_id}`} className="mt-3 inline-flex rounded-full border border-[#DCE3D5] px-3.5 py-1.5 text-[14px] font-medium transition hover:bg-[#E8EDE3]">Show on map →</Link>
                 </div>
               )}
             </li>
