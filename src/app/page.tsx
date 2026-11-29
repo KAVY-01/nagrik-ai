@@ -79,8 +79,8 @@ export default function Home() {
           </p>
           <div className="mt-9 flex flex-wrap justify-center gap-4">
             <Link href="/try" className="px-btn h-12 bg-[#8BCB4A] px-6 text-[17px]"><PixelIcon name="arrow" size={16} />Try the bot</Link>
-            <Link href="/map" className="px-btn h-12 bg-white px-6 text-[17px]"><PixelIcon name="pin" size={16} />Live map</Link>
             <a href="#how" className="px-btn h-12 bg-white px-6 text-[17px]">How it works</a>
+            <Link href="/map" className="px-btn h-12 bg-white px-6 text-[17px]"><PixelIcon name="pin" size={16} />Live map</Link>
           </div>
           <div className="mx-auto mt-12 flex max-w-[760px] flex-wrap justify-center gap-x-6 gap-y-2">
             {["No app to download", "Speak in Hindi", "Works anywhere in India", "Fake fixes get caught"].map((t) => (
