@@ -15,16 +15,27 @@ export type Understood =
   | { kind: "complaint"; reply: string; category: string; summary: string; description: string; signed: string; urgent: boolean };
 
 // ---- small talk (no AI call) ----
-const GREETING = /^(hi+|hello+|hey+|hey there|yo+|sup|wassup|whats ?up|what'?s up|hola|hlo|helo|namaste|namaskar|ram ram|jai shree krishna|good (morning|afternoon|evening|night)|kaise ho|kya haal( hai)?|help|start|menu|join .*)[\s!.?]*$/i;
+// Greetings, also repeated or joined ("hihi", "hi hi", "hello bot", "hey nagrik ai 👋").
+const HELLO = "(?:h+i+|hii+|hello+|hel+o+|hlo+|hey+|heya|yo+|hola|namaste|namaskar|namaskaram|vanakkam|sat sri akal|salaam|salam|ram ram|radhe radhe|jai shree krishna|jai shri ram|good (?:morning|afternoon|evening|night)|gm|kaise ho|kaisa hai|kya haal(?: hai)?|sup|wassup|whats ?up|what'?s up)";
+const GREETING = new RegExp(`^(?:${HELLO}[\\s,]*)+(?:there|bot|nagrik(?: ai)?|ji|bhai|bhaiya|didi|sir|madam|mam|friend|everyone|all)?[\\s!.?,]*$|^(?:help|start|menu|join .*)[\\s!.?]*$`, "i");
 const THANKS = /^(thanks?|thank you|thx|ty|ok+|okay|k|cool|nice|great|dhanyavaad|dhanyawad|shukriya|theek hai|accha|achha)[\s!.?]*$/i;
 
 export const GREETING_REPLY =
-  "Hi! 👋 Tell me about a civic problem near you: send a *photo*, a *voice note* or a few words (for example \"garbage pile near the bus stop\").\n\nनमस्ते! अपने आस-पास की समस्या बताइए: *फोटो*, *वॉइस नोट* या कुछ शब्द भेजें।";
+  "Hi! 👋 I'm Nagrik AI. I help you report problems in your area, like garbage, potholes, broken streetlights or water leaks, and I make sure they get fixed.\n\nJust send a *photo*, a *voice note* or a few words (for example \"garbage pile near the bus stop\").\n\nनमस्ते! 👋 अपने आस-पास की समस्या बताइए: *फोटो*, *वॉइस नोट* या कुछ शब्द भेजें।";
+
+/** Friendly answer when the message isn't about a public problem. Never repeats an AI description of a text message. */
+export function notCivicReply(description: string | undefined, kind: "photo" | "voice" | "text"): string {
+  const nudge = "I help with public problems like garbage, potholes, streetlights, drains or water leaks. If there's one near you, send a *photo*, a *voice note* or a few words and I'll take it from there. 🙏";
+  if (kind === "text" || !description) return `Thanks for your message! 😊 ${nudge}`;
+  const what = kind === "photo" ? `In your photo I can see: ${description}` : `In your voice note I heard: ${description}`;
+  return `Thanks for sending this! ${what}\n\nIt doesn't look like a public problem (like garbage, a pothole, a broken streetlight, a drain or a water leak), so I haven't filed anything. If I got it wrong, tell me in a few words what the problem is. 🙏`;
+}
 
 /** Instant answer for greetings / "ok" / very short text, else null. */
 export function smallTalk(text?: string): string | null {
-  const t = (text ?? "").trim();
-  if (!t) return null;
+  // Ignore emojis and stretched punctuation so "Hihi 😄!!" reads as "hihi".
+  const t = (text ?? "").replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "").replace(/\s+/g, " ").trim();
+  if (!t) return (text ?? "").trim() ? GREETING_REPLY : null; // only emojis → greet back
   if (GREETING.test(t)) return GREETING_REPLY;
   if (THANKS.test(t)) return "You're welcome! Send a photo, voice note or message whenever you see a problem. 🙏";
   if (t.replace(/[^\p{L}\p{N}]/gu, "").length < 3) return GREETING_REPLY;
@@ -70,7 +81,7 @@ export async function understand(input: Input): Promise<Understood> {
   try { t = await triage(input); } catch (e) { if (risk) return { kind: "emergency", reply: EMERGENCY_REPLY }; throw e; }
   if (t.category === "emergency") return { kind: "emergency", reply: EMERGENCY_REPLY };
   if (t.category === "not_civic") {
-    return { kind: "not_civic", reply: `${seen(t, !!input.image)}\n\nThat doesn't look like a civic problem, so I haven't filed anything. Send a photo, voice note or message about garbage, a pothole, a streetlight, a drain, a water leak or another public problem.` };
+    return { kind: "not_civic", reply: notCivicReply(t.description_en, input.image ? "photo" : input.audio ? "voice" : "text") };
   }
   const info = CATEGORY_INFO[t.category];
   const urgent = risk || looksUrgent(input.text) || looksUrgent(t.transcript) || (t.severity === "high" && t.category === "dangerous_other");

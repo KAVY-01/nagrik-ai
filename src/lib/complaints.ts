@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { triage, ROUTING, GENERIC_DEPARTMENT, type Category, type MediaPart } from "./triage";
 import { resolveArea, type Area } from "./place";
-import { verifyTriage } from "./understand";
+import { verifyTriage, notCivicReply } from "./understand";
 import { authorityMessage, shareShortUrl, waShare } from "./handoff";
 import type { Channel } from "../data/authorities";
 import { looksLikeEmergency, looksUrgent, EMERGENCY_REPLY, URGENT_NOTE } from "./emergency";
@@ -81,8 +81,7 @@ export async function createComplaint(input: NewComplaint): Promise<Outcome> {
   }
   if (t.category === "not_civic") {
     await logAi(null);
-    const saw = t.description_en ? `${input.image ? "📷 In your photo I can see: " : "I understood: "}${t.description_en}\n\n` : "";
-    return { kind: "not_civic", reply: `${saw}That doesn't look like a civic problem, so nothing was filed. Send a photo, voice note or message about garbage, a pothole, a streetlight, a drain, a water leak or another public problem.` };
+    return { kind: "not_civic", reply: notCivicReply(t.description_en, input.image ? "photo" : input.audio ? "voice" : "text") };
   }
 
   // 3. Location → civic body + ward (code only; AI's location_hint is never used here)
