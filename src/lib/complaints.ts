@@ -227,7 +227,7 @@ export function receipt(o: { publicId: string; summary: string; category: string
     o.department ? `🧰 Department: ${o.department}` : null,
     `📍 Where: ${[where, area.address].filter((x, i, a) => x && a.indexOf(x) === i).join(" · ") || "your pin"}`,
     `🕒 Filed: ${fmtWhen(o.filedAt)} (IST)`,
-    due ? `⏱ Fix by: ${due}${o.urgent ? " (Nagrik AI's 4-hour urgent target; not an official deadline)" : area.imc ? " (IMC's 24-hour target)" : " (Nagrik AI's 7-day target; no official deadline published)"}` : null,
+    due ? `⏱ Fix by: ${due}${o.urgent ? " (Nagrik AI's 4-hour urgent target; not an official deadline)" : area.imc ? " (IMC's 24-hour target)" : area.test ? " (IMC's 24-hour target, as it would be in Indore)" : " (Nagrik AI's 7-day target; no official deadline published)"}` : null,
     o.category === "dead_animal" && area.imc ? "📞 IMC dead animal line: 0731-2535555" : null,
     area.escalation ? `⬆️ ${o.urgent ? "Urgent, so also tell now" : "If not fixed in time"}: ${area.escalation}` : null,
     handoff ? `\n📲 *Send it to them from your WhatsApp* (the message is ready, with a link where they upload the fix photo):\n${shareShortUrl(o.publicId)}` : null,
