@@ -21,7 +21,8 @@ export default function AppInstall({ className = "", label = "Install app" }: { 
     const done = () => { setEvt(null); setInstalled(true); };
     window.addEventListener("beforeinstallprompt", h);
     window.addEventListener("appinstalled", done);
-    const t = setTimeout(() => { setInstalled(standalone); setIos(isIos && !standalone); }, 0);
+    const framed = window.self !== window.top; // inside the phone frame (/app): already the app
+    const t = setTimeout(() => { setInstalled(standalone || framed); setIos(isIos && !standalone && !framed); }, 0);
     return () => { clearTimeout(t); window.removeEventListener("beforeinstallprompt", h); window.removeEventListener("appinstalled", done); };
   }, []);
 

@@ -9,7 +9,8 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Nagrik AI: report civic problems",
     short_name: "Nagrik AI",
     description: "Report a civic problem anywhere in India: photo, voice note or text. Tracked until it's really fixed.",
-    start_url: "/try",
+    start_url: "/app", // phone: opens the chat; tablet/laptop: the same app in a phone-sized frame
+    orientation: "portrait",
     scope: "/",
     display: "standalone",
     background_color: "#12372a",
