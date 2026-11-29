@@ -69,7 +69,7 @@ html.app-lock, html.app-lock body { overscroll-behavior: none; overflow: hidden;
 :root { --t-small: 14px; --t-body: clamp(17px, 1rem + 0.25vw, 19px); --t-lead: clamp(20px, 1.1rem + 0.7vw, 26px); --t-head: clamp(48px, 1.2rem + 5.4vw, 104px); --t-display: clamp(96px, 13vw, 210px); }
 .t-small { font-size: var(--t-small); } .t-body { font-size: var(--t-body); } .t-lead { font-size: var(--t-lead); } .t-head { font-size: var(--t-head); } .t-display { font-size: var(--t-display); }
 @media (max-width: 767px) { :root { --t-display: 17vw; --t-head: 13vw; } }
-.disp { font-family: var(--font-pixel), ui-monospace, monospace; font-weight: 700; letter-spacing: -0.01em; line-height: 1.05; }
+.disp { font-family: var(--font-pixel), ui-monospace, monospace; font-weight: 400; font-synthesis: none; letter-spacing: -0.02em; line-height: 1.05; }
 
 /* ---- Home board motion (only with JS; without it everything is visible) ---- */
 .js [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity 640ms var(--ease-out-soft), transform 720ms var(--ease-out-soft); transition-delay: var(--d, 0ms); }
@@ -119,7 +119,7 @@ html.app-lock, html.app-lock body { overscroll-behavior: none; overflow: hidden;
 
 @layer components {
 /* ================= Pixel design system (TypeSafe / Jev inspired) ================= */
-.font-pixel { font-family: var(--font-pixel), ui-monospace, monospace; letter-spacing: -0.01em; }
+.font-pixel { font-family: var(--font-pixel), ui-monospace, monospace; font-weight: 400 !important; font-synthesis: none; letter-spacing: -0.02em; }
 .font-bit { font-family: var(--font-bit), ui-monospace, monospace; letter-spacing: 0.02em; }
 /* Retro window: thick outline, striped title bar, hard pixel shadow */
 .win { background: #ffffff; border: 2px solid #12372a; box-shadow: 5px 5px 0 #12372a; }
@@ -129,7 +129,7 @@ html.app-lock, html.app-lock body { overscroll-behavior: none; overflow: hidden;
 .win-box { width: 14px; height: 14px; border: 2px solid #12372a; background: #ffffff; flex: none; }
 /* Chunky pixel buttons that press in */
 .px-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 2px solid #12372a; box-shadow: 4px 4px 0 #12372a;
-  font-family: var(--font-pixel), monospace; font-weight: 600; transition: transform 80ms steps(2), box-shadow 80ms steps(2), background-color 120ms; }
+  font-family: var(--font-pixel), monospace; font-weight: 400; font-synthesis: none; transition: transform 80ms steps(2), box-shadow 80ms steps(2), background-color 120ms; }
 .px-btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #12372a; }
 .px-btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 #12372a; }
 .px-btn:focus-visible, .win a:focus-visible, .win button:focus-visible { outline: 3px solid #8bcb4a; outline-offset: 2px; }
@@ -144,3 +144,5 @@ html.app-lock, html.app-lock body { overscroll-behavior: none; overflow: hidden;
 @media (prefers-reduced-motion: reduce) { .blink { animation: none; } .px-btn, .px-btn:hover, .px-btn:active { transform: none; } }
 
 }
+
+.font-display { font-synthesis: none; font-weight: 400 !important; }

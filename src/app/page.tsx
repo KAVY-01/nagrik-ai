@@ -74,7 +74,7 @@ export default function Home() {
               <Bit>BUILD 2036 · Frontier 06 · Made for Indore</Bit>
             </Win>
           </div>
-          <h1 className="font-pixel mx-auto mt-10 max-w-[15ch] text-[clamp(40px,7.2vw,96px)] font-bold leading-[0.98]">
+          <h1 className="font-pixel mx-auto mt-10 max-w-[24ch] text-[clamp(32px,4.8vw,68px)] font-bold leading-[1.05] tracking-[-0.04em]">
             Report it on WhatsApp. It stays open until it&apos;s fixed.
           </h1>
           <p className="mx-auto mt-6 max-w-[56ch] text-[clamp(17px,1.6vw,20px)] leading-relaxed">
@@ -257,7 +257,7 @@ export default function Home() {
       <section className="relative overflow-hidden">
         <div className="dither dither-fade pointer-events-none absolute inset-0" aria-hidden />
         <div className={`${wrap} relative py-20 text-center md:py-28`}>
-          <h2 className="font-pixel mx-auto max-w-[16ch] text-[clamp(36px,6vw,80px)] font-bold leading-[1]">Seen a problem? Send it now.</h2>
+          <h2 className="font-pixel mx-auto max-w-[20ch] text-[clamp(32px,4.8vw,64px)] font-bold leading-[1.05] tracking-[-0.04em]">Seen a problem? Send it now.</h2>
           <p className="mx-auto mt-5 max-w-[48ch] text-[17px] leading-relaxed">Try it here in your browser, or message the bot on WhatsApp. It takes about twenty seconds.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Link href="/try" className="px-btn h-12 bg-[#8BCB4A] px-6 text-[17px]"><PixelIcon name="arrow" size={16} />Try the bot</Link>

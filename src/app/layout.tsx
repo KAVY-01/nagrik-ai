@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Pixelify_Sans, VT323 } from "next/font/google";
+import { DotGothic16, Inter, VT323 } from "next/font/google";
 import "./globals.css";
 
-// Pixel design system: Pixelify Sans for headings, VT323 (bitmap) for labels and window titles, Inter for reading.
+// Pixel design system: DotGothic16 (thin, readable pixel face) for headings and buttons, VT323 (bitmap) for labels and window titles, Inter for reading.
 const text = Inter({ variable: "--font-inter", subsets: ["latin"] });
-const pixel = Pixelify_Sans({ variable: "--font-pixel", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
+const pixel = DotGothic16({ variable: "--font-pixel", subsets: ["latin"], weight: "400" });
 const bit = VT323({ variable: "--font-bit", subsets: ["latin"], weight: "400" });
 
 
