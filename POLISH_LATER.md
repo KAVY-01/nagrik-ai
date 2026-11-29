@@ -1,14 +1,14 @@
 # Polish later (after the prototype works)
 
 Known weak spots. The prototype works end to end; these are what to fix next, most urgent first.
-Add to this list rather than fixing mid-build unless it blocks. Tidied 28 Nov night (Sid): stale items ticked, duplicates merged.
+Add to this list rather than fixing mid-build unless it blocks. Tidied 28 Nov night (Sid); re-checked 29 Nov evening.
 
 ## 🔴 Before submitting (Sun 29 Nov) — only Kavy/Sid can do these
 - [ ] **Privacy: Gemini free tier.** Google's terms for unpaid Gemini API use: inputs may be used "to provide, improve, and develop Google products", "human reviewers may read, annotate, and process your API input and output", and "Do not submit sensitive, confidential, or personal information to the Unpaid Services" ([Gemini API terms](https://ai.google.dev/gemini-api/terms), read 28 Nov). Citizen photos (faces, plates) go to Gemini *before* blurring. → Turn on billing (paid tier) before real citizen photos, and say so honestly in the pitch.
-- [ ] **WhatsApp token**: Vercel `META_WA_TOKEN` is the expired short-lived one → paste the 60-day token from `.env.local`, Redeploy, send "hi". (See HANDOFF.md.)
+- [x] **WhatsApp token**: fixed; the live bot replied and filed NGR-0026 from WhatsApp on 29 Nov.
 - [ ] **Vercel security**: set up 2FA (the account holds all keys); re-save `META_WA_TOKEN`, `META_APP_SECRET`, `META_VERIFY_TOKEN`, `OFFICER_PASSCODE` as Sensitive (Vercel flags them "Needs Attention"); add `CRON_SECRET` for the daily overdue job.
-- [ ] **Delete test complaints NGR-0001 … NGR-0024** (all are team tests, incl. NGR-0020 flagged by a fake-fix test, NGR-0024 in the test area) — only once the team agrees.
-- [ ] **Real phone check**: map (locate-me needs HTTPS), sheet swipe, mic recording, WhatsApp "Send location" button (falls back to text if Meta rejects it), Android "Share → Nagrik AI".
+- [ ] **Delete test complaints NGR-0001 … NGR-0029** (all are team tests, incl. fake-fix tests and the Hyderabad test area) — only once the team agrees. The home page now says honestly that most live complaints are our tests.
+- [ ] **Real phone check**: WhatsApp "Send location" button ✅ works (29 Nov). Still to try: map locate-me, sheet swipe, mic recording, Android "Share → Nagrik AI".
 - [ ] **Free quota on demo day**: check Gemini quota in AI Studio; 503/429s happened before (one complaint failed when all 3 models failed). Billing (above) fixes both.
 
 ## 🟠 Before the finale (14–15 Dec)
@@ -20,7 +20,7 @@ Add to this list rather than fixing mid-build unless it blocks. Tidied 28 Nov ni
 - [ ] **Prompt tuning** (eval/RESULTS.md): pothole vs drain/manhole and rubble vs garbage confusions; wrong answers still had 0.75–0.95 confidence. (Web chat now shows the type before filing and lets the citizen correct it; WhatsApp still asks "1/2" only below 0.7.)
 - [ ] **Ward check**: verify Rajwada→58, Vijay Nagar sq→29, Palasia sq→47 against the official IMC ward map.
 - [ ] **City → body names** in `src/lib/place.ts`: check each against the body's own website.
-- [ ] **Officer auth**: one shared passcode (`OFFICER_PASSCODE`). Real deployment: per-officer logins per body.
+- [ ] **Officer auth**: one shared passcode (`OFFICER_PASSCODE`), now shown on the sign-in page for judges (anyone can upload fix photos; the fix check still runs). Before a real launch: per-officer logins per body, and remove the shown passcode.
 - [ ] **Sid's GitHub credit**: commits are authored KAVY-01 (Vercel Hobby blocks other authors).
 
 ## 🟡 Known limits of the fix check
