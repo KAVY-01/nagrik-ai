@@ -478,7 +478,7 @@ export default function TryChat() {
        {busy ? "Reading…" : rec ? "Listening…" : "Nagrik AI · anywhere in India · replies in seconds"}
       </div>
      </div>
-     <a href={waLink()} target="_blank" rel="noopener noreferrer" aria-label="Continue on WhatsApp" title="Continue on WhatsApp"
+     <a href={waLink()} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp (pilot testers only)" title="During the pilot the WhatsApp number is a Meta test number: it only replies to registered testers. This web chat is the same bot."
       className="flex shrink-0 items-center gap-1.5 bg-[#25d366] px-3 py-2 text-[13px] font-medium text-[#0b3d1f] transition hover:bg-[#1fbe5b] active:scale-95">
       <WhatsAppIcon className="h-4 w-4" /><span className="hidden sm:inline">WhatsApp</span>
      </a>
@@ -514,7 +514,7 @@ export default function TryChat() {
        {samples}
        <a href={waLink()} target="_blank" rel="noopener noreferrer"
         className="mt-8 inline-flex items-center gap-2 border-2 border-[#12372A] px-4 py-2.5 text-[14.5px] font-medium transition hover:bg-[#E8EDE3]">
-        <WhatsAppIcon className="h-[18px] w-[18px] text-[#25d366]" /> Prefer WhatsApp? Report it there
+        <WhatsAppIcon className="h-[18px] w-[18px] text-[#25d366]" /> Prefer WhatsApp? (pilot testers only for now)
        </a>
       </div>
      </div>

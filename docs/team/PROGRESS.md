@@ -122,3 +122,5 @@ Stack: Next.js on Vercel · Supabase (Mumbai) · Gemini Flash · Twilio WhatsApp
 - Later the same evening: `gemini.ts` rebuilt for speed + reliability. Racing (if the first model hasn't answered in 3 s the next starts too; first valid answer wins), instant switch on errors, our own per-minute pacing (free tier: Flash-Lites 15/min + 500/day, others 5/min + 20/day; read from AI Studio → Rate limit), daily-limit cool-down until Google's reset, backup models run with minimal thinking (3.6 Flash: ~5 s → ~2 s).
 - Measured: text 1.0 s, voice 2.0 s, photo complaint incl. blur 2.1–2.8 s (was 3.7 s). Main model forced stuck for 12 s → answer in 8 s. Simulated: busy main → 1.7 s; both Flash-Lites busy → 2.0 s; everything down → clean "busy, try again" in 6 s.
 
+
+- 29 Nov night: judge audit fixes. WhatsApp buttons say "pilot testers only" and point judges to the web chat; outside-Indore complaints show their local body (e.g. Gram Panchayat of Panda); fix-link page in pixel style; README "Judge it in 3 minutes"; MIT LICENSE; team docs moved to docs/team/; DEMO.md opens with the fake fix being flagged.

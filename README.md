@@ -9,11 +9,20 @@ BUILD 2036 (TiE Global Summit × Hack2skill), Frontier 06 "Rise of New India". B
 | Website (start here) | **https://nagrik-ai-ochre.vercel.app** |
 | Web chat, same bot as WhatsApp (no phone needed) | [/try](https://nagrik-ai-ochre.vercel.app/try) |
 | Live public map | [/map](https://nagrik-ai-ochre.vercel.app/map) |
-| Officer view | [/officer](https://nagrik-ai-ochre.vercel.app/officer) (demo passcode shared with judges) |
+| Officer view | [/officer](https://nagrik-ai-ochre.vercel.app/officer) (demo passcode **1234**, also shown on the page) |
 | Research and sources | [/research](https://nagrik-ai-ochre.vercel.app/research) |
 | WhatsApp bot | +1 555 174 0332 (Meta test number: replies only to registered testers during the pilot) |
 
-> Team (Kavy, Sid): start at [HANDOFF.md](HANDOFF.md) and [PROGRESS.md](PROGRESS.md).
+### Judge it in 3 minutes (no phone or login needed)
+
+1. **Report:** open [/try](https://nagrik-ai-ochre.vercel.app/try), tap an example (or send a photo or voice note), then share a place. You get a ticket with the ward, department, deadline and who it escalates to.
+2. **See it public:** tap **See it on the live map**. Overdue complaints turn red.
+3. **Try to fake a fix:** open [/officer](https://nagrik-ai-ochre.vercel.app/officer) (passcode 1234), pick a complaint and upload an unrelated photo as the "after" photo. It gets **flagged**, not closed.
+4. **Citizen has the last word:** back in your chat ticket, tap **Fixed now? Send an after photo**, or see "You get the last word" on the home page.
+
+The WhatsApp number is a Meta test number during the pilot, so it only replies to registered testers. The web chat is the same bot.
+
+> Team (Kavy, Sid): start at [docs/team/HANDOFF.md](docs/team/HANDOFF.md) and [docs/team/PROGRESS.md](docs/team/PROGRESS.md).
 
 ---
 
@@ -112,6 +121,6 @@ npm run dev
 
 Stack: Next.js 16 · React 19 · Tailwind v4 · Gemini (`@google/genai`) · Supabase Postgres + PostGIS · Meta WhatsApp Cloud API · Leaflet + OpenStreetMap · Photon (address search) · sharp · Turf. Installable as an app on Android (share a photo from the gallery straight to Nagrik AI).
 
-Data: 85 IMC wards from OpenCity (CC0). Map © OpenStreetMap contributors. Photo on the site: Wikimedia Commons (credited on the page).
+Code: MIT licence ([LICENSE](LICENSE)). Data: 85 IMC wards from OpenCity (CC0). Map © OpenStreetMap contributors. Photo on the site: Wikimedia Commons (credited on the page).
 
-More: [research/RESEARCH.md](research/RESEARCH.md) (sources) · [TESTING.md](TESTING.md) · [DEMO.md](DEMO.md) (3-minute demo) · [HANDOFF.md](HANDOFF.md)
+More: [research/RESEARCH.md](research/RESEARCH.md) (sources) · [TESTING.md](TESTING.md) · [DEMO.md](DEMO.md) (3-minute demo) · [docs/team/HANDOFF.md](docs/team/HANDOFF.md)

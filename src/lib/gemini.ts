@@ -10,7 +10,7 @@
 //    "Busy" → skipped for 1 min. Daily limit used up → skipped until Google's daily reset.
 // 5. Backup pool (5 requests/min, 20/day each): only when both Flash-Lites are busy. Run with minimal thinking (≈2 s).
 //
-// Limits and timings measured on 29 Nov 2026 (AI Studio → Rate limit; see PROGRESS.md).
+// Limits and timings measured on 29 Nov 2026 (AI Studio → Rate limit; see docs/team/PROGRESS.md).
 
 type Model = { id: string; rpm: number; fast: boolean; thinking?: "minimal" };
 

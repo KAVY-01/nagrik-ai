@@ -1,6 +1,6 @@
 # Nagrik AI — handoff brief (updated 29 Nov 2026, afternoon)
 
-Paste this whole file into Claude Code inside `~/code/nagrik-ai` (after `git pull`). Also read `CLAUDE.md`, `PROGRESS.md`, `POLISH_LATER.md`, `README.md`, `TESTING.md`, `research/RESEARCH.md`, `eval/RESULTS.md`.
+Paste this whole file into Claude Code inside `~/code/nagrik-ai` (after `git pull`). Also read `CLAUDE.md`, `docs/team/PROGRESS.md`, `docs/team/POLISH_LATER.md`, `README.md`, `TESTING.md`, `research/RESEARCH.md`, `eval/RESULTS.md`.
 
 ## What it is
 WhatsApp-first AI civic complaint system for Indore. BUILD 2036 (TiE × Hack2skill), Frontier 06. **Hack2skill prototype submission closes Mon 30 Nov 2026, 11:59 PM IST** (confirmed on the dashboard). Judging 30 Nov–4 Dec, finalists Sat 5 Dec, finale Indore Mon 14 Dec, winners Tue 15 Dec. Team: Kavy + Sid.

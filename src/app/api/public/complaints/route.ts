@@ -17,7 +17,7 @@ export async function GET(req: Request) {
     const rows = await sql()<PublicComplaint[]>`
       select c.public_id, c.category, c.severity, c.summary_en, c.summary_hi,
              round(c.lat::numeric, 4)::float8 as lat, round(c.lng::numeric, 4)::float8 as lng,
-             c.ward_no, coalesce(w.ward_name, case when c.is_test then 'TEST · Hyderabad (not IMC)' end, ev.payload->>'place', ev.payload->>'city') as ward_name, c.department,
+             c.ward_no, coalesce(w.ward_name, case when c.is_test then 'TEST · Hyderabad (not IMC)' end, nullif(concat_ws(', ', ev.payload->>'place', case when ev.payload->>'city' is distinct from ev.payload->>'place' then ev.payload->>'city' end), '')) as ward_name, c.department,
              coalesce(ev.payload->>'authority', case when c.ward_no is not null then 'Indore Municipal Corporation (IMC)' end) as authority,
              coalesce((ev.payload->>'urgent')::boolean, false) as urgent, c.is_test, c.status, c.upvotes, c.created_at, c.sla_due_at,
              (c.sla_due_at is not null and c.sla_due_at < now() and c.status in ('open','in_progress','needs_confirmation')) as overdue,

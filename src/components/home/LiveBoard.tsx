@@ -58,7 +58,8 @@ export default function LiveBoard() {
           const info = CATEGORY_INFO[c.category];
           const st = c.overdue ? OVERDUE : c.urgent && ["open", "in_progress", "needs_confirmation", "needs_review"].includes(c.status) ? URGENT : STATUS[c.status] ?? STATUS.open;
           const isOpen = c.public_id === open;
-          const where = [c.ward_no ? `Ward ${c.ward_no}` : null, c.ward_name].filter(Boolean).join(", ");
+          // Outside Indore there is no ward: name the body it went to (e.g. "Gram Panchayat of Panda").
+          const where = c.ward_no ? `Ward ${c.ward_no}, ${c.ward_name}` : (c.authority ?? c.ward_name ?? "");
           return (
             <li key={c.public_id} className="px-dash bg-white last:bg-none">
               <button onClick={() => setOpen(isOpen ? null : c.public_id)} aria-expanded={isOpen}
