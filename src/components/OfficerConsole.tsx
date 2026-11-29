@@ -160,7 +160,8 @@ function Detail({ c, pass, onBack, onDone }: { c: OfficerComplaint; pass: string
   const [err, setErr] = useState<string | null>(null);
   const cam = useRef<HTMLInputElement>(null), gal = useRef<HTMLInputElement>(null);
   const fileRef = useRef<File | null>(null);
-  const check = result?.check ?? c.fix_check;
+  // Once a new photo is picked, hide the old saved result until this photo's check comes back.
+  const check = busy ? null : result?.check ?? (preview ? null : c.fix_check);
 
   const pick = (f?: File) => { if (!f) return; fileRef.current = f; setPreview(URL.createObjectURL(f)); setResult(null); setErr(null); };
 
