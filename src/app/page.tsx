@@ -47,7 +47,7 @@ export default function Home() {
       <div className="relative lg:grid lg:grid-cols-[47%_53%]">
         <div className="relative h-[58svh] p-3 lg:sticky lg:top-0 lg:h-svh lg:p-5 lg:pr-0">
           <div className="relative h-full overflow-hidden rounded-xl bg-[#222427]">
-            <Image src={rajwada} alt="The carved facade of Rajwada palace in Indore" fill priority sizes="(min-width: 1024px) 47vw, 100vw" className="drift object-cover object-[50%_30%] opacity-80 grayscale" />
+            <Image src={rajwada} alt="The carved facade of Rajwada palace in Indore" fill priority quality={55} sizes="(min-width: 1024px) 47vw, 100vw" className="drift object-cover object-[50%_30%] opacity-80 grayscale" />
           </div>
         </div>
 
