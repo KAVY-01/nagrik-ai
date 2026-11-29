@@ -119,3 +119,6 @@ Stack: Next.js on Vercel · Supabase (Mumbai) · Gemini Flash · Twilio WhatsApp
 - Tested each with a photo, a Hindi voice note and the blur prompt: all exist on our key; 3.8/3.7/4-hydrogen were busy (503) at times, 3.5-flash is slow (up to ~30 s). Not available on our key (404): 2.5-flash-lite, 3-flash-preview, 3.1-flash-lite-preview, *-latest aliases.
 - Time budget per call (triage 24 s, blur 20 s, fix check 35 s) so trying many models never breaks the route time limit. A model that answers busy/rate-limited/timeout is skipped for 60 s.
 - Forced-failure test (first model broken) → switched to the next model in ~2 s.
+- Later the same evening: `gemini.ts` rebuilt for speed + reliability. Racing (if the first model hasn't answered in 3 s the next starts too; first valid answer wins), instant switch on errors, our own per-minute pacing (free tier: Flash-Lites 15/min + 500/day, others 5/min + 20/day; read from AI Studio → Rate limit), daily-limit cool-down until Google's reset, backup models run with minimal thinking (3.6 Flash: ~5 s → ~2 s).
+- Measured: text 1.0 s, voice 2.0 s, photo complaint incl. blur 2.1–2.8 s (was 3.7 s). Main model forced stuck for 12 s → answer in 8 s. Simulated: busy main → 1.7 s; both Flash-Lites busy → 2.0 s; everything down → clean "busy, try again" in 6 s.
+

@@ -71,13 +71,13 @@ Answer:
   if (before) parts.push({ inlineData: before });
   parts.push({ inlineData: after });
   try {
-    const { value, model } = await withGemini(async (model, abortSignal) => {
+    const { value, model } = await withGemini(async (model, abortSignal, extra) => {
       const res = await ai.models.generateContent({
         model, contents: [{ role: "user", parts }],
-        config: { responseMimeType: "application/json", responseJsonSchema: aiJsonSchema, temperature: 0.1, abortSignal },
+        config: { responseMimeType: "application/json", responseJsonSchema: aiJsonSchema, temperature: 0.1, abortSignal, ...extra },
       });
       return AiSchema.parse(JSON.parse(res.text ?? "{}"));
-    }, { budgetMs: 35000, perTryMs: 20000 });
+    }, { budgetMs: 35000, hedgeMs: 6000 });
     return { ...value, model };
   } catch (e) {
     throw new Error(`AI check failed: ${e instanceof Error ? e.message : String(e)}`);

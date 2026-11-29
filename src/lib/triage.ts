@@ -108,14 +108,14 @@ export async function triage(input: { text?: string; image?: MediaPart; audio?: 
 
   // Try each model in turn (see gemini.ts) on overload/timeout/rate-limit/invalid output.
   try {
-    const { value: result, model, errors } = await withGemini(async (model, abortSignal) => {
+    const { value: result, model, errors } = await withGemini(async (model, abortSignal, extra) => {
       const res = await ai.models.generateContent({
         model,
         contents: [{ role: "user", parts }],
-        config: { responseMimeType: "application/json", responseJsonSchema, temperature: 0.1, abortSignal },
+        config: { responseMimeType: "application/json", responseJsonSchema, temperature: 0.1, abortSignal, ...extra },
       });
       return TriageSchema.parse(JSON.parse(res.text ?? "{}"));
-    }, { budgetMs: Number(process.env.GEMINI_BUDGET_MS ?? 24000), perTryMs: Number(process.env.GEMINI_TIMEOUT_MS ?? 15000) });
+    }, { budgetMs: Number(process.env.GEMINI_BUDGET_MS ?? 24000), hedgeMs: Number(process.env.GEMINI_HEDGE_MS ?? 3000) });
     if (!input.audio) result.transcript = null; // transcripts only exist for voice notes
     return { ...result, ...ROUTING[result.category], model, fallback_errors: errors };
   } catch (e) {

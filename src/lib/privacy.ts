@@ -18,17 +18,17 @@ async function detect(image: MediaPart) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY missing");
   const ai = new GoogleGenAI({ apiKey });
-  const { value } = await withGemini(async (model, abortSignal) => {
+  const { value } = await withGemini(async (model, abortSignal, extra) => {
       const res = await ai.models.generateContent({
         model,
         contents: [{ role: "user", parts: [
           { text: "Find every human face (even small, partial or in the background) and every vehicle number plate in this photo. Return box_2d as [ymin, xmin, ymax, xmax] normalised to 0-1000. If there are none, return an empty list. Err on the side of including uncertain ones." },
           { inlineData: image },
         ] }],
-        config: { responseMimeType: "application/json", responseJsonSchema: jsonSchema, temperature: 0, abortSignal },
+        config: { responseMimeType: "application/json", responseJsonSchema: jsonSchema, temperature: 0, abortSignal, ...extra },
       });
       return BoxSchema.parse(JSON.parse(res.text ?? "{}")).boxes;
-  }, { budgetMs: 20000, perTryMs: 12000 });
+  }, { budgetMs: 20000, hedgeMs: 3000 });
   return value;
 }
 
