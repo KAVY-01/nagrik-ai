@@ -7,7 +7,6 @@ import LocationSheet, { type LocationMode } from "@/components/LocationSheet";
 import { CATEGORY_INFO } from "@/lib/categories";
 import { useBackToClose } from "@/lib/useBackToClose";
 import { useAppLock } from "@/lib/useAppLock";
-import { waLink } from "@/lib/whatsapp";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { buildFixForm } from "@/lib/fixFormClient";
 import type { Channel } from "@/data/authorities";
@@ -506,10 +505,6 @@ export default function TryChat() {
        {busy ? "Reading…" : rec ? "Listening…" : "Nagrik AI · anywhere in India · replies in seconds"}
       </div>
      </div>
-     <a href={waLink()} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp (pilot testers only)" title="During the pilot the WhatsApp number is a Meta test number: it only replies to registered testers. This web chat is the same bot."
-      className="flex shrink-0 items-center gap-1.5 bg-[#25d366] px-3 py-2 text-[13px] font-medium text-[#0b3d1f] transition hover:bg-[#1fbe5b] active:scale-95">
-      <WhatsAppIcon className="h-4 w-4" /><span className="hidden sm:inline">WhatsApp</span>
-     </a>
      <AppInstall className="shrink-0 bg-[#12372A] px-3.5 py-2 text-[13px] font-medium text-white transition hover:bg-[#1E4D3B] active:scale-95" />
      <button onClick={restart} disabled={busy} className="flex shrink-0 items-center gap-1.5 border-2 border-[#12372A] px-3.5 py-2 text-[13px] font-medium transition hover:bg-[#E8EDE3] active:scale-95 disabled:opacity-40 lg:hidden">
       New
@@ -540,10 +535,9 @@ export default function TryChat() {
        <div className="mt-3">{urgentToggle}</div>
        <p className="mb-3 mt-8 text-[13px] font-medium text-[#6B7A70]">No photo handy? Tap an example to see how it works</p>
        {samples}
-       <a href={waLink()} target="_blank" rel="noopener noreferrer"
-        className="mt-8 inline-flex items-center gap-2 border-2 border-[#12372A] px-4 py-2.5 text-[14.5px] font-medium transition hover:bg-[#E8EDE3]">
-        <WhatsAppIcon className="h-[18px] w-[18px] text-[#25d366]" /> Prefer WhatsApp? (pilot testers only for now)
-       </a>
+       <p className="mx-auto mt-8 flex max-w-[44ch] items-start justify-center gap-2 text-[13.5px] leading-snug text-[#55625A]">
+        <WhatsAppIcon className="mt-0.5 h-[16px] w-[16px] shrink-0 text-[#25d366]" /> This is the same bot as on WhatsApp. The WhatsApp number opens to everyone after Meta business verification.
+       </p>
       </div>
      </div>
     ) : (

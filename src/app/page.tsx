@@ -8,7 +8,6 @@ import AppTabBar from "@/components/AppTabBar";
 import AppInstall from "@/components/AppInstall";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { Win, PixelIcon, Bit } from "@/components/Pixel";
-import { waLink, WA_DISPLAY } from "@/lib/whatsapp";
 import khan from "../../public/img/polluted-khan-river.jpg";
 
 const NAV = [["How it works", "#how"], ["Example", "#demo"], ["Live", "#live"], ["Map", "/map"], ["Research", "/research"]] as const;
@@ -57,7 +56,6 @@ export default function Home() {
           </Link>
           <NavLinks items={NAV} />
           <div className="flex items-center gap-2">
-            <a href={waLink()} target="_blank" rel="noopener noreferrer" title="During the pilot the WhatsApp number is a Meta test number: it only replies to registered testers. This web chat is the same bot." className="px-btn hidden h-10 bg-[#25d366] px-3 text-[15px] text-[#0b3d1f] md:inline-flex"><WhatsAppIcon className="h-4 w-4" />WhatsApp</a>
             <Link href="/try" className="px-btn h-10 whitespace-nowrap bg-[#8BCB4A] px-3 text-[14px] sm:px-4 sm:text-[15px]">Try it now</Link>
           </div>
         </div>
@@ -261,10 +259,9 @@ export default function Home() {
           <p className="mx-auto mt-5 max-w-[48ch] text-[17px] leading-relaxed">Try it right here in your browser, no phone needed. It&apos;s the same bot as on WhatsApp and takes about 20 seconds.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Link href="/try" className="px-btn h-12 bg-[#8BCB4A] px-6 text-[17px]"><PixelIcon name="arrow" size={16} />Try it now</Link>
-            <a href={waLink()} target="_blank" rel="noopener noreferrer" className="px-btn h-12 bg-[#25d366] px-6 text-[17px] text-[#0b3d1f]"><WhatsAppIcon className="h-4 w-4" />WhatsApp (pilot testers)</a>
             <AppInstall className="px-btn h-12 bg-white px-6 text-[17px]" label="Install the app" />
           </div>
-          <Bit className="mt-5 block text-[#55625A]">{WA_DISPLAY} is a Meta test number: during the pilot it only replies to registered testers. Judges: use &ldquo;Try it now&rdquo;, the same bot.</Bit>
+          <Bit className="mt-5 block text-[#55625A]">The live WhatsApp bot opens to everyone after Meta business verification. It&apos;s the same bot as this web chat; see it working on WhatsApp in our demo video.</Bit>
         </div>
       </section>
 

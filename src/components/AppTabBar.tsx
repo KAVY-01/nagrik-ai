@@ -1,6 +1,4 @@
 import Link from "next/link";
-import WhatsAppIcon from "@/components/WhatsAppIcon";
-import { waLink } from "@/lib/whatsapp";
 
 const I = ({ d }: { d: string }) => (
   <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>
@@ -20,7 +18,7 @@ export default function AppTabBar({ active }: { active: "home" | "report" | "map
           Report
         </Link>
         <Link href="/map" className={tab(active === "map")}><I d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14" />Map</Link>
-        <a href={waLink()} target="_blank" rel="noopener noreferrer" title="During the pilot the WhatsApp number is a Meta test number: it only replies to registered testers. This web chat is the same bot." className={tab(false)}><WhatsAppIcon className="h-[22px] w-[22px] text-[#25d366]" />WhatsApp</a>
+        <Link href="/research" className={tab(false)}><I d="M4 4h12l4 4v12H4zM8 10h8M8 14h8M8 18h5" />Research</Link>
       </div>
     </nav>
   );
