@@ -18,7 +18,7 @@ export const viewport: Viewport = { themeColor: "#12372a" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${text.variable} ${pixel.variable} ${bit.variable} h-full antialiased`}>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`${text.variable} ${pixel.variable} ${bit.variable} h-full antialiased`}>
       <head>
         {/* Reveal animations only when script runs; without it everything is simply visible. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />

@@ -146,3 +146,7 @@ html.app-lock, html.app-lock body { overscroll-behavior: none; overflow: hidden;
 }
 
 .font-display { font-synthesis: none; font-weight: 400 !important; }
+
+/* Smooth in-page jumps (nav links use an eased glide; other # links fall back to this) */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

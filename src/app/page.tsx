@@ -3,6 +3,7 @@ import Image from "next/image";
 import LiveBoard from "@/components/home/LiveBoard";
 import StatesDemo from "@/components/home/StatesDemo";
 import Reveal from "@/components/home/Reveal";
+import NavLinks from "@/components/home/NavLinks";
 import AppTabBar from "@/components/AppTabBar";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { Win, PixelIcon, Bit } from "@/components/Pixel";
@@ -53,11 +54,7 @@ export default function Home() {
             <span className="grid h-8 w-8 place-items-center border-2 border-[#12372A] bg-[#8BCB4A] text-[15px] font-semibold">न</span>
             <span className="font-pixel whitespace-nowrap text-[18px] font-bold sm:text-[20px]">NAGRIK AI</span>
           </Link>
-          <nav className="hidden items-center gap-1 lg:flex">
-            {NAV.map(([l, h]) => (
-              <Link key={l} href={h} className="font-bit border-2 border-transparent px-2.5 py-0.5 text-[20px] hover:border-[#12372A] hover:bg-white">{l}</Link>
-            ))}
-          </nav>
+          <NavLinks items={NAV} />
           <div className="flex items-center gap-2">
             <a href={waLink()} target="_blank" rel="noopener noreferrer" className="px-btn hidden h-10 bg-[#25d366] px-3 text-[15px] text-[#0b3d1f] md:inline-flex"><WhatsAppIcon className="h-4 w-4" />WhatsApp</a>
             <Link href="/try" className="px-btn h-10 whitespace-nowrap bg-[#8BCB4A] px-3 text-[14px] sm:px-4 sm:text-[15px]">Try the bot</Link>
