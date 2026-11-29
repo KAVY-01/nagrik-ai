@@ -126,3 +126,5 @@ Stack: Next.js on Vercel · Supabase (Mumbai) · Gemini Flash · Twilio WhatsApp
 - 29 Nov night: judge audit fixes. WhatsApp buttons say "pilot testers only" and point judges to the web chat; outside-Indore complaints show their local body (e.g. Gram Panchayat of Panda); fix-link page in pixel style; README "Judge it in 3 minutes"; MIT LICENSE; team docs moved to docs/team/; DEMO.md opens with the fake fix being flagged.
 
 - 29 Nov late: 24-hour target everywhere (IMC's published one in Indore, Nagrik AI's own elsewhere; urgent stays 4 h). WhatsApp/web receipt rewritten: bold title, one-line summary, short label lines.
+
+- 29 Nov late: web chat asks for the location by itself right after the problem is understood (browser Allow pop-up); Allow → sent and filed automatically; Block or rough (>300 m) → buttons stay. Tested allow/deny/rough with filing stubbed.

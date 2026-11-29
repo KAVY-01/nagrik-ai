@@ -120,6 +120,10 @@ export default function TryChat() {
  const push = (m: NewMsg) => setMsgs((xs) => [...xs, { ...m, id: seq.current++, at: clock() } as Msg]);
  const botSay = (t: string, delay = 500) => setTimeout(() => push({ from: "bot", type: "text", text: t }), delay);
  const hasContent = () => !!(draft.current.image || draft.current.audio || draft.current.text.length);
+ const locModeRef = useRef<LocationMode | null>(null);
+ const autoLocateRef = useRef<() => void>(() => {});
+ useEffect(() => { locModeRef.current = locMode; }, [locMode]);
+
 
  const contentForm = (d: typeof draft.current) => {
   const fd = new FormData();
@@ -159,8 +163,9 @@ export default function TryChat() {
    d.signed = u!.signed;
    if (u!.urgent) setUrgent(true);
    setReady(true);
-   done({ from: "bot", type: "text", text: d.pin ? u!.reply.replace(/\nNow tell me \*where\* it is\.$/, "") : `${u!.reply}\nUse one of the buttons below: your current location, an address, or the map.` });
+   done({ from: "bot", type: "text", text: d.pin ? u!.reply.replace(/\nNow tell me \*where\* it is\.$/, "") : `${u!.reply}\n📍 Tap *Allow* when your browser asks, and I'll use where you are. Not at the spot? Use the buttons below.` });
    if (d.pin) void file();
+   else autoLocateRef.current();
   } else {
    // Nothing to file: forget this content so "yo" or a selfie never becomes a complaint.
    draft.current = { text: [], pin: d.pin };
@@ -342,6 +347,29 @@ export default function TryChat() {
   draft.current.pin = p;
   placeAdded();
  };
+ // Right after the problem is understood, ask the browser for the location (its own Allow / Block pop-up).
+ // Allow → we send where you are, no extra taps. Block, no GPS or a rough fix (laptop Wi-Fi) → the buttons stay.
+ const autoLocate = async () => {
+  if (!navigator.geolocation) return;
+  try {
+   const perm = await navigator.permissions?.query({ name: "geolocation" as PermissionName });
+   if (perm?.state === "denied") return; // already blocked: don't nag, the buttons are there
+  } catch { /* Safari without the Permissions API: just ask */ }
+  navigator.geolocation.getCurrentPosition(async (pos) => {
+   const { latitude: lat, longitude: lng, accuracy } = pos.coords;
+   // Still waiting for a place? (they may have picked one by hand meanwhile)
+   if (draft.current.pin || !hasContent() || locModeRef.current) return;
+   if (accuracy > 300) {
+    botSay("I could only find you roughly. Tap *Use my current location* to check the exact spot, or pick it on the map.", 0);
+    return;
+   }
+   const d = await fetch(`/api/geocode?lat=${lat}&lng=${lng}`).then((r) => r.json()).catch(() => null);
+   if (draft.current.pin || !hasContent() || locModeRef.current) return;
+   const label = d?.result ? [d.result.name, d.result.area?.split(",")[0]].filter(Boolean).join(", ") : "My current location";
+   sendPin({ lat, lng, label });
+  }, () => { /* blocked or no fix: the buttons stay */ }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+ };
+ useEffect(() => { autoLocateRef.current = () => void autoLocate(); });
  const restart = () => {
   if (busy) return;
   draft.current = { text: [] };
