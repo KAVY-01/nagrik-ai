@@ -376,14 +376,14 @@ export default function ComplaintMap() {
                   <span className="h-2.5 w-2.5 rounded-full bg-marigold" />
                   <h1 className="font-display text-2xl leading-none text-forest"><Link href="/">Nagrik AI</Link> <span className="font-sans text-sm text-muted">· Indore</span></h1>
                 </div>
-                <p className="text-xs text-muted">Live civic complaints across 85 IMC wards</p>
+                <p className="text-xs text-muted">Every complaint filed with Nagrik AI, live. Tap a pin to see one.</p>
               </div>
 
               <div className="grid grid-cols-4 gap-2 text-center">
-                {([["Active", stats.active, ""], ["Overdue", stats.overdue, stats.overdue ? "text-alert" : ""], ["Closed", stats.closed, ""], ["Reports", stats.reports, ""]] as const).map(([k, v, cls]) => (
-                  <button key={k} onClick={() => setStatus(k === "Active" ? "active" : k === "Overdue" ? "overdue" : k === "Closed" ? "closed" : "all")}
-                    className={`rounded-xl py-2 active:scale-95 ${(status === k.toLowerCase() || (k === "Reports" && status === "all")) ? "bg-forest text-sand-light" : "bg-sand-light"}`}>
-                    <div className={`text-xl font-semibold tabular-nums ${status === k.toLowerCase() || (k === "Reports" && status === "all") ? "" : cls}`}>{v}</div>
+                {([["Open", stats.active, ""], ["Overdue", stats.overdue, stats.overdue ? "text-alert" : ""], ["Fixed", stats.closed, ""], ["All", stats.reports, ""]] as const).map(([k, v, cls]) => (
+                  <button key={k} onClick={() => setStatus(k === "Open" ? "active" : k === "Overdue" ? "overdue" : k === "Fixed" ? "closed" : "all")}
+                    className={`rounded-xl py-2 active:scale-95 ${(k === "Open" ? status === "active" : k === "Fixed" ? status === "closed" : k === "All" ? status === "all" : status === "overdue") ? "bg-forest text-sand-light" : "bg-sand-light"}`}>
+                    <div className={`text-xl font-semibold tabular-nums ${(k === "Open" ? status === "active" : k === "Fixed" ? status === "closed" : k === "All" ? status === "all" : status === "overdue") ? "" : cls}`}>{v}</div>
                     <div className="text-[11px] opacity-70">{k}</div>
                   </button>
                 ))}
@@ -400,11 +400,11 @@ export default function ComplaintMap() {
                 </label>
                 <label className="block text-xs font-medium text-muted">Status
                   <select value={status} onChange={(e) => setStatus(e.target.value)} className="mt-1 h-11 w-full rounded-lg border border-forest/15 bg-ivory px-3 text-[15px] text-ink">
-                    <option value="active">Active</option>
+                    <option value="active">Open</option>
                     <option value="overdue">Overdue</option>
-                    <option value="resolved_pending">Fixed, awaiting citizen</option>
-                    <option value="flagged">Flagged</option>
-                    <option value="closed">Closed</option>
+                    <option value="resolved_pending">Fixed, waiting for the citizen&apos;s yes</option>
+                    <option value="flagged">Fake fix caught</option>
+                    <option value="closed">Fixed and confirmed</option>
                     <option value="all">All</option>
                   </select>
                 </label>
@@ -430,7 +430,7 @@ export default function ComplaintMap() {
               </button>
 
               <p className="text-xs text-muted">
-                Red ring = past its deadline · bigger pin = more people reported it{updated && <> · updated {ago(updated)}</>}
+                Tap a pin for details · red ring = past its deadline · bigger pin = more people reported it{updated && <> · updated {ago(updated)}</>}
               </p>
             </div>
           )}

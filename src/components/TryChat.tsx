@@ -411,7 +411,7 @@ export default function TryChat() {
  const urgentToggle = (
   <button onClick={() => setUrgent((u) => !u)} aria-pressed={urgent} disabled={busy}
    className={`inline-flex h-9 items-center gap-1.5 px-3.5 text-[13.5px] font-medium transition active:scale-95 ${urgent ? "bg-[#d92d20] text-white" : "border border-[#f3c9bd] bg-[#fff6f3] text-[#b42318] hover:bg-[#ffece6]"}`}>
-   🚨 {urgent ? "Urgent: on (4-hour target)" : "Urgent? Danger to people"}
+   🚨 {urgent ? "Marked urgent: fix within 4 hours" : "Could someone get hurt? Mark it urgent"}
   </button>
  );
 
@@ -461,7 +461,7 @@ export default function TryChat() {
     <div className="mt-auto grid gap-1">
      <Link href="/map" className="px-3 py-2.5 text-[14.5px] transition hover:bg-[#E8EDE3]">See the live map</Link>
      <Link href="/" className="px-3 py-2.5 text-[14.5px] transition hover:bg-[#E8EDE3]">About Nagrik AI</Link>
-     <p className="px-3 pb-1 pt-2 text-[12.5px] leading-snug text-[#6B7A70]">Test chat. Complaints filed here appear on the public live map.</p>
+     <p className="px-3 pb-1 pt-2 text-[12.5px] leading-snug text-[#6B7A70]">This is a working demo. Complaints filed here show up on the public live map.</p>
     </div>
    </aside>
 
@@ -510,7 +510,7 @@ export default function TryChat() {
        <p className="mt-0.5 text-[15px] text-[#6B7A70]">फोटो, वॉइस नोट या मैसेज भेजें, फिर लोकेशन शेयर करें।</p>
        <div className="mt-8">{composer}</div>
        <div className="mt-3">{urgentToggle}</div>
-       <p className="mb-3 mt-8 text-[13px] font-medium text-[#6B7A70]">Or try an example</p>
+       <p className="mb-3 mt-8 text-[13px] font-medium text-[#6B7A70]">No photo handy? Tap an example to see how it works</p>
        {samples}
        <a href={waLink()} target="_blank" rel="noopener noreferrer"
         className="mt-8 inline-flex items-center gap-2 border-2 border-[#12372A] px-4 py-2.5 text-[14.5px] font-medium transition hover:bg-[#E8EDE3]">
@@ -699,7 +699,7 @@ function Turn({ m, onFix, onAfter }: { m: Msg; onFix: (id: string, fixed: boolea
        <Fact wide k="Where" v={o.address ?? "Your pin"} />
        <Fact k="Filed on" v={when(o.filedAt) ?? "—"} />
        <Fact k="Fix by" v={due ? `${due}${o.urgent ? " (our 4-hour urgent target)" : o.officialTarget ? " (IMC's 24-hour target)" : " (our 7-day target)"}` : "—"} />
-       {o.escalation && <Fact wide k={o.urgent ? "Also tell now (urgent)" : "If not fixed in time"} v={o.escalation} />}
+       {o.escalation && <Fact wide k={o.urgent ? "Urgent, so also told right away" : "If not fixed in time, goes up to"} v={o.escalation} />}
       </dl>
       {o.urgent && (
        <div className="mx-3 mb-3 bg-[#fff6f3] p-4">
@@ -714,11 +714,11 @@ function Turn({ m, onFix, onAfter }: { m: Msg; onFix: (id: string, fixed: boolea
       )}
       {o.handoffUrl && (
        <div className="mx-3 mb-3 border-2 border-[#12372A] p-4">
-        <p className="text-[14.5px] font-semibold">Send it to them from your WhatsApp</p>
-        <p className="mt-1 text-[13.5px] leading-snug text-[#55625A]">The message is ready: problem, photo, map pin, deadline and a link where they upload the fix photo. Send it to your ward member, councillor, sarpanch or the office.</p>
+        <p className="text-[14.5px] font-semibold">Next step: forward it to the office on WhatsApp</p>
+        <p className="mt-1 text-[13.5px] leading-snug text-[#55625A]">It&apos;s already written for you: the problem, photo, map pin, deadline, and a private link where they upload the &ldquo;fixed&rdquo; photo. Send it to your ward councillor, sarpanch or the office.</p>
         <a href={o.handoffUrl} target="_blank" rel="noopener noreferrer"
          className="mt-3 flex h-11 items-center justify-center gap-2 bg-[#25d366] text-[15px] font-medium text-[#0b3d1f] transition hover:bg-[#1fbe5b]">
-         <WhatsAppIcon className="h-[18px] w-[18px]" /> Send on WhatsApp
+         <WhatsAppIcon className="h-[18px] w-[18px]" /> Forward on WhatsApp
         </a>
         {!!o.channels?.length && (
          <ul className="mt-3 grid gap-1.5 text-[13.5px]">
@@ -738,7 +738,7 @@ function Turn({ m, onFix, onAfter }: { m: Msg; onFix: (id: string, fixed: boolea
       )}
       {!o.test && o.publicId && (
        <label className="mx-3 mb-2 flex h-11 cursor-pointer items-center justify-center gap-2 border-2 border-[#12372A] text-[15px] font-medium transition hover:bg-[#E8EDE3]">
-        <CamIcon className="h-[18px] w-[18px]" /> Fixed? Send an after photo
+        <CamIcon className="h-[18px] w-[18px]" /> Fixed now? Send an after photo
         <input type="file" accept="image/*" className="hidden" onChange={(e) => { onAfter(o.publicId!, e.target.files?.[0]); e.target.value = ""; }} />
        </label>
       )}

@@ -32,7 +32,7 @@ export default function Research() {
           <span className="grid h-8 w-8 place-items-center border-2 border-[#12372A] bg-[#8BCB4A] text-[14px]">न</span>
           Nagrik AI
         </Link>
-        <Link href="/try" className="px-btn h-10 bg-[#8BCB4A] px-4 text-[15px]">Try the bot</Link>
+        <Link href="/try" className="px-btn h-10 bg-[#8BCB4A] px-4 text-[15px]">Try it now</Link>
       </nav>
 
       <article className="mx-auto max-w-[900px] px-4 pb-24 pt-10 md:px-6">

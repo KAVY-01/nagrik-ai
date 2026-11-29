@@ -57,7 +57,7 @@ export default function Home() {
           <NavLinks items={NAV} />
           <div className="flex items-center gap-2">
             <a href={waLink()} target="_blank" rel="noopener noreferrer" className="px-btn hidden h-10 bg-[#25d366] px-3 text-[15px] text-[#0b3d1f] md:inline-flex"><WhatsAppIcon className="h-4 w-4" />WhatsApp</a>
-            <Link href="/try" className="px-btn h-10 whitespace-nowrap bg-[#8BCB4A] px-3 text-[14px] sm:px-4 sm:text-[15px]">Try the bot</Link>
+            <Link href="/try" className="px-btn h-10 whitespace-nowrap bg-[#8BCB4A] px-3 text-[14px] sm:px-4 sm:text-[15px]">Try it now</Link>
           </div>
         </div>
       </header>
@@ -78,7 +78,7 @@ export default function Home() {
             Snap a photo or send a Hindi voice note. Nagrik AI sends it to the right city office and puts it on a public map. It only closes when a new photo proves the problem is gone, and you agree.
           </p>
           <div className="mt-9 flex flex-wrap justify-center gap-4">
-            <Link href="/try" className="px-btn h-12 bg-[#8BCB4A] px-6 text-[17px]"><PixelIcon name="arrow" size={16} />Try the bot</Link>
+            <Link href="/try" className="px-btn h-12 bg-[#8BCB4A] px-6 text-[17px]"><PixelIcon name="arrow" size={16} />Try it now</Link>
             <a href="#how" className="px-btn h-12 bg-white px-6 text-[17px]">How it works</a>
             <Link href="/map" className="px-btn h-12 bg-white px-6 text-[17px]"><PixelIcon name="pin" size={16} />Live map</Link>
           </div>
@@ -258,7 +258,7 @@ export default function Home() {
           <h2 className="font-pixel mx-auto max-w-[20ch] text-[clamp(32px,4.8vw,64px)] font-bold leading-[1.05] tracking-[-0.04em]">Seen a problem? Send it now.</h2>
           <p className="mx-auto mt-5 max-w-[48ch] text-[17px] leading-relaxed">Try it right here in your browser, no phone needed. Or message the bot on WhatsApp. It takes about 20 seconds.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
-            <Link href="/try" className="px-btn h-12 bg-[#8BCB4A] px-6 text-[17px]"><PixelIcon name="arrow" size={16} />Try the bot</Link>
+            <Link href="/try" className="px-btn h-12 bg-[#8BCB4A] px-6 text-[17px]"><PixelIcon name="arrow" size={16} />Try it now</Link>
             <a href={waLink()} target="_blank" rel="noopener noreferrer" className="px-btn h-12 bg-[#25d366] px-6 text-[17px] text-[#0b3d1f]"><WhatsAppIcon className="h-4 w-4" />Chat on WhatsApp</a>
           </div>
           <Bit className="mt-5 block text-[#55625A]">{WA_DISPLAY} · test number: replies only to registered testers for now</Bit>
@@ -272,7 +272,7 @@ export default function Home() {
           <div className="mt-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <Bit className="text-[#C9D6CC]">A prototype for BUILD 2036 (TiE Global Summit). Not an official IMC service.</Bit>
             <nav className="flex flex-wrap gap-5">
-              {[["Try", "/try"], ["Map", "/map"], ["Research", "/research"], ["Officer", "/officer"]].map(([l, h]) => (
+              {[["Try it", "/try"], ["Live map", "/map"], ["Research", "/research"], ["Officer view", "/officer"]].map(([l, h]) => (
                 <Link key={l} href={h} className="font-bit text-[20px] hover:text-[#8BCB4A]">{l}</Link>
               ))}
             </nav>
