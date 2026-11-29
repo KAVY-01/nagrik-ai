@@ -178,8 +178,8 @@ function handoffFor(o: HandoffInput) {
 
 export const OUTSIDE_REPLY = "📍 This location is outside India, so we can't route it to a municipal body. Please send the location of the problem.";
 
-/** Nagrik AI's own target outside Indore: 7 days. Not an official deadline (none is published that we can cite). */
-export const NAGRIK_TARGET_HOURS = 7 * 24;
+/** Nagrik AI's own target outside Indore: 24 hours, the same as IMC's published 311 target. Not an official deadline there. */
+export const NAGRIK_TARGET_HOURS = 24;
 /** Nagrik AI's own target for urgent hazards, everywhere (inside IMC's published 24 h). Not an official deadline. */
 export const URGENT_TARGET_HOURS = 4;
 
@@ -205,34 +205,39 @@ const areaPayload = (a: Area | null) =>
   a ? { authority: a.authority, level: a.level, escalation: a.escalation, city: a.city, district: a.district, state: a.state,
         address: a.address, place: a.wardName, imc: a.imc } : {};
 
-const fmtWhen = (d: Date | string | null) =>
-  d ? new Date(d).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" }) : null;
 
-/** The filed-complaint message: who it went to, when, where, and by when. Same text on WhatsApp and the web chat. */
+/** The filed-complaint message: who it went to, when, where, and by when. Same text on WhatsApp and the web chat.
+ *  Kept short and scannable: a bold title, one line of what was reported, then "label: value" lines. */
 export function receipt(o: { publicId: string; summary: string; category: string; area: Area; department: string | null; filedAt: Date | string; due: Date | string | null;
   lat: number; lng: number; hasPhoto: boolean; urgent?: boolean }): string {
   const { area } = o;
   const handoff = area.test ? null : handoffFor(o);
-  const phones = area.channels.filter((c) => c.kind === "phone").map((c) => `${c.label}: ${c.value}`);
-  const webs = area.channels.filter((c) => c.kind === "web" || c.kind === "app").slice(0, 2).map((c) => `${c.label}: ${c.value}`);
-  const where = area.imc ? `Ward ${area.wardNo}, ${area.wardName}` : area.wardName;
-  const due = fmtWhen(o.due);
+  const short = (d: Date | string | null) =>
+    d ? new Date(d).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : null;
+  // A readable place: ward (Indore) or the place name, plus the first two parts of the address.
+  const addr = (area.address ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+  const place = area.imc ? `Ward ${area.wardNo}, ${area.wardName}` : area.test ? null : area.wardName;
+  const where = [place, ...addr].filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 3).join(", ") || "your pin";
+  const due = short(o.due);
+  const target = o.urgent ? "4-hour urgent target" : area.imc ? "IMC's 24-hour target" : "Nagrik AI's 24-hour target";
+  const phone = area.channels.find((c) => c.kind === "phone");
+  const title = area.test ? `🧪 *Test complaint · ${o.publicId}*` : o.urgent ? `🚨 *Urgent complaint · ${o.publicId}*` : `✅ *Complaint filed · ${o.publicId}*`;
   const lines = [
-    area.test ? `🧪 TEST complaint ${o.publicId} filed (Hyderabad test area, NOT sent to any authority).` : o.urgent ? `🚨 URGENT complaint ${o.publicId} filed.` : `✅ Complaint ${o.publicId} filed.`,
+    title,
+    area.test ? "_Practice area in Hyderabad: not sent to any office._" : null,
     o.urgent ? "If anyone is hurt or in danger right now, call *112* first." : null,
-    o.summary,
+    `_${o.summary.trim()}_`,
     "",
-    `🏛 Routed to: ${area.test ? `(in Indore this would go to IMC)` : area.authority}`,
-    o.department ? `🧰 Department: ${o.department}` : null,
-    `📍 Where: ${[where, area.address].filter((x, i, a) => x && a.indexOf(x) === i).join(" · ") || "your pin"}`,
-    `🕒 Filed: ${fmtWhen(o.filedAt)} (IST)`,
-    due ? `⏱ Fix by: ${due}${o.urgent ? " (Nagrik AI's 4-hour urgent target; not an official deadline)" : area.imc ? " (IMC's 24-hour target)" : area.test ? " (IMC's 24-hour target, as it would be in Indore)" : " (Nagrik AI's 7-day target; no official deadline published)"}` : null,
-    o.category === "dead_animal" && area.imc ? "📞 IMC dead animal line: 0731-2535555" : null,
-    area.escalation ? `⬆️ ${o.urgent ? "Urgent, so also tell right away" : "If not fixed in time, goes up to"}: ${area.escalation}` : null,
-    handoff ? `\n📲 *Next step: forward it to the office on WhatsApp* (it's already written for you, with a private link where they upload the "fixed" photo):\n${shareShortUrl(o.publicId)}` : null,
-    phones.length ? `☎️ ${phones.join(" · ")}` : null,
-    webs.length ? `🌐 ${webs.join(" · ")}` : null,
-    area.test ? null : `\n📸 Fixed? Send a photo of the same spot with the word *fixed* and I'll check it.`,
+    `*Sent to:* ${area.test ? "no one (test area)" : area.authority}`,
+    o.department ? `*Department:* ${o.department}` : null,
+    `*Where:* ${where}`,
+    `*Filed:* ${short(o.filedAt)}`,
+    due ? `*Fix by:* ${due} · ${target}` : null,
+    area.escalation && !area.test ? `*${o.urgent ? "Also alerted" : "If late, goes to"}:* ${area.escalation}` : null,
+    o.category === "dead_animal" && area.imc ? "*Dead animal line:* 0731-2535555" : null,
+    phone && !area.test ? `*${phone.label}:* ${phone.value}` : null,
+    handoff ? `\n📲 *Next step:* forward it to the office. It's already written for you, with a private link for their "fixed" photo:\n${shareShortUrl(o.publicId)}` : null,
+    `\n📸 Fixed? Send a photo of the same spot with the word *fixed*.`,
   ];
   return lines.filter((l) => l !== null).join("\n");
 }

@@ -698,7 +698,7 @@ function Turn({ m, onFix, onAfter }: { m: Msg; onFix: (id: string, fixed: boolea
        <Fact k={o.wardNo ? "Ward" : "Area"} v={o.wardNo ? `${o.wardNo} · ${o.wardName}` : o.wardName ?? "—"} />
        <Fact wide k="Where" v={o.address ?? "Your pin"} />
        <Fact k="Filed on" v={when(o.filedAt) ?? "—"} />
-       <Fact k="Fix by" v={due ? `${due}${o.urgent ? " (our 4-hour urgent target)" : o.officialTarget ? " (IMC's 24-hour target)" : " (our 7-day target)"}` : "—"} />
+       <Fact k="Fix by" v={due ? `${due}${o.urgent ? " (our 4-hour urgent target)" : o.officialTarget ? " (IMC's 24-hour target)" : " (Nagrik AI's 24-hour target)"}` : "—"} />
        {o.escalation && <Fact wide k={o.urgent ? "Urgent, so also told right away" : "If not fixed in time, goes up to"} v={o.escalation} />}
       </dl>
       {o.urgent && (
