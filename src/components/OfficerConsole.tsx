@@ -6,6 +6,7 @@ import { shrinkImage } from "@/lib/wav";
 import { CATEGORY_INFO } from "@/lib/categories";
 import type { OfficerComplaint } from "@/lib/fixloop";
 import type { FixCheck } from "@/lib/fixcheck";
+import { Win, PixelIcon, Bit } from "@/components/Pixel";
 
 const DEPTS = ["all", "Health (Swachh Bharat Mission)", "Health", "Swachh Bharat Mission (CT/PT)", "PWD", "Electricity & Mechanical", "Water Works & Drainage", "Zonal Office",
   // outside Indore (plain department types)
@@ -55,17 +56,36 @@ export default function OfficerConsole() {
 
   if (!pass) {
     return (
-      <main className="grid min-h-dvh place-items-center bg-sand-light p-4 text-ink">
-        <form className="w-full max-w-sm bg-ivory p-6" onSubmit={(e) => { e.preventDefault(); const p = passInput.trim(); try { sessionStorage.setItem(PASS_KEY, p); } catch {} setPass(p); }}>
-          <Link href="/" className="font-display text-[28px] tracking-[-0.03em] text-forest">Nagrik AI</Link>
-          <h1 className="mt-6 text-[22px] font-semibold text-forest-deep">Officer sign-in</h1>
-          <p className="mt-1 text-[15px] text-muted">This is the city office&apos;s side: see the complaints, then upload the after photo to run the fix check. Demo access uses a shared passcode; a real deployment would use IMC staff logins.</p>
-          <p className="mt-3 bg-sand-light px-3 py-2 text-[15px] text-forest-deep">Demo passcode for judges: <b>1234</b></p>
-          <input autoFocus type="password" value={passInput} onChange={(e) => setPassInput(e.target.value)} placeholder="Passcode"
-            className="mt-5 h-12 w-full bg-sand-light px-4 text-[17px] outline-none ring-1 ring-forest/15 focus:ring-forest/40" />
-          {err && <p className="mt-2 text-[15px] text-alert">{err}</p>}
-          <button className="press rounded-full mt-4 h-12 w-full bg-forest text-[17px] font-semibold text-sand-light">Open the queue</button>
-        </form>
+      <main className="relative grid min-h-dvh place-items-center overflow-hidden bg-[#F4F6F1] p-4 text-[#12372A]">
+        <div className="dither dither-fade pointer-events-none absolute inset-x-0 top-0 h-[520px]" aria-hidden />
+        <div className="relative w-full max-w-[440px]">
+          <Link href="/" className="mb-6 flex items-center justify-center gap-2">
+            <span className="grid h-8 w-8 place-items-center border-2 border-[#12372A] bg-[#8BCB4A] text-[15px] font-semibold">न</span>
+            <span className="font-pixel text-[20px] font-bold">NAGRIK AI</span>
+          </Link>
+          <Win title="officer_login.exe" bodyClass="p-6">
+            <form onSubmit={(e) => { e.preventDefault(); const p = passInput.trim(); try { sessionStorage.setItem(PASS_KEY, p); } catch {} setPass(p); }}>
+              <span className="grid h-12 w-12 place-items-center border-2 border-[#12372A] bg-[#D9F2C4]"><PixelIcon name="office" size={26} /></span>
+              <h1 className="font-pixel mt-4 text-[30px] font-bold leading-none">Officer sign-in</h1>
+              <p className="mt-3 text-[15.5px] leading-relaxed">The city office&apos;s side of Nagrik AI. See the complaints, then upload an after photo to run the fix check.</p>
+
+              <div className="mt-5 flex items-center justify-between gap-3 border-2 border-dashed border-[#12372A] bg-[#D9F2C4] px-4 py-3">
+                <div>
+                  <Bit className="block whitespace-nowrap text-[#2E5A45]">JUDGES’ PASSCODE</Bit>
+                  <div className="font-pixel text-[32px] font-bold leading-none tracking-[0.2em]">1234</div>
+                </div>
+                <button type="button" onClick={() => setPassInput("1234")} className="px-btn h-10 shrink-0 bg-white px-4 text-[15px]">Use it</button>
+              </div>
+
+              <label htmlFor="officer-pass" className="font-bit mt-5 block text-[18px] text-[#55625A]">PASSCODE</label>
+              <input id="officer-pass" autoFocus type="password" value={passInput} onChange={(e) => setPassInput(e.target.value)} placeholder="••••"
+                className="mt-1 h-12 w-full border-2 border-[#12372A] bg-white px-4 text-[17px] outline-none focus:bg-[#F4F6F1]" />
+              {err && <p className="mt-2 text-[15px] text-[#c0392b]">{err}</p>}
+              <button className="px-btn mt-5 h-12 w-full bg-[#8BCB4A] text-[17px]"><PixelIcon name="arrow" size={16} />Open the queue</button>
+              <Bit className="mt-4 block text-center text-[#55625A]">A real deployment would use IMC staff logins.</Bit>
+            </form>
+          </Win>
+        </div>
       </main>
     );
   }
