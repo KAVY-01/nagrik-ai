@@ -52,7 +52,7 @@ async function download(path: string): Promise<MediaPart | null> {
 }
 
 type Device = { lat: number; lng: number; accuracy?: number } | null;
-type BrowserExif = { lat: number | null; lng: number | null; takenAt: Date | null } | null;
+type BrowserExif = { lat: number | null; lng: number | null; takenAt: Date | null; aiMeta?: string | null } | null;
 
 /** Officer (or whoever got the fix link) submits an "after" photo. Passes → resolved_pending + ask the citizen; fails → flagged. */
 export async function submitFix(publicId: string, after: MediaPart, device: Device, browserExif: BrowserExif = null) {

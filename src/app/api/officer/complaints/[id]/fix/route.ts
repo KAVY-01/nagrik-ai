@@ -16,8 +16,9 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     const lat = num(form.get("lat")), lng = num(form.get("lng")), acc = num(form.get("accuracy"));
     const device = Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng, accuracy: Number.isFinite(acc) ? acc : undefined } : null;
     const el = num(form.get("exif_lat")), eg = num(form.get("exif_lng")), et = form.get("exif_time");
-    const browserExif = Number.isFinite(el) || typeof et === "string"
-      ? { lat: Number.isFinite(el) ? el : null, lng: Number.isFinite(eg) ? eg : null, takenAt: typeof et === "string" && !isNaN(Date.parse(et)) ? new Date(et) : null }
+    const am = form.get("ai_meta"), aiMeta = typeof am === "string" && am ? am.slice(0, 300) : null;
+    const browserExif = Number.isFinite(el) || typeof et === "string" || aiMeta
+      ? { lat: Number.isFinite(el) ? el : null, lng: Number.isFinite(eg) ? eg : null, takenAt: typeof et === "string" && !isNaN(Date.parse(et)) ? new Date(et) : null, aiMeta }
       : null;
     const out = await submitFix(id, { mimeType: f.type || "image/jpeg", data: Buffer.from(await f.arrayBuffer()).toString("base64") }, device, browserExif);
     return Response.json(out);

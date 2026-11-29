@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import exifr from "exifr";
 import { shrinkImage } from "@/lib/wav";
+import { aiLabelsInFile } from "@/lib/aiMarkersClient";
 import { CATEGORY_INFO } from "@/lib/categories";
 import type { OfficerComplaint } from "@/lib/fixloop";
 import type { FixCheck } from "@/lib/fixcheck";
@@ -174,8 +175,9 @@ function Detail({ c, pass, onBack, onDone }: { c: OfficerComplaint; pass: string
     const f = fileRef.current; if (!f) return;
     setBusy(true); setErr(null);
     try {
-      const [pos, ex] = await Promise.all([here(), exifr.parse(f, { gps: true, pick: ["DateTimeOriginal", "CreateDate", "latitude", "longitude"] }).catch(() => null)]);
+      const [pos, ex, aiMeta] = await Promise.all([here(), exifr.parse(f, { gps: true, pick: ["DateTimeOriginal", "CreateDate", "latitude", "longitude"] }).catch(() => null), aiLabelsInFile(f)]);
       const fd = new FormData();
+      if (aiMeta) fd.append("ai_meta", aiMeta);
       // Send the original when small enough (server reads its EXIF); otherwise shrink and send the EXIF we read here.
       if (f.size <= MAX_DIRECT) fd.append("photo", f, f.name || "after.jpg");
       else {
@@ -248,6 +250,7 @@ function Detail({ c, pass, onBack, onDone }: { c: OfficerComplaint; pass: string
             <li><b className={check.place.ok ? "text-[#0b7a5c]" : "text-alert"}>{check.place.ok ? "Pass" : "Fail"}</b> Place: {check.place.meters === null ? "no location" : `${check.place.meters} m from the complaint`} ({check.place.source.replaceAll("_", " ")})</li>
             <li><b className={check.time.ok ? "text-[#0b7a5c]" : "text-alert"}>{check.time.ok ? "Pass" : "Fail"}</b> Time: taken {fmt(check.time.takenAt)} ({check.time.source.replaceAll("_", " ")})</li>
             <li><b className={check.ai.ok ? "text-[#0b7a5c]" : "text-alert"}>{check.ai.ok ? "Pass" : "Fail"}</b> AI: {check.ai.fixed ? "looks fixed" : "not visibly fixed"}{check.ai.samePlace === false ? ", different spot" : check.ai.samePlace ? ", same spot" : ""} ({Math.round(check.ai.confidence * 100)}%). {check.ai.reason}</li>
+            {check.real && <li><b className={check.real.ok ? "text-[#0b7a5c]" : "text-alert"}>{check.real.ok ? "Pass" : "Fail"}</b> Real photo: {check.real.ok ? `not AI-made${check.real.camera ? ` (camera: ${check.real.camera})` : ""}` : check.real.detail}</li>}
             {check.reuse && <li><b className={check.reuse.ok ? "text-[#0b7a5c]" : "text-alert"}>{check.reuse.ok ? "Pass" : "Fail"}</b> New photo: {check.reuse.ok ? "not used before" : `already used for ${check.reuse.matchId}`}</li>}
           </ul>
           {result && <p className="mt-3 text-[13px] opacity-80">{result.notified === "whatsapp" ? "The citizen was asked on WhatsApp." : result.notified === "web" ? "The citizen will see it in their chat." : ""}</p>}

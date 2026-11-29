@@ -22,7 +22,7 @@ If the WhatsApp bot misbehaves, do steps 2–4 in the web chat at `/try` instead
 | 0:55–1:10 | "It tells you what it understood, then asks where. One tap sends the location." | Phone: the bot's "In your photo I can see…" reply → tap **Send location** |
 | 1:10–1:30 | "A ticket in seconds: the right ward, IMC's own department, the 24-hour deadline, and who it escalates to. One tap forwards it to the office, with a private fix link." | Phone: the receipt (`NGR-…`, ward, department, fix-by) → tap the forward link (WhatsApp opens with the message written) |
 | 1:30–1:45 | "It's public. Anyone can see what's open and what's overdue. Faces and number plates are blurred automatically." | Laptop: `/map` → tap the new pin |
-| 1:45–2:15 | "Now the real fix. Same spot, taken after the complaint, problem gone, never used before: it passes all four checks." | Laptop: `/officer` → upload the real **after** photo → passes place (≤ 50 m), time, AI and new-photo checks |
+| 1:45–2:15 | "Now the real fix. Same spot, taken after the complaint, problem gone, never used before, a real camera photo: it passes all five checks. (Tip: an AI-edited "cleaned" photo gets flagged as not real.)" | Laptop: `/officer` → upload the real **after** photo → passes place (≤ 50 m), time, AI and new-photo checks |
 | 2:15–2:35 | "And the citizen still has the last word." | Phone: "Is it really fixed?" → tap **Yes** → the ticket closes on the map. (Mention: "Not fixed" reopens it.) |
 | 2:35–3:00 | "No app, no login, works anywhere in India, down to gram panchayats, and a fix nobody can fake. Faces, plates and phone numbers stay private. Next: a pilot with one IMC zone." | Home page → **Tested, honestly** and the privacy window |
 

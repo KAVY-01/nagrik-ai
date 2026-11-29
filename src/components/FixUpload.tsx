@@ -98,7 +98,7 @@ export default function FixUpload() {
         <>
           <h2 className="font-pixel mt-6 text-[22px] font-bold">Fixed it? Prove it in one photo</h2>
           <ul className="mt-2 grid gap-1.5 text-[15px]">
-            {["Stand at the spot (within 50 m) and allow location", "Take a new photo showing the problem gone", "We check place, time, before vs after, and that the photo is new"].map((t) => (
+            {["Stand at the spot (within 50 m) and allow location", "Take a new photo showing the problem gone", "We check place, time, before vs after, that the photo is new, and that it isn't AI-made"].map((t) => (
               <li key={t} className="flex items-start gap-2.5"><span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center border-2 border-[#12372A] bg-[#8BCB4A]"><PixelIcon name="check" size={12} /></span>{t}</li>
             ))}
           </ul>

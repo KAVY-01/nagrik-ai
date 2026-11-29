@@ -128,3 +128,5 @@ Stack: Next.js on Vercel · Supabase (Mumbai) · Gemini Flash · Twilio WhatsApp
 - 29 Nov late: 24-hour target everywhere (IMC's published one in Indore, Nagrik AI's own elsewhere; urgent stays 4 h). WhatsApp/web receipt rewritten: bold title, one-line summary, short label lines.
 
 - 29 Nov late: web chat asks for the location by itself right after the problem is understood (browser Allow pop-up); Allow → sent and filed automatically; Block or rough (>300 m) → buttons stay. Tested allow/deny/rough with filing stubbed.
+
+- 29 Nov late: 5th fix check "Real photo": AI labels in the file (IPTC trainedAlgorithmicMedia, "Made with Google AI", OpenAI/Midjourney/etc.; browser scans the original before shrinking), Gemini ✦ watermark via an enlarged bottom-right crop given to the vision model, AI tells; pixel grain (Immerkær) only as a hint. Tests: labelled file caught; sparkle caught; 6/6 real photos passed; real-photo grain 1.23–15.6 vs over-smooth copy 0.44.

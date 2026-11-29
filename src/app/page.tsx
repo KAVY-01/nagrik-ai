@@ -153,13 +153,13 @@ export default function Home() {
                 </div>
                 <div>
                   <h3 className="font-pixel text-[24px] font-bold">Is the &ldquo;fixed&rdquo; photo real?</h3>
-                  <p className="mt-2 text-[15.5px] leading-relaxed">When the office says it&apos;s done, it uploads an after photo. Nagrik AI checks four things:</p>
+                  <p className="mt-2 text-[15.5px] leading-relaxed">When the office says it&apos;s done, it uploads an after photo. Nagrik AI checks five things:</p>
                   <ul className="mt-3 grid gap-2.5 text-[15.5px]">
-                    {[["Same place", "taken 12 m from the complaint"], ["Taken after", "newer than the complaint"], ["Problem gone", "AI compared before and after"], ["Never used before", "not copied from another complaint"]].map(([a, b]) => (
+                    {[["Same place", "taken 12 m from the complaint"], ["Taken after", "newer than the complaint"], ["Problem gone", "AI compared before and after"], ["Never used before", "not copied from another complaint"], ["Real photo", "not AI-made or AI-edited"]].map(([a, b]) => (
                       <li key={a} className="flex items-center gap-3"><span className="grid h-6 w-6 shrink-0 place-items-center border-2 border-[#12372A] bg-[#8BCB4A]"><PixelIcon name="check" size={14} /></span><span><b>{a}</b> · {b}</span></li>
                     ))}
                   </ul>
-                  <p className="mt-4 text-[15.5px] leading-relaxed">Only when all four pass is the citizen asked <b>&ldquo;Is it really fixed?&rdquo;</b> If they say no, it reopens.</p>
+                  <p className="mt-4 text-[15.5px] leading-relaxed">Only when all five pass is the citizen asked <b>&ldquo;Is it really fixed?&rdquo;</b> If they say no, it reopens.</p>
                 </div>
               </Win>
             </div>

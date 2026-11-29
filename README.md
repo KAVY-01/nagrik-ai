@@ -44,7 +44,7 @@ So the gap isn't another app. It's **no install, no login, and a fix check nobod
 | 3. Get a receipt | Gets ticket `NGR-xxxx` with where it goes, the deadline and who it escalates to | Same problem within 50 m becomes "+1" on one ticket. **Danger to people** (live wire, open manhole) → filed as **urgent** (4 h target, 112 and the local helpline shown). Emergencies with someone hurt → "call 112", never filed |
 | 4. Hand it over | Taps one button: WhatsApp opens with the complaint already written to the officials | The message carries the photo, map pin, deadline and a **private fix link** |
 | 5. Public map | Anyone sees it on the live map | Overdue complaints turn red and escalate (daily job). Faces and number plates are blurred before any photo is public |
-| 6. **Fix check** | Whoever fixes it uploads an after photo through the fix link (or the officer view) | Code checks **place** (≤ 50 m), **time** (taken after the complaint), **AI before/after** (is the problem gone?) and **reuse** (photo not used before). Any failure → **flagged**, not closed |
+| 6. **Fix check** | Whoever fixes it uploads an after photo through the fix link (or the officer view) | Code checks **place** (≤ 50 m), **time** (taken after the complaint), **AI before/after** (is the problem gone?), **reuse** (photo not used before) and **real photo** (not AI-made: AI labels in the file, Gemini's ✦ watermark, AI tells; pixel grain as a hint). Any failure → **flagged**, not closed |
 | 7. Citizen decides | Gets "Is it really fixed?" → Yes / Not fixed | Yes → closed. Not fixed → reopened and counted |
 
 The bot can't message officials directly yet: Meta only allows that with approved templates and a real business number. Step 4 is how it works today; templates are the next step.
