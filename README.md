@@ -1,11 +1,19 @@
 # Nagrik AI
 
-**Report a civic problem in Indore by sending a WhatsApp message. Nobody can close it until the fix is proven.**
+**Report a civic problem by sending a WhatsApp message. It stays open until the fix is proven.**
 
-BUILD 2036 (TiE Global Summit × Hack2skill), Frontier 06 "Rise of New India".
-Live: **https://nagrik-ai-ochre.vercel.app** · Try it without WhatsApp: [/try](https://nagrik-ai-ochre.vercel.app/try) · Live map: [/map](https://nagrik-ai-ochre.vercel.app/map) · Officer view: [/officer](https://nagrik-ai-ochre.vercel.app/officer) (passcode on request)
+BUILD 2036 (TiE Global Summit × Hack2skill), Frontier 06 "Rise of New India". Built for Indore, works anywhere in India.
 
-> Team (Kavy, Sid): start at [PROGRESS.md](PROGRESS.md) → "Next steps". Already done a step? Skip it.
+| Try it | Link |
+|---|---|
+| Website (start here) | **https://nagrik-ai-ochre.vercel.app** |
+| Web chat, same bot as WhatsApp (no phone needed) | [/try](https://nagrik-ai-ochre.vercel.app/try) |
+| Live public map | [/map](https://nagrik-ai-ochre.vercel.app/map) |
+| Officer view | [/officer](https://nagrik-ai-ochre.vercel.app/officer) (demo passcode shared with judges) |
+| Research and sources | [/research](https://nagrik-ai-ochre.vercel.app/research) |
+| WhatsApp bot | +1 555 174 0332 (Meta test number: replies only to registered testers during the pilot) |
+
+> Team (Kavy, Sid): start at [HANDOFF.md](HANDOFF.md) and [PROGRESS.md](PROGRESS.md).
 
 ---
 
@@ -14,72 +22,84 @@ Live: **https://nagrik-ai-ochre.vercel.app** · Try it without WhatsApp: [/try](
 Indore already has an official complaint app, **Indore 311**, with a published **24-hour** fix target and an officer "resolved" photo as proof ([Smart City Indore](https://www.smartcityindore.org/311-app/)). People still struggle with it:
 
 - **3.4★ from 8.9K reviews** on Google Play ([Play Store](https://play.google.com/store/apps/details?id=com.everythingcivic.indore&hl=en_IN), read 27 Nov 2026).
-- We read 280 reviews: **189 were 1–2★**. The most common problems were app bugs (81), login/OTP (62), slow fixes (28), complaints ignored (26), and **"marked resolved without fixing" (15)**. Method and raw data: [research/RESEARCH.md](research/RESEARCH.md).
+- We read 280 reviews: **189 were 1–2★**. The most common problems: app bugs (81), login/OTP (62), slow fixes (28), complaints ignored (26), and **"marked resolved without fixing" (15)**. Method and raw data: [research/RESEARCH.md](research/RESEARCH.md).
 
 So the gap isn't another app. It's **no install, no login, and a fix check nobody can fake.**
 
-## What it does
+## How it works
 
-| Step | Citizen | System |
+| Step | What the citizen does | What Nagrik AI does |
 |---|---|---|
-| 1. Report | Sends a photo, a Hindi/Hinglish voice note or text on WhatsApp, plus a location pin | AI reads it: one of 12 categories, severity, Hindi + English summary. Asks "is this X?" when unsure |
-| 2. Route | Gets ticket `NGR-xxxx` with ward, department and fix-by time | Ward from the pin (85 IMC wards), IMC's own department name, IMC's 24 h target. Same problem within 50 m → "+1" instead of a duplicate. Emergencies → "call 112", never routed to IMC |
-| 3. Public | Sees it on the live map | Every open complaint is public, overdue ones in red. Faces and number plates are blurred before any photo is shown |
-| 4. Fix | — | Officer uploads an "after" photo at `/officer` |
-| 5. **Fix check** | — | Code checks **place** (GPS/EXIF ≤ 50 m from the complaint), **time** (taken after the complaint), **AI before/after** (is the problem gone?) and **reuse** (the photo wasn't already used for another complaint). Any failure → **flagged**, not closed |
-| 6. Citizen decides | Gets "Is it really fixed?" with Yes / Not fixed buttons | Yes → closed. Not fixed → reopened and counted |
+| 1. Send it | WhatsApps a photo, a Hindi/Hinglish voice note or text (or uses the web chat) | AI reads it and **says back what it understood** (one of 12 categories, Hindi + English summary). A selfie or a plain "hi" is never filed; it asks when unsure |
+| 2. Say where | Taps **Send location** (WhatsApp's one-tap button), uses current location, types an address, or taps the map | Finds the place in code. **Indore:** the ward (85 IMC wards), IMC's own department and IMC's published 24 h target. **Elsewhere in India:** the right city corporation, town council or gram panchayat, with Nagrik AI's own 7-day target |
+| 3. Get a receipt | Gets ticket `NGR-xxxx` with where it goes, the deadline and who it escalates to | Same problem within 50 m becomes "+1" on one ticket. **Danger to people** (live wire, open manhole) → filed as **urgent** (4 h target, 112 and the local helpline shown). Emergencies with someone hurt → "call 112", never filed |
+| 4. Hand it over | Taps one button: WhatsApp opens with the complaint already written to the officials | The message carries the photo, map pin, deadline and a **private fix link** |
+| 5. Public map | Anyone sees it on the live map | Overdue complaints turn red and escalate (daily job). Faces and number plates are blurred before any photo is public |
+| 6. **Fix check** | Whoever fixes it uploads an after photo through the fix link (or the officer view) | Code checks **place** (≤ 50 m), **time** (taken after the complaint), **AI before/after** (is the problem gone?) and **reuse** (photo not used before). Any failure → **flagged**, not closed |
+| 7. Citizen decides | Gets "Is it really fixed?" → Yes / Not fixed | Yes → closed. Not fixed → reopened and counted |
+
+The bot can't message officials directly yet: Meta only allows that with approved templates and a real business number. Step 4 is how it works today; templates are the next step.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
   subgraph Citizen
-    WA["WhatsApp<br/>photo · voice · text · pin"]
-    WEB["/try web page"]
+    WA["WhatsApp<br/>photo · voice · text · location"]
+    WEB["/try web chat"]
   end
   subgraph Vercel["Next.js on Vercel (Mumbai)"]
     HOOK["/api/meta-whatsapp<br/>signature check · dedupe"]
     API["/api/complaints<br/>rate limit per IP"]
-    CORE["createComplaint<br/>emergency → triage → ward → duplicate → route"]
+    CORE["understand → place → route<br/>emergency · urgent · duplicate"]
     BLUR["privacy blur<br/>faces + plates"]
-    OFF["/officer<br/>passcode"]
-    FIX["fix check<br/>place · time · AI before/after"]
+    FIXL["/fix link + /officer"]
+    FIX["fix check<br/>place · time · AI · reuse"]
     MAP["/map + /api/public<br/>safe fields only"]
+    CRON["daily overdue job"]
   end
   GEM[("Gemini Flash-Lite<br/>with fallbacks")]
   DB[("Supabase Mumbai<br/>Postgres + PostGIS<br/>private storage")]
   WA -- Meta Cloud API --> HOOK --> CORE
   WEB --> API --> CORE
   CORE <--> GEM
-  CORE --> BLUR
-  BLUR <--> GEM
-  CORE --> DB
-  OFF --> FIX
-  FIX <--> GEM
+  CORE --> BLUR --> DB
+  CORE -- "receipt + one-tap hand-over" --> WA
+  FIXL --> FIX <--> GEM
   FIX --> DB
   FIX -- "Is it fixed? Yes / No" --> WA
   DB --> MAP
+  CRON --> DB
 ```
 
-**Rule we built by:** the AI only *perceives* (what's in the photo, what was said). Code *decides* (ward, department, deadline, duplicate, whether a fix passes). Every AI answer is schema-checked (zod) and logged.
+**Rule we built by:** the AI only *perceives* (what's in the photo, what was said). Code *decides* (place, office, deadline, duplicate, whether a fix passes). Every AI answer is schema-checked (zod) and logged.
 
 ## Privacy and safety (DPDP Act 2023)
 
-- Phone numbers: stored only as a salted hash (for matching) and AES-256-GCM encrypted (to send the "is it fixed?" message). Never shown.
+- Phone numbers: stored only as a salted hash (for matching) and AES-256-GCM encrypted (to ask "is it fixed?"). Never shown.
 - Photos: private bucket. Public views get only a **blurred copy** (faces and number plates found by AI, pixelated in code, EXIF stripped). If detection fails, no photo is shown.
 - Public map pins are rounded to about 11 m. No transcripts, phone data or internal IDs in the public API.
-- Row-level security is on for every table, with no public policies; only the server reads data.
-- Web form rate-limited per IP (IP kept only as a hash). WhatsApp webhook: Meta signature verified, each message processed once.
+- Row-level security on every table, with no public policies; only the server reads data. Data stored in India (Mumbai).
+- Web chat rate-limited per IP (kept only as a hash). WhatsApp webhook: Meta signature verified, each message processed once. Fix links use per-complaint keys derived on the server.
+- Known limit: on Gemini's free tier, Google may review inputs. A real deployment uses the paid tier.
 
 ## Evidence so far (honest)
 
 | What | Result | Caveat |
 |---|---|---|
-| Photo category accuracy | **34/37 clear photos (92%)**, 51/69 overall (74%) | 35 Hyderabad photos + 34 openly licensed photos from other cities, all 10 civic categories, labelled by us (not outside evidence yet). [eval/RESULTS.md](eval/RESULTS.md) |
-| Fix check catches fakes | Unfixed garbage photo at the spot → flagged ("garbage dump is still clearly visible"). Unrelated photo 2,379 m away → flagged | Run by us, 28 Nov. A genuine passing fix needs a real repair in Indore |
+| Photo category accuracy | **34/37 clear photos (92%)**, 51/69 overall (74%) | 35 Hyderabad photos + 34 openly licensed photos from other Indian cities, all 10 civic categories, labelled by us (not outside evidence yet). [eval/RESULTS.md](eval/RESULTS.md) |
+| Fix check catches fakes | Unfixed garbage photo at the spot → flagged ("garbage dump is still clearly visible"). Unrelated photo 2,379 m away → flagged. Same photo re-sent for another complaint → flagged | Run by us, 28 Nov. [eval/FIXCHECK-INDORE.md](eval/FIXCHECK-INDORE.md) |
 | Filing time | 3.7 s from photo upload to ticket (blur included) | One local run |
+| Speed on a budget phone, slow 4G | Chat ready in 1.7 s, home in 2.7 s | Our own throttled-browser test, 29 Nov |
 
 Tests that **someone outside the team** can run (a resident filing in under 60 s on a cheap Android, accuracy on Indore photos labelled by an outsider, speed on Slow 4G, fake-fix detection) are written down with pass bars set in advance: [TESTING.md](TESTING.md).
+
+## What's next
+
+1. A pilot in one IMC zone, with officers using the fix links.
+2. Approved WhatsApp templates and a business number, so the bot can message officials and send reminders itself.
+3. An outside accuracy test on real Indore photos and voice notes.
+4. Verified WhatsApp contacts for ward offices, councils and panchayats.
 
 ## Run it yourself
 
@@ -90,8 +110,8 @@ npm run db:migrate
 npm run dev
 ```
 
-Stack: Next.js 16 · React 19 · Tailwind v4 · Gemini (`@google/genai`) · Supabase Postgres + PostGIS · Meta WhatsApp Cloud API · Leaflet + OpenStreetMap · sharp · Turf.
+Stack: Next.js 16 · React 19 · Tailwind v4 · Gemini (`@google/genai`) · Supabase Postgres + PostGIS · Meta WhatsApp Cloud API · Leaflet + OpenStreetMap · Photon (address search) · sharp · Turf. Installable as an app on Android (share a photo from the gallery straight to Nagrik AI).
 
-Ward boundaries: 85 IMC wards from OpenCity (CC0). Photos on the site: Wikimedia Commons (credits on the page and in `public/img/credits.json`).
+Data: 85 IMC wards from OpenCity (CC0). Map © OpenStreetMap contributors. Photo on the site: Wikimedia Commons (credited on the page).
 
-More: [research/RESEARCH.md](research/RESEARCH.md) (sources) · [TESTING.md](TESTING.md) · [DEMO.md](DEMO.md) (3-minute demo) · [BUILD_PLAN.md](BUILD_PLAN.md)
+More: [research/RESEARCH.md](research/RESEARCH.md) (sources) · [TESTING.md](TESTING.md) · [DEMO.md](DEMO.md) (3-minute demo) · [HANDOFF.md](HANDOFF.md)
