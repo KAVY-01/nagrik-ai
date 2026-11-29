@@ -6,7 +6,7 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Nagrik AI · Indore",
+    name: "Nagrik AI: report civic problems",
     short_name: "Nagrik AI",
     description: "Report a civic problem anywhere in India: photo, voice note or text. Tracked until it's really fixed.",
     start_url: "/try",

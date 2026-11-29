@@ -5,6 +5,7 @@ import StatesDemo from "@/components/home/StatesDemo";
 import Reveal from "@/components/home/Reveal";
 import NavLinks from "@/components/home/NavLinks";
 import AppTabBar from "@/components/AppTabBar";
+import AppInstall from "@/components/AppInstall";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { Win, PixelIcon, Bit } from "@/components/Pixel";
 import { waLink, WA_DISPLAY } from "@/lib/whatsapp";
@@ -81,6 +82,7 @@ export default function Home() {
             <Link href="/try" className="px-btn h-12 bg-[#8BCB4A] px-6 text-[17px]"><PixelIcon name="arrow" size={16} />Try it now</Link>
             <a href="#how" className="px-btn h-12 bg-white px-6 text-[17px]">How it works</a>
             <Link href="/map" className="px-btn h-12 bg-white px-6 text-[17px]"><PixelIcon name="pin" size={16} />Live map</Link>
+            <AppInstall className="px-btn h-12 bg-[#D9F2C4] px-6 text-[17px]" label="Install the app" />
           </div>
           <div className="mx-auto mt-12 flex max-w-[760px] flex-wrap justify-center gap-x-6 gap-y-2">
             {["No app to download", "Speak in Hindi", "Works anywhere in India", "Fake fixes get caught"].map((t) => (
@@ -260,6 +262,7 @@ export default function Home() {
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Link href="/try" className="px-btn h-12 bg-[#8BCB4A] px-6 text-[17px]"><PixelIcon name="arrow" size={16} />Try it now</Link>
             <a href={waLink()} target="_blank" rel="noopener noreferrer" className="px-btn h-12 bg-[#25d366] px-6 text-[17px] text-[#0b3d1f]"><WhatsAppIcon className="h-4 w-4" />WhatsApp (pilot testers)</a>
+            <AppInstall className="px-btn h-12 bg-white px-6 text-[17px]" label="Install the app" />
           </div>
           <Bit className="mt-5 block text-[#55625A]">{WA_DISPLAY} is a Meta test number: during the pilot it only replies to registered testers. Judges: use &ldquo;Try it now&rdquo;, the same bot.</Bit>
         </div>
