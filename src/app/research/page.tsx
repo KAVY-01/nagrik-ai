@@ -26,23 +26,23 @@ const REVIEWS = [
 export default function Research() {
   const max = Math.max(...REVIEWS.map((r) => r[1]));
   return (
-    <main className="room min-h-dvh">
+    <main className="min-h-dvh bg-[#F4F6F1] text-[#12372A]">
       <nav className="mx-auto flex h-16 max-w-[900px] items-center justify-between px-4 md:px-6">
         <Link href="/" className="flex items-center gap-2 text-[17px] font-semibold">
-          <span className="grid h-8 w-8 place-items-center rounded-full bg-[#12372A] text-[14px] text-[#F4F6F1]">न</span>
+          <span className="grid h-8 w-8 place-items-center border-2 border-[#12372A] bg-[#8BCB4A] text-[14px]">न</span>
           Nagrik AI
         </Link>
-        <Link href="/try" className="rounded-full bg-[#12372A] px-4 py-2 text-[15px] font-medium text-[#F4F6F1] transition hover:bg-[#1E4D3B]">Try it</Link>
+        <Link href="/try" className="px-btn h-10 bg-[#8BCB4A] px-4 text-[15px]">Try the bot</Link>
       </nav>
 
       <article className="mx-auto max-w-[900px] px-4 pb-24 pt-10 md:px-6">
-        <h1 className="text-[clamp(32px,5vw,48px)] font-semibold leading-tight tracking-[-0.03em]">How Indore reports civic problems today</h1>
+        <h1 className="font-pixel text-[clamp(32px,5vw,48px)] font-semibold leading-tight tracking-[-0.03em]">How Indore reports civic problems today</h1>
         <p className="mt-4 max-w-[640px] text-[17px] leading-relaxed text-[#55625A]">Research done 27–28 Nov 2026. Every claim links to a source you can open.</p>
 
-        <h2 className="mt-14 text-[24px] font-semibold tracking-[-0.02em]">What exists now</h2>
+        <h2 className="font-pixel mt-14 text-[24px] font-semibold tracking-[-0.02em]">What exists now</h2>
         <div className="mt-5 grid gap-3">
           {CHANNELS.map(([name, what, src, href]) => (
-            <div key={name} className="rounded-2xl bg-[#FFFFFF] p-5">
+            <div key={name} className="win p-5">
               <div className="text-[16px] font-semibold">{name}</div>
               <p className="mt-1 text-[15.5px] leading-relaxed">{what}</p>
               <a href={href} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-[13.5px] text-[#55625A] underline underline-offset-4 hover:text-[#12372A]">Source: {src}</a>
@@ -50,7 +50,7 @@ export default function Research() {
           ))}
         </div>
 
-        <h2 className="mt-14 text-[24px] font-semibold tracking-[-0.02em]">What 311 users complain about</h2>
+        <h2 className="font-pixel mt-14 text-[24px] font-semibold tracking-[-0.02em]">What 311 users complain about</h2>
         <p className="mt-2 text-[15.5px] leading-relaxed text-[#55625A]">
           We read the first 280 Google Play reviews (&ldquo;most relevant&rdquo; order) on 27 Nov 2026. 189 were 1 or 2 stars. Groups are by keyword, so a review can count in several.
         </p>
@@ -61,26 +61,26 @@ export default function Research() {
                 <span className="font-medium">{what}</span>
                 <span className="tabular-nums text-[#55625A]">{n} reviews</span>
               </div>
-              <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[#E8EDE3]">
-                <div className={`h-full rounded-full ${what.startsWith("Marked") ? "bg-[#8BCB4A]" : "bg-[#12372A]"}`} style={{ width: `${(n / max) * 100}%` }} />
+              <div className="mt-1.5 h-3.5 border-2 border-[#12372A] bg-white">
+                <div className={`h-full ${what.startsWith("Marked") ? "bg-[#8BCB4A]" : "bg-[#12372A]"}`} style={{ width: `${(n / max) * 100}%` }} />
               </div>
               <p className="mt-1 text-[14px] text-[#55625A]">Our answer: {answer}</p>
             </div>
           ))}
         </div>
-        <blockquote className="mt-8 rounded-2xl bg-[#FFFFFF] p-5 text-[16px] leading-relaxed">
+        <blockquote className="mt-8 win p-5 text-[16px] leading-relaxed">
           &ldquo;none of them are resolved just they moved complaint from pending to done&rdquo;
           <span className="mt-2 block text-[13.5px] text-[#55625A]">1★ Google Play review, 29 Jul 2026</span>
         </blockquote>
 
-        <h2 className="mt-14 text-[24px] font-semibold tracking-[-0.02em]">IMC&apos;s structure</h2>
+        <h2 className="font-pixel mt-14 text-[24px] font-semibold tracking-[-0.02em]">IMC&apos;s structure</h2>
         <ul className="mt-4 grid gap-2 text-[15.5px] leading-relaxed">
           <li>85 wards and 22 zones. <a className="text-[#55625A] underline underline-offset-4" href="https://imcindore.mp.gov.in/contact#hodTab" target="_blank" rel="noopener noreferrer">IMC department heads</a></li>
           <li>Complaints are routed using IMC&apos;s own department names: Health and Swachh Bharat Mission, PWD, Electricity &amp; Mechanical, Water Works &amp; Drainage, Zonal Office.</li>
           <li>Ward boundaries: OpenCity, CC0. <a className="text-[#55625A] underline underline-offset-4" href="https://bharatlas.com/view/wards_indore" target="_blank" rel="noopener noreferrer">Ward map</a></li>
         </ul>
 
-        <h2 className="mt-14 text-[24px] font-semibold tracking-[-0.02em]">What we couldn&apos;t find</h2>
+        <h2 className="font-pixel mt-14 text-[24px] font-semibold tracking-[-0.02em]">What we couldn&apos;t find</h2>
         <ul className="mt-4 grid gap-2 text-[15.5px] leading-relaxed text-[#55625A]">
           <li>311&apos;s internal resolution data, and whether the IMC WhatsApp chatbot is live.</li>
           <li>An official list of which ward belongs to which of the 22 zones, so we don&apos;t show zones.</li>

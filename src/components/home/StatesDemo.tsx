@@ -5,24 +5,24 @@ import { useState } from "react";
 function Row({ state, onAnswer }: { state: "filed" | "claimed" | "closed"; onAnswer?: (fixed: boolean) => void }) {
   const pill = state === "filed" ? ["Open", "bg-[#E8EDE3] text-[#12372A]"] : state === "claimed" ? ["Fix claimed", "bg-[#FBEFD5] text-[#8A5A0B]"] : ["Fixed", "bg-[#D9F2C4] text-[#2E5A10]"];
   return (
-    <div data-ui className="w-full max-w-[640px] rounded-xl bg-[#FFFFFF] p-4 text-[#12372A]">
+    <div data-ui className="win w-full max-w-[640px] p-4 text-[#12372A]">
       <div className="flex items-center gap-4">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#E8EDE3]">
+        <span className="grid h-10 w-10 shrink-0 place-items-center border-2 border-[#12372A] bg-[#D9F2C4]">
           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>
         </span>
         <div className="min-w-0 flex-1">
           <div className="truncate text-[16px] font-medium">Garbage pile near Rajwada</div>
           <div className="truncate text-[14px] text-[#55625A]">NGR-0021 · Ward 58, Emli Bazaar · Health (Swachh Bharat Mission)</div>
         </div>
-        <span className={`shrink-0 rounded-full px-3 py-1 text-[13px] font-medium ${pill[1]}`}>{pill[0]}</span>
+        <span className={`font-bit shrink-0 border-2 border-[#12372A] px-2 py-0.5 text-[18px] leading-none ${pill[1]}`}>{pill[0]}</span>
       </div>
       {state === "claimed" && onAnswer && (
-        <div className="mt-4 rounded-lg bg-[#E8EDE3] p-4">
+        <div className="mt-4 border-2 border-[#12372A] bg-[#F4F6F1] p-4">
           <p className="text-[15px]">The department says it&apos;s fixed. Their photo passed the check: taken 12 m away, after your complaint, garbage gone.</p>
           <p className="mt-2 text-[15px] font-medium">Is it really fixed?</p>
           <div className="mt-3 flex gap-2">
-            <button onClick={() => onAnswer(true)} className="press h-10 rounded-full bg-[#12372A] px-5 text-[15px] font-medium text-[#F4F6F1] hover:bg-[#1E4D3B]">Yes, fixed</button>
-            <button onClick={() => onAnswer(false)} className="press h-10 rounded-full bg-[#DCE3D5] px-5 text-[15px] font-medium hover:bg-[#CFD9C7]">Not fixed</button>
+            <button onClick={() => onAnswer(true)} className="px-btn h-10 bg-[#8BCB4A] px-5 text-[15px]">Yes, fixed</button>
+            <button onClick={() => onAnswer(false)} className="px-btn h-10 bg-white px-5 text-[15px]">Not fixed</button>
           </div>
         </div>
       )}
@@ -39,7 +39,7 @@ export default function StatesDemo() {
     <div className="grid grid-cols-1 gap-14">
       {steps.map(([word, st, live], i) => (
         <div key={i} className="grid grid-cols-1 items-start gap-3 md:grid-cols-[minmax(0,3fr)_minmax(0,6fr)_minmax(0,3fr)] md:gap-8">
-          <div className="order-2 text-[17px] text-[#55625A] md:order-none md:pt-6 md:text-right md:text-[22px]">{word}</div>
+          <div className="order-2 font-pixel text-[20px] font-bold md:order-none md:pt-6 md:text-right md:text-[26px]">{word}</div>
           <div className="order-1 min-w-0 md:order-none">
             <Row state={st} onAnswer={live ? setAnswer : undefined} />
             {i === 1 && answer !== null && (

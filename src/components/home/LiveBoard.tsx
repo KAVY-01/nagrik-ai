@@ -15,7 +15,7 @@ const STATUS: Record<string, { label: string; cls: string }> = {
   flagged: { label: "Fix rejected", cls: "bg-[#FBE3DF] text-[#A3271B]" },
 };
 const OVERDUE = { label: "Overdue", cls: "bg-[#FBE3DF] text-[#A3271B]" };
-const URGENT = { label: "🚨 Urgent", cls: "bg-[#d92d20] text-white" };
+const URGENT = { label: "Urgent", cls: "bg-[#d92d20] text-white" };
 
 const ago = (iso: string) => {
   const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
@@ -41,11 +41,11 @@ export default function LiveBoard() {
 
   return (
     <div className="text-[#12372A]">
-      <ul aria-live="polite" className="grid gap-1.5">
+      <ul aria-live="polite">
         {rows === null && !failed && Array.from({ length: 4 }, (_, i) => (
-          <li key={i} className="flex items-center gap-4 rounded-xl bg-[#FFFFFF] px-5 py-4">
-            <span className="h-10 w-10 rounded-full bg-[#E8EDE3]" />
-            <span className="h-4 w-1/2 rounded-full bg-[#E8EDE3]" />
+          <li key={i} className="px-dash flex items-center gap-4 bg-white px-5 py-4">
+            <span className="h-10 w-10 border-2 border-[#12372A] bg-[#E8EDE3]" />
+            <span className="h-4 w-1/2 bg-[#E8EDE3]" />
           </li>
         ))}
         {failed && (
@@ -60,17 +60,17 @@ export default function LiveBoard() {
           const isOpen = c.public_id === open;
           const where = [c.ward_no ? `Ward ${c.ward_no}` : null, c.ward_name].filter(Boolean).join(", ");
           return (
-            <li key={c.public_id} className="overflow-hidden rounded-xl bg-[#FFFFFF]">
+            <li key={c.public_id} className="px-dash bg-white last:bg-none">
               <button onClick={() => setOpen(isOpen ? null : c.public_id)} aria-expanded={isOpen}
-                className="flex w-full items-center gap-4 px-4 py-4 text-left transition hover:bg-[#F8FAF6] md:px-5">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#E8EDE3]" aria-hidden>
+                className="flex w-full items-center gap-4 px-4 py-3.5 text-left transition hover:bg-[#F4F6F1] md:px-5">
+                <span className="grid h-10 w-10 shrink-0 place-items-center border-2 border-[#12372A] bg-[#D9F2C4]" aria-hidden>
                   <CatIcon cat={c.category} />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[16px] font-medium">{info?.label ?? c.category}</span>
                   <span className="block truncate text-[14px] text-[#55625A]">{where || "Location shared"} · {ago(c.created_at)}</span>
                 </span>
-                <span className={`shrink-0 rounded-full px-3 py-1 text-[13px] font-medium ${st.cls}`}>{st.label}</span>
+                <span className={`font-bit shrink-0 border-2 border-[#12372A] px-2 py-0.5 text-[17px] leading-none ${st.cls}`}>{st.label}</span>
               </button>
               {isOpen && (
                 <div className="anim-fade px-4 pb-5 pl-[72px] text-[15px] leading-relaxed md:px-5 md:pl-[76px]">
@@ -78,7 +78,7 @@ export default function LiveBoard() {
                   <p className="mt-1 text-[14px] text-[#55625A]">
                     {c.public_id} · Sent to {c.authority ? `${c.authority} · ` : ""}{c.department ?? "the zonal office"}{c.upvotes > 0 ? ` · ${c.upvotes + 1} people reported it` : ""}
                   </p>
-                  <Link href={`/map?focus=${c.public_id}`} className="mt-3 inline-flex rounded-full border border-[#DCE3D5] px-3.5 py-1.5 text-[14px] font-medium transition hover:bg-[#E8EDE3]">Show on map →</Link>
+                  <Link href={`/map?focus=${c.public_id}`} className="px-btn mt-3 h-9 bg-[#8BCB4A] px-3.5 text-[14px]">Show on map →</Link>
                 </div>
               )}
             </li>

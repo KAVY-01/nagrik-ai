@@ -1,5 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { Inter, Pixelify_Sans, VT323 } from "next/font/google";
 import "./globals.css";
+
+// Pixel design system: Pixelify Sans for headings, VT323 (bitmap) for labels and window titles, Inter for reading.
+const text = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const pixel = Pixelify_Sans({ variable: "--font-pixel", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
+const bit = VT323({ variable: "--font-bit", subsets: ["latin"], weight: "400" });
 
 
 export const metadata: Metadata = {
@@ -12,14 +18,10 @@ export const viewport: Viewport = { themeColor: "#12372a" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" suppressHydrationWarning className="h-full antialiased">
+    <html lang="en" suppressHydrationWarning className={`${text.variable} ${pixel.variable} ${bit.variable} h-full antialiased`}>
       <head>
         {/* Reveal animations only when script runs; without it everything is simply visible. */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
-        <link rel="preconnect" href="https://api.fontshare.com" />
-        <link rel="preconnect" href="https://cdn.fontshare.com" crossOrigin="" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link href="https://api.fontshare.com/v2/css?f[]=switzer@300,400,500&display=swap" rel="stylesheet" />
       </head>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>

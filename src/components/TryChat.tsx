@@ -432,7 +432,7 @@ export default function TryChat() {
       <aside className="hidden w-[272px] shrink-0 flex-col bg-[#F4F6F1] p-3 lg:flex">
         <Link href="/" className="flex items-center gap-2.5 rounded-lg px-2 py-2 transition hover:bg-[#E8EDE3]">
           <span className="grid h-8 w-8 place-items-center rounded-full bg-[#12372A] text-[14px] font-semibold text-white">न</span>
-          <span className="text-[16px] font-semibold">Nagrik AI</span>
+          <span className="font-pixel text-[18px] font-bold">NAGRIK AI</span>
         </Link>
         <button onClick={restart} disabled={busy} className="mt-2 flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[15px] transition hover:bg-[#E8EDE3] disabled:opacity-40">
           <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
@@ -472,7 +472,7 @@ export default function TryChat() {
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
           </Link>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[17px] font-semibold leading-tight">Report a civic problem</div>
+            <div className="font-pixel truncate text-[19px] font-bold leading-tight">Report a civic problem</div>
             <div className="flex items-center gap-1.5 truncate text-[13px] text-[#5d5d5d]">
               <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${busy || rec ? "bg-[#d9461f]" : "bg-[#5E9A2A]"}`} />
               {busy ? "Reading…" : rec ? "Listening…" : "Nagrik AI · anywhere in India · replies in seconds"}
@@ -505,7 +505,7 @@ export default function TryChat() {
           /* First second: one question, one box, examples */
           <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 pb-10">
             <div className="w-full max-w-[720px] text-center">
-              <h1 className="text-[clamp(26px,4vw,34px)] font-semibold tracking-[-0.02em]">What&apos;s the problem?</h1>
+              <h1 className="font-pixel text-[clamp(30px,4.6vw,42px)] font-bold">What&apos;s the problem?</h1>
               <p className="mt-2 text-[16px] text-[#5d5d5d]">Send a photo, a voice note or a message. Then share where it is.</p>
               <p className="mt-0.5 text-[15px] text-[#8f8f8f]">फोटो, वॉइस नोट या मैसेज भेजें, फिर लोकेशन शेयर करें।</p>
               <div className="mt-8">{composer}</div>

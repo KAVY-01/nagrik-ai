@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* Nagrik AI palette "Clean-city green": soft white ground, deep green ink, lime accent. Token names are historical. */
-:root { --font-text: "Switzer", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+:root { --font-text: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
 @theme inline {
   --color-forest: #12372a;      /* deep green: ink, buttons, dark fields */
   --color-forest-deep: #0b2a1f;
@@ -15,7 +15,7 @@
   --color-marigold-deep: #5e9a2a;
   --color-alert: #c0392b;
   --font-sans: var(--font-text);
-  --font-display: var(--font-text);
+  --font-display: var(--font-pixel);
   --font-serif: var(--font-text);
   --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -69,7 +69,7 @@ html.app-lock, html.app-lock body { overscroll-behavior: none; overflow: hidden;
 :root { --t-small: 14px; --t-body: clamp(17px, 1rem + 0.25vw, 19px); --t-lead: clamp(20px, 1.1rem + 0.7vw, 26px); --t-head: clamp(48px, 1.2rem + 5.4vw, 104px); --t-display: clamp(96px, 13vw, 210px); }
 .t-small { font-size: var(--t-small); } .t-body { font-size: var(--t-body); } .t-lead { font-size: var(--t-lead); } .t-head { font-size: var(--t-head); } .t-display { font-size: var(--t-display); }
 @media (max-width: 767px) { :root { --t-display: 17vw; --t-head: 13vw; } }
-.disp { font-family: var(--font-text), system-ui, sans-serif; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+.disp { font-family: var(--font-pixel), ui-monospace, monospace; font-weight: 700; letter-spacing: -0.01em; line-height: 1.05; }
 
 /* ---- Home board motion (only with JS; without it everything is visible) ---- */
 .js [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity 640ms var(--ease-out-soft), transform 720ms var(--ease-out-soft); transition-delay: var(--d, 0ms); }
@@ -116,3 +116,31 @@ html.app-lock, html.app-lock body { overscroll-behavior: none; overflow: hidden;
 .bar .tip { opacity: 0; transition: opacity 160ms ease; }
 .bar:hover .tip, .bar:focus-visible .tip { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .wordmark { animation: none; } }
+
+@layer components {
+/* ================= Pixel design system (TypeSafe / Jev inspired) ================= */
+.font-pixel { font-family: var(--font-pixel), ui-monospace, monospace; letter-spacing: -0.01em; }
+.font-bit { font-family: var(--font-bit), ui-monospace, monospace; letter-spacing: 0.02em; }
+/* Retro window: thick outline, striped title bar, hard pixel shadow */
+.win { background: #ffffff; border: 2px solid #12372a; box-shadow: 5px 5px 0 #12372a; }
+.win-bar { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border-bottom: 2px solid #12372a;
+  background: repeating-linear-gradient(to bottom, #12372a 0 1px, #ffffff 1px 3px); }
+.win-bar > .win-title { background: #ffffff; padding: 0 8px; font-family: var(--font-bit), monospace; font-size: 20px; line-height: 1; color: #12372a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.win-box { width: 14px; height: 14px; border: 2px solid #12372a; background: #ffffff; flex: none; }
+/* Chunky pixel buttons that press in */
+.px-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 2px solid #12372a; box-shadow: 4px 4px 0 #12372a;
+  font-family: var(--font-pixel), monospace; font-weight: 600; transition: transform 80ms steps(2), box-shadow 80ms steps(2), background-color 120ms; }
+.px-btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #12372a; }
+.px-btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 #12372a; }
+.px-btn:focus-visible, .win a:focus-visible, .win button:focus-visible { outline: 3px solid #8bcb4a; outline-offset: 2px; }
+/* Dither clouds */
+.dither { background-image: radial-gradient(#8bcb4a 1.2px, transparent 1.4px); background-size: 6px 6px; }
+.dither-dark { background-image: radial-gradient(#12372a 1.1px, transparent 1.3px); background-size: 5px 5px; }
+.dither-fade { -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 40%, #000 25%, transparent 72%); mask-image: radial-gradient(ellipse 60% 70% at 50% 40%, #000 25%, transparent 72%); }
+.pixelated { image-rendering: pixelated; }
+.px-dash { background-image: linear-gradient(to right, #12372a 50%, transparent 50%); background-size: 8px 2px; background-repeat: repeat-x; background-position: bottom; }
+@keyframes blink { 50% { opacity: 0; } }
+.blink { animation: blink 1s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) { .blink { animation: none; } .px-btn, .px-btn:hover, .px-btn:active { transform: none; } }
+
+}

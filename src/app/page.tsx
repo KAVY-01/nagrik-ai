@@ -5,13 +5,18 @@ import StatesDemo from "@/components/home/StatesDemo";
 import Reveal from "@/components/home/Reveal";
 import AppTabBar from "@/components/AppTabBar";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
+import { Win, PixelIcon, Bit } from "@/components/Pixel";
 import { waLink, WA_DISPLAY } from "@/lib/whatsapp";
-import rajwada from "../../public/img/rajwada-indore-2.jpg";
 import khan from "../../public/img/polluted-khan-river.jpg";
-import mgRoad from "../../public/img/m-g-road-from-foot-overbridge-in.jpg";
-import bus from "../../public/img/indore-city-bus.jpg";
 
-const NAV = [["How it works", "#how"], ["Live", "#live"], ["Map", "/map"], ["Research", "/research"]] as const;
+const NAV = [["How it works", "#how"], ["See it work", "#demo"], ["Live", "#live"], ["Map", "/map"], ["Research", "/research"]] as const;
+
+const STEPS = [
+  { icon: "chat", title: "Send it", text: "WhatsApp a photo, a voice note in Hindi or Hinglish, or a message. Then share the location." },
+  { icon: "brain", title: "AI reads it", text: "It names the problem and says what it understood. A selfie or a plain “hi” is never filed." },
+  { icon: "office", title: "It's routed", text: "Code finds the ward and the right office, anywhere in India, and sets a deadline. You forward it in one tap." },
+  { icon: "eye", title: "The fix is checked", text: "The after photo must be from the same spot, newer, not reused, and show the problem gone. Then you decide." },
+] as const;
 
 // Indore 311 Play Store reviews we read (280, 27 Nov 2026), grouped by keyword. See /research.
 const REVIEWS = [
@@ -20,245 +25,264 @@ const REVIEWS = [
 ] as const;
 const MAX = 81;
 
-const DEPARTMENTS = ["Health and Swachh Bharat Mission", "Public Works", "Electricity & Mechanical", "Water Works & Drainage", "Zonal Office"];
-
-const TESTED = [
-  ["34 of 37 clear photos", "sorted into the right problem type: 69 real photos from Indian cities, all 10 civic categories, labelled by us."],
-  ["2 of 2 fake fixes caught", "an unfixed garbage photo and one taken 2.4 km away were flagged, not closed."],
-  ["3.7 seconds", "from photo to filed ticket, including face and number-plate blurring. One local run."],
+const RESULTS = [
+  ["34/37", "clear photos sorted right", "69 real photos from Indian cities, all 10 civic types. Labelled by us; an outside labeller is next."],
+  ["2/2", "fake fixes caught", "An unfixed garbage photo and one taken 2.4 km away were flagged, not closed."],
+  ["3.7s", "photo to filed ticket", "Including AI reading, ward lookup and face and plate blurring. One local run."],
 ] as const;
-const SAFE = [
-  "Faces and number plates are blurred before any photo is public.",
-  "Phone numbers are stored hashed and encrypted, never shown.",
-  "Emergencies get “call 112” at once and are never filed.",
-  "Data is stored in India, built for the DPDP Act 2023.",
-];
 
-const panel = "rounded-xl bg-[#FFFFFF]";
-const muted = "text-[#55625A]";
+const SAFE = [
+  ["shield", "Faces and number plates are blurred before any photo is public."],
+  ["shield", "Phone numbers are stored hashed and encrypted, never shown."],
+  ["warn", "Emergencies get “call 112” at once and are never filed."],
+  ["pin", "Data is stored in India, built for the DPDP Act 2023."],
+] as const;
+
+const wrap = "mx-auto max-w-[1200px] px-4 md:px-8";
 
 export default function Home() {
   return (
-    <main className="room min-h-dvh pb-[76px] lg:pb-0">
+    <main className="min-h-dvh bg-[#F4F6F1] pb-[76px] text-[#12372A] lg:pb-0">
       <Reveal />
       <AppTabBar active="home" />
 
-      {/* ---------- Hero + how it works: the photograph stays while the right side scrolls ---------- */}
-      <div className="relative lg:grid lg:grid-cols-[47%_53%]">
-        <div className="relative h-[58svh] p-3 lg:sticky lg:top-0 lg:h-svh lg:p-5 lg:pr-0">
-          <div className="relative h-full overflow-hidden rounded-xl bg-[#FFFFFF]">
-            <Image src={rajwada} alt="The carved facade of Rajwada palace in Indore" fill priority quality={55} sizes="(min-width: 1024px) 47vw, 100vw" className="drift object-cover object-[50%_30%] grayscale" />
+      {/* ---------- Top bar ---------- */}
+      <header className="sticky top-0 z-30 border-b-2 border-[#12372A] bg-[#F4F6F1]/95 backdrop-blur">
+        <div className={`${wrap} flex h-14 items-center justify-between gap-3`}>
+          <Link href="/" className="flex items-center gap-2">
+            <span className="grid h-8 w-8 place-items-center border-2 border-[#12372A] bg-[#8BCB4A] text-[15px] font-semibold">न</span>
+            <span className="font-pixel whitespace-nowrap text-[18px] font-bold sm:text-[20px]">NAGRIK AI</span>
+          </Link>
+          <nav className="hidden items-center gap-1 lg:flex">
+            {NAV.map(([l, h]) => (
+              <Link key={l} href={h} className="font-bit border-2 border-transparent px-2.5 py-0.5 text-[20px] hover:border-[#12372A] hover:bg-white">{l}</Link>
+            ))}
+          </nav>
+          <div className="flex items-center gap-2">
+            <a href={waLink()} target="_blank" rel="noopener noreferrer" className="px-btn hidden h-10 bg-[#25d366] px-3 text-[15px] text-[#0b3d1f] md:inline-flex"><WhatsAppIcon className="h-4 w-4" />WhatsApp</a>
+            <Link href="/try" className="px-btn h-10 whitespace-nowrap bg-[#8BCB4A] px-3 text-[14px] sm:px-4 sm:text-[15px]">Try the bot</Link>
           </div>
         </div>
+      </header>
 
-        <div className="relative">
-          {/* Nav */}
-          <nav className="absolute right-0 top-0 z-20 flex items-center gap-1 p-3 text-[15px] max-lg:fixed max-lg:left-0 max-lg:justify-between lg:gap-2 lg:p-5 lg:pr-8">
-            <Link href="/" className="rounded-full bg-[#F4F6F1]/90 px-3 py-2 font-medium text-[#12372A] lg:hidden">nagrik</Link>
-            <div className="flex items-center gap-1 lg:gap-2">
-              {NAV.map(([label, href]) => (
-                <Link key={label} href={href} className="hidden rounded-full px-3 py-2 text-[#12372A] transition hover:bg-[#E8EDE3] lg:inline-flex">{label}</Link>
-              ))}
-              <a href={waLink()} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" className="press hidden items-center gap-1.5 rounded-full bg-[#25d366] px-4 py-2 font-medium text-[#0b3d1f] hover:bg-[#1fbe5b] lg:inline-flex"><WhatsAppIcon className="h-4 w-4" />WhatsApp</a>
-              <Link href="/try" className="press rounded-full bg-[#12372A] px-4 py-2 font-medium text-[#F4F6F1] hover:bg-[#1E4D3B]">Try the bot</Link>
-            </div>
-          </nav>
-
-          {/* First screen, right half */}
-          <section className="relative flex min-h-[42svh] flex-col justify-between px-5 pb-10 pt-8 lg:h-svh lg:px-8 lg:pb-10 lg:pt-0">
-            <p className="text-[clamp(20px,1.2rem+0.6vw,26px)] leading-[1.35] lg:mt-[40svh] lg:max-w-[26ch] lg:self-center">
-              Report civic problems on WhatsApp, anywhere in India. They stay open until the fix is proven.
-            </p>
-            <h1 className="wordmark pointer-events-none mt-10 text-[21vw] lg:absolute lg:bottom-10 lg:right-8 lg:mt-0 lg:text-[clamp(120px,12vw,200px)] lg:[margin-left:-10vw]">
-              nagrik
-            </h1>
-          </section>
-
-          {/* How it works: call and response */}
-          <section id="how" className="scroll-mt-6 px-5 pb-32 pt-24 lg:px-8 lg:pt-40">
-            <h2 data-reveal className="text-[28px] leading-tight tracking-[-0.03em]">How it works</h2>
-            <p className={`mt-2 text-[15px] ${muted}`}>An example conversation, the same as on WhatsApp.</p>
-
-            <div className="mt-14 grid max-w-[560px] gap-[88px]">
-              <div data-reveal>
-                <p className="text-[20px] font-medium">First, send what you see.</p>
-                <div className={`${panel} mt-4 p-5`}>
-                  <div className="flex items-center justify-between gap-3 rounded-full bg-[#E8EDE3] py-2 pl-4 pr-2 text-[16px]">
-                    <span>Rajwada ke paas 3 din se kachra pada hai, badbu aa rahi hai</span>
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#12372A] text-[#F4F6F1]" aria-hidden>
-                      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
-                    </span>
-                  </div>
-                </div>
-                <div data-ui className="ml-0 mt-6 rounded-xl bg-[#E8EDE3] p-5 text-[16px] leading-relaxed sm:ml-14">
-                  I understood: <b className="font-medium">garbage has been lying near Rajwada for three days</b> and it smells.<br />This looks like a <b className="font-medium">garbage pile</b>. Now tell me where it is.
-                  <p className={`mt-3 text-[14px] ${muted}`}>A photo works too: the bot says what it sees in it. A selfie or &ldquo;hi&rdquo; is never filed.</p>
-                </div>
-              </div>
-
-              <div data-reveal>
-                <p className="text-[20px] font-medium">Then drop a pin.</p>
-                <div className={`${panel} mt-4 flex items-center gap-4 p-5`}>
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#E8EDE3]">
-                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z" /></svg>
-                  </span>
-                  <div><div className="text-[16px] font-medium">Rajwada, Indore</div><div className={`text-[14px] tabular-nums ${muted}`}>22.7186, 75.8551</div></div>
-                </div>
-                <div data-ui className="ml-0 mt-6 rounded-xl bg-[#E8EDE3] p-5 sm:ml-14">
-                  <div className="flex items-baseline justify-between gap-4">
-                    <span className="text-[24px] tracking-[-0.02em] tabular-nums">NGR-0021</span>
-                    <span className="rounded-full bg-[#DCE3D5] px-3 py-1 text-[13px]">Open</span>
-                  </div>
-                  <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-[15px]">
-                    <div className="col-span-2"><dt className={muted}>Routed to</dt><dd>Indore Municipal Corporation · Health (Swachh Bharat Mission)</dd></div>
-                    <div><dt className={muted}>Ward</dt><dd>58, Emli Bazaar</dd></div>
-                    <div><dt className={muted}>Filed</dt><dd>Today, 3:15 pm</dd></div>
-                    <div><dt className={muted}>Fix by</dt><dd>Tomorrow, 3:15 pm</dd></div>
-                    <div><dt className={muted}>If not fixed</dt><dd>IMC Commissioner</dd></div>
-                  </dl>
-                  <div className="mt-4 flex items-center justify-center gap-2 rounded-full bg-[#25d366] py-2.5 text-[15px] font-medium text-[#0b3d1f]">
-                    <WhatsAppIcon className="h-4 w-4" /> Send it to them from your WhatsApp
-                  </div>
-                  <p className={`mt-2 text-[13.5px] ${muted}`}>The message is ready, with the photo, map pin, deadline and a link where they upload the fix photo. Anywhere in India: a city corporation, a town council or a gram panchayat.</p>
-                </div>
-              </div>
-
-              <div data-reveal>
-                <p className="text-[20px] font-medium">Last, the fix comes back to you.</p>
-                <div className={`${panel} mt-4 p-5 text-[16px]`}>Whoever fixes it uploads an after photo from the spot, or you send one yourself.</div>
-                <div data-ui className="mt-6 rounded-xl bg-[#E8EDE3] p-5 sm:ml-14 lg:w-[min(680px,calc(53vw-120px))]">
-                  <div className="grid gap-5 sm:grid-cols-[180px_1fr]">
-                    <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-[#FFFFFF] sm:aspect-auto">
-                      <Image src={khan} alt="Before: rubbish in the Khan river, Indore" fill sizes="180px" className="object-cover grayscale" />
-                      <span className="absolute bottom-2 left-2 rounded-full bg-[#12372A]/85 px-2.5 py-1 text-[13px] text-[#F4F6F1]">Citizen&apos;s photo</span>
-                    </div>
-                    <div>
-                      <div className="text-[18px] font-medium">Fix check</div>
-                      <ul className="mt-3 grid gap-2.5 text-[15px]">
-                        {[["Same place", "12 m from the complaint"], ["Taken after", "the complaint was filed"], ["Problem gone", "AI compared before and after"], ["New photo", "not reused from another complaint"]].map(([a, b]) => (
-                          <li key={a} className="flex gap-3"><span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#D9F2C4] text-[#2E5A10]"><svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg></span><span><b className="font-medium">{a}</b> <span className={muted}>· {b}</span></span></li>
-                        ))}
-                      </ul>
-                      <p className="mt-4 text-[15px]">Then the citizen is asked: <b className="font-medium">is it really fixed?</b> A &ldquo;no&rdquo; reopens it.</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-        </div>
-      </div>
-
-      {/* ---------- One complaint, three states (live middle row) ---------- */}
-      <section className="px-5 py-32 lg:px-8 lg:py-44">
-        <div className="mx-auto max-w-[1240px]">
-          <h2 data-reveal className="text-[clamp(26px,1.3rem+1.2vw,32px)] tracking-[-0.03em] md:ml-[25%] md:pl-8">One complaint, three states</h2>
-          <p className={`mt-2 text-[15px] md:ml-[25%] md:pl-8 ${muted}`}>Answer the middle one yourself.</p>
-          <div data-reveal className="mt-16"><StatesDemo /></div>
+      {/* ---------- Hero ---------- */}
+      <section className="relative overflow-hidden">
+        <div className="dither dither-fade pointer-events-none absolute inset-x-0 top-0 h-[560px]" aria-hidden />
+        <div className={`${wrap} relative pb-16 pt-14 text-center md:pb-24 md:pt-20`}>
+          <div className="mx-auto w-fit">
+            <Win title="nagrik_news.txt" bodyClass="px-4 py-2.5">
+              <Bit>BUILD 2036 · Frontier 06 · Made for Indore</Bit>
+            </Win>
+          </div>
+          <h1 className="font-pixel mx-auto mt-10 max-w-[15ch] text-[clamp(40px,7.2vw,96px)] font-bold leading-[0.98]">
+            Report it on WhatsApp. It stays open until it&apos;s fixed.
+          </h1>
+          <p className="mx-auto mt-6 max-w-[56ch] text-[clamp(17px,1.6vw,20px)] leading-relaxed">
+            Nagrik AI turns a photo or a Hindi voice note into a complaint for the right city office, puts it on a public map, and checks the &ldquo;fixed&rdquo; photo before anyone can close it.
+          </p>
+          <div className="mt-9 flex flex-wrap justify-center gap-4">
+            <Link href="/try" className="px-btn h-12 bg-[#8BCB4A] px-6 text-[17px]"><PixelIcon name="arrow" size={16} />Try the bot</Link>
+            <Link href="/map" className="px-btn h-12 bg-white px-6 text-[17px]"><PixelIcon name="pin" size={16} />Live map</Link>
+            <a href="#how" className="px-btn h-12 bg-white px-6 text-[17px]">How it works</a>
+          </div>
+          <div className="mx-auto mt-12 flex max-w-[760px] flex-wrap justify-center gap-x-6 gap-y-2">
+            {["No app, no login", "Hindi voice notes", "Anywhere in India", "Fix is verified"].map((t) => (
+              <Bit key={t} className="flex items-center gap-2"><PixelIcon name="check" size={14} className="text-[#5E9A2A]" />{t}</Bit>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* ---------- The problem: bars standing on the edge ---------- */}
-      <section className="relative flex min-h-[90svh] flex-col bg-[#12372A] text-[#F4F6F1]">
-        <div className="px-5 pt-16 lg:px-8 lg:pt-20">
-          <div className="text-[clamp(88px,10vw,168px)] font-light leading-[0.85] tracking-[-0.05em] tabular-nums">189/280</div>
-          <h2 className="mt-4 max-w-[24ch] text-[28px] leading-tight tracking-[-0.03em]">Indore 311 reviews are 1 or 2 stars</h2>
-          <p className="mt-3 max-w-[54ch] text-[16px] leading-relaxed text-[#C9D6CC]">
-            The city&apos;s official complaint app is rated 3.4 stars from 8,900 reviews. We read 280. The orange bar is the one we set out to fix.{" "}
-            <Link href="/research" className="text-[#F4F6F1] underline underline-offset-4">See the research</Link>
+      {/* ---------- How it works: four windows ---------- */}
+      <section id="how" className={`${wrap} scroll-mt-20 py-16 md:py-24`}>
+        <h2 className="font-pixel text-[clamp(32px,4.4vw,56px)] font-bold leading-none">How it works</h2>
+        <p className="mt-3 max-w-[56ch] text-[17px] leading-relaxed">Four steps. The citizen does the first one in about twenty seconds; Nagrik AI does the rest.</p>
+        <ol className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {STEPS.map((s, i) => (
+            <li key={s.title} data-reveal style={{ ["--d" as string]: `${i * 80}ms` }}>
+              <Win title={`step_${i + 1}.exe`} className="h-full" bodyClass="p-5">
+                <div className="flex items-center justify-between">
+                  <span className="grid h-12 w-12 place-items-center border-2 border-[#12372A] bg-[#D9F2C4]"><PixelIcon name={s.icon} size={26} /></span>
+                  <span className="font-pixel text-[40px] font-bold leading-none text-[#8BCB4A]">{i + 1}</span>
+                </div>
+                <h3 className="font-pixel mt-4 text-[24px] font-bold">{s.title}</h3>
+                <p className="mt-2 text-[15.5px] leading-relaxed">{s.text}</p>
+              </Win>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* ---------- See it work: the real flow as windows ---------- */}
+      <section id="demo" className="relative scroll-mt-14 border-y-2 border-[#12372A] bg-[#8BCB4A]">
+        <div className="dither-dark pointer-events-none absolute inset-0 opacity-[0.18]" aria-hidden />
+        <div className={`${wrap} relative py-16 md:py-24`}>
+          <h2 className="font-pixel text-[clamp(32px,4.4vw,56px)] font-bold leading-none">See one complaint go through</h2>
+          <p className="mt-3 max-w-[60ch] text-[17px] leading-relaxed">An example from start to finish, exactly as the bot and the officer see it.</p>
+
+          <div className="mt-12 grid gap-8 lg:grid-cols-12">
+            <div data-reveal className="lg:col-span-5">
+              <Win title="whatsapp — Nagrik AI" bodyClass="space-y-3 bg-[#F4F6F1] p-4">
+                <div className="ml-auto max-w-[85%] border-2 border-[#12372A] bg-[#D9F2C4] px-3 py-2 text-[15px]">Rajwada ke paas 3 din se kachra pada hai, badbu aa rahi hai</div>
+                <div className="max-w-[90%] border-2 border-[#12372A] bg-white px-3 py-2 text-[15px] leading-relaxed">
+                  I understood: <b>garbage has been lying near Rajwada for three days</b> and it smells. This looks like a <b>garbage pile</b>. Now tell me where it is.
+                </div>
+                <div className="ml-auto flex w-fit items-center gap-2 border-2 border-[#12372A] bg-[#D9F2C4] px-3 py-2 text-[15px]"><PixelIcon name="pin" size={16} />Rajwada, Indore</div>
+                <Bit className="block pt-1 text-[#2E5A45]">Selfies and &ldquo;hi&rdquo; are never filed.</Bit>
+              </Win>
+            </div>
+
+            <div data-reveal style={{ ["--d" as string]: "90ms" }} className="lg:col-span-7 lg:mt-16">
+              <Win title="ticket — NGR-0021" bodyClass="p-5" right={<Bit className="border-2 border-[#12372A] bg-[#D9F2C4] px-2 py-0.5">OPEN</Bit>}>
+                <div className="font-pixel text-[36px] font-bold leading-none">NGR-0021</div>
+                <dl className="mt-4 grid gap-x-6 gap-y-3 text-[15px] sm:grid-cols-2">
+                  <div className="sm:col-span-2"><dt className="font-bit text-[18px] text-[#55625A]">ROUTED TO</dt><dd>Indore Municipal Corporation · Health (Swachh Bharat Mission)</dd></div>
+                  <div><dt className="font-bit text-[18px] text-[#55625A]">WARD</dt><dd>58, Emli Bazaar</dd></div>
+                  <div><dt className="font-bit text-[18px] text-[#55625A]">FIX BY</dt><dd>Tomorrow, 3:15 pm (24 h)</dd></div>
+                  <div><dt className="font-bit text-[18px] text-[#55625A]">IF NOT FIXED</dt><dd>IMC Commissioner</dd></div>
+                  <div><dt className="font-bit text-[18px] text-[#55625A]">ANYWHERE IN INDIA</dt><dd>Corporation, council or panchayat</dd></div>
+                </dl>
+                <div className="px-btn mt-5 h-11 w-full bg-[#25d366] text-[15px] text-[#0b3d1f]"><WhatsAppIcon className="h-4 w-4" />Send it to them from your WhatsApp</div>
+              </Win>
+            </div>
+
+            <div data-reveal style={{ ["--d" as string]: "180ms" }} className="lg:col-span-8 lg:col-start-3">
+              <Win title="fix_check.exe" bodyClass="grid gap-5 p-5 sm:grid-cols-[200px_1fr]">
+                <div className="relative aspect-[4/5] overflow-hidden border-2 border-[#12372A] bg-[#E3E8DD] sm:aspect-auto">
+                  <Image src={khan} alt="Before: rubbish in the Khan river, Indore" fill sizes="200px" className="object-cover grayscale" />
+                  <Bit className="absolute bottom-0 left-0 bg-[#12372A] px-2 py-1 text-[#F4F6F1]">CITIZEN&apos;S PHOTO</Bit>
+                </div>
+                <div>
+                  <h3 className="font-pixel text-[24px] font-bold">Is the &ldquo;fixed&rdquo; photo real?</h3>
+                  <ul className="mt-3 grid gap-2.5 text-[15.5px]">
+                    {[["Same place", "taken 12 m from the complaint"], ["Taken after", "newer than the complaint"], ["Problem gone", "AI compared before and after"], ["New photo", "not reused from another complaint"]].map(([a, b]) => (
+                      <li key={a} className="flex items-center gap-3"><span className="grid h-6 w-6 shrink-0 place-items-center border-2 border-[#12372A] bg-[#8BCB4A]"><PixelIcon name="check" size={14} /></span><span><b>{a}</b> · {b}</span></li>
+                    ))}
+                  </ul>
+                  <p className="mt-4 text-[15.5px] leading-relaxed">Only then is the citizen asked <b>&ldquo;Is it really fixed?&rdquo;</b> A &ldquo;no&rdquo; reopens it.</p>
+                </div>
+              </Win>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- Try it: the three states ---------- */}
+      <section className={`${wrap} py-16 md:py-24`}>
+        <h2 className="font-pixel text-[clamp(32px,4.4vw,56px)] font-bold leading-none">Try it: you decide</h2>
+        <p className="mt-3 max-w-[56ch] text-[17px] leading-relaxed">The department says it&apos;s fixed and the check passed. Answer as the citizen and watch the complaint change.</p>
+        <div data-reveal className="mt-10"><StatesDemo /></div>
+      </section>
+
+      {/* ---------- The problem ---------- */}
+      <section className="border-y-2 border-[#12372A] bg-[#12372A] text-[#F4F6F1]">
+        <div className={`${wrap} grid gap-10 py-16 md:py-24 lg:grid-cols-[1fr_1.15fr] lg:items-center`}>
+          <div>
+            <Bit className="text-[#8BCB4A]">WHY THIS EXISTS</Bit>
+            <div className="font-pixel mt-3 text-[clamp(64px,9vw,128px)] font-bold leading-none text-[#8BCB4A]">189/280</div>
+            <h2 className="font-pixel mt-3 text-[clamp(26px,3vw,38px)] font-bold leading-tight">reviews of Indore&apos;s official app are 1 or 2 stars</h2>
+            <p className="mt-4 max-w-[48ch] text-[16.5px] leading-relaxed text-[#C9D6CC]">
+              Indore 311 is rated 3.4★ from 8,900 reviews. We read 280. Fifteen say a complaint was marked resolved without anything being fixed. That&apos;s the one Nagrik AI is built to stop.
+            </p>
+            <Link href="/research" className="px-btn mt-6 h-11 bg-[#8BCB4A] px-5 text-[15px] text-[#12372A]">See the research</Link>
+          </div>
+          <Win title="311_reviews.csv" bodyClass="p-5 text-[#12372A]">
+            <ul className="grid gap-3" data-ui>
+              {REVIEWS.map(([label, n]) => {
+                const hot = label.startsWith("Marked");
+                return (
+                  <li key={label} className={hot ? "-mx-2 border-2 border-[#12372A] bg-[#D9F2C4] px-2 py-1.5" : ""}>
+                    <div className="flex items-baseline justify-between gap-3"><span className={`text-[15px] ${hot ? "font-semibold" : ""}`}>{label}</span><span className="font-bit text-[20px]">{n}</span></div>
+                    <div className="mt-1 h-3 border-2 border-[#12372A] bg-white"><div className={`h-full ${hot ? "bg-[#8BCB4A]" : "bg-[#12372A]"}`} style={{ width: `${(n / MAX) * 100}%` }} /></div>
+                  </li>
+                );
+              })}
+            </ul>
+            <Bit className="mt-4 block text-[#55625A]">Source: Google Play, read 27 Nov 2026</Bit>
+          </Win>
+        </div>
+      </section>
+
+      {/* ---------- Live ---------- */}
+      <section id="live" className={`${wrap} scroll-mt-20 py-16 md:py-24`}>
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.5fr] lg:items-start">
+          <div>
+            <h2 className="font-pixel text-[clamp(32px,4.4vw,56px)] font-bold leading-none">Open right now</h2>
+            <p className="mt-3 max-w-[40ch] text-[17px] leading-relaxed">Real complaints from the database: what, where, when and their status. Tap one for details.</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/map" className="px-btn h-11 bg-[#8BCB4A] px-5 text-[15px]"><PixelIcon name="pin" size={16} />Open the live map</Link>
+            </div>
+            <div className="mt-8 grid gap-2">
+              {[["#D9F2C4", "Fixed"], ["#FBEFD5", "Waiting for the citizen"], ["#FBE3DF", "Overdue or fix rejected"], ["#E3E8DD", "Open"]].map(([c, l]) => (
+                <Bit key={l} className="flex items-center gap-2"><span className="h-4 w-4 border-2 border-[#12372A]" style={{ background: c }} />{l}</Bit>
+              ))}
+            </div>
+          </div>
+          <div data-reveal className="min-w-0">
+            <Win title="live_feed — India" bodyClass="p-0" right={<Bit className="flex items-center gap-1.5"><span className="blink h-2.5 w-2.5 bg-[#5E9A2A]" />LIVE</Bit>}>
+              <LiveBoard />
+            </Win>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- Results ---------- */}
+      <section className="border-y-2 border-[#12372A] bg-[#E3E8DD]">
+        <div className={`${wrap} py-16 md:py-24`}>
+          <h2 className="font-pixel text-[clamp(32px,4.4vw,56px)] font-bold leading-none">Tested, honestly</h2>
+          <p className="mt-3 max-w-[56ch] text-[17px] leading-relaxed">Our own tests so far. Tests that people outside the team can run are written up next.</p>
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {RESULTS.map(([fig, what, note], i) => (
+              <div key={fig} data-reveal style={{ ["--d" as string]: `${i * 80}ms` }}>
+                <Win title={`result_${i + 1}`} className="h-full" bodyClass="p-5">
+                  <div className="font-pixel text-[56px] font-bold leading-none">{fig}</div>
+                  <div className="mt-2 text-[17px] font-semibold">{what}</div>
+                  <p className="mt-2 text-[15px] leading-relaxed text-[#3d4a43]">{note}</p>
+                </Win>
+              </div>
+            ))}
+          </div>
+          <div className="mt-10">
+            <Win title="privacy_and_safety.txt" bodyClass="grid gap-3 p-5 md:grid-cols-2">
+              {SAFE.map(([icon, t]) => (
+                <div key={t} className="flex items-start gap-3 text-[15.5px] leading-relaxed"><PixelIcon name={icon} size={20} className="mt-0.5 shrink-0" />{t}</div>
+              ))}
+              <p className="text-[14.5px] text-[#55625A] md:col-span-2">The AI only reads the problem. Plain code decides the ward, the office and the deadline.</p>
+            </Win>
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- Close ---------- */}
+      <section className="relative overflow-hidden">
+        <div className="dither dither-fade pointer-events-none absolute inset-0" aria-hidden />
+        <div className={`${wrap} relative py-20 text-center md:py-28`}>
+          <h2 className="font-pixel mx-auto max-w-[16ch] text-[clamp(36px,6vw,80px)] font-bold leading-[1]">Seen a problem? Send it now.</h2>
+          <p className="mx-auto mt-5 max-w-[48ch] text-[17px] leading-relaxed">Try it here in your browser, or message the bot on WhatsApp. It takes about twenty seconds.</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-4">
+            <Link href="/try" className="px-btn h-12 bg-[#8BCB4A] px-6 text-[17px]"><PixelIcon name="arrow" size={16} />Try the bot</Link>
+            <a href={waLink()} target="_blank" rel="noopener noreferrer" className="px-btn h-12 bg-[#25d366] px-6 text-[17px] text-[#0b3d1f]"><WhatsAppIcon className="h-4 w-4" />Chat on WhatsApp</a>
+          </div>
+          <Bit className="mt-5 block text-[#55625A]">{WA_DISPLAY} · test number: replies only to registered testers for now</Bit>
+        </div>
+      </section>
+
+      {/* ---------- Footer ---------- */}
+      <footer className="border-t-2 border-[#12372A] bg-[#12372A] text-[#F4F6F1]">
+        <div className={`${wrap} py-12`}>
+          <div className="font-pixel text-[clamp(56px,13vw,180px)] font-bold leading-[0.85] text-[#8BCB4A]">NAGRIK AI</div>
+          <div className="mt-8 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <Bit className="text-[#C9D6CC]">A prototype for BUILD 2036 (TiE Global Summit). Not an official IMC service.</Bit>
+            <nav className="flex flex-wrap gap-5">
+              {[["Try", "/try"], ["Map", "/map"], ["Research", "/research"], ["Officer", "/officer"]].map(([l, h]) => (
+                <Link key={l} href={h} className="font-bit text-[20px] hover:text-[#8BCB4A]">{l}</Link>
+              ))}
+            </nav>
+          </div>
+          <p className="mt-6 text-[12.5px] text-[#9fb3a7]">
+            Photo: <a href="https://commons.wikimedia.org/w/index.php?curid=8741900" className="underline underline-offset-2">Polluted Khan River</a> by Abhishek Mishra, CC BY-SA 3.0, via Wikimedia Commons, in greyscale. Ward boundaries: OpenCity (CC0). Map data © OpenStreetMap contributors.
           </p>
         </div>
-        <div data-ui className="mt-auto hidden h-[46vh] grid-cols-7 items-end gap-2 pt-10 md:grid">
-          {REVIEWS.map(([label, n]) => (
-            <div key={label} tabIndex={0} data-hot={label.startsWith("Marked") ? "" : undefined} className="bar relative bg-[#2E5A45] outline-none" style={{ height: `${Math.max(8, (n / MAX) * 100)}%` }} aria-label={`${label}: ${n} reviews`}>
-              <span className={`absolute -top-9 left-3 text-[clamp(20px,2vw,30px)] tabular-nums ${label.startsWith("Marked") || n >= 62 ? "" : "tip"}`}>{n}</span>
-              <span className="absolute bottom-3 left-3 right-3 text-[14px] leading-snug">{label}</span>
-            </div>
-          ))}
-        </div>
-        <div data-ui className="mt-10 grid gap-4 px-5 pb-12 md:hidden">
-          {REVIEWS.map(([label, n]) => (
-            <div key={label}>
-              <div className="flex justify-between text-[15px]"><span>{label}</span><span className="tabular-nums">{n}</span></div>
-              <div className={`mt-1.5 h-3 ${label.startsWith("Marked") ? "bg-[#8BCB4A]" : "bg-[#2E5A45]"}`} style={{ width: `${Math.max(6, (n / MAX) * 100)}%` }} />
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ---------- The live thing: real complaints ---------- */}
-      <section id="live" className="scroll-mt-6 px-5 py-32 lg:px-8 lg:py-44">
-        <div className="mx-auto grid max-w-[1240px] grid-cols-1 gap-10 lg:grid-cols-[1fr_1.6fr]">
-          <div data-reveal>
-            <h2 className="text-[clamp(26px,1.3rem+1.2vw,32px)] tracking-[-0.03em]">Open right now</h2>
-            <p className={`mt-3 max-w-[36ch] text-[17px] leading-relaxed ${muted}`}>Real complaints from the database, with their ward and status. Tap one for details.</p>
-            <Link href="/map" className="mt-6 inline-flex text-[16px] font-medium underline underline-offset-4 hover:text-[#5E9A2A]">Open the live map</Link>
-            <div className="relative mt-10 hidden aspect-[4/3] overflow-hidden rounded-xl bg-[#FFFFFF] lg:block">
-              <Image src={mgRoad} alt="MG Road in Indore at night under a line of streetlights" fill sizes="30vw" className="object-cover grayscale" />
-            </div>
-          </div>
-          <div data-reveal className="min-w-0" style={{ ["--d" as string]: "90ms" }}><LiveBoard /></div>
-        </div>
-      </section>
-
-      {/* ---------- Where it goes: one quiet row ---------- */}
-      <section className="px-5 py-[120px] lg:px-8">
-        <div className="mx-auto flex max-w-[1240px] flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <span className={`shrink-0 text-[18px] ${muted}`}>In Indore, routed to IMC&apos;s</span>
-          {DEPARTMENTS.map((d, i) => <span key={d} data-reveal style={{ ["--d" as string]: `${i * 70}ms` }} className="text-[clamp(18px,1.2vw,22px)]">{d}</span>)}
-        </div>
-      </section>
-
-      {/* ---------- Practical details ---------- */}
-      <section className="px-5 py-24 lg:px-8">
-        <div className="relative mx-auto mb-24 aspect-[21/9] max-w-[1240px] overflow-hidden rounded-xl bg-[#FFFFFF]">
-          <Image src={bus} alt="An Indore city bus passing the Krishnapura chhatris" fill sizes="(min-width: 1240px) 1240px, 100vw" className="object-cover grayscale" />
-        </div>
-        <div className="mx-auto grid max-w-[1240px] gap-16 md:grid-cols-2">
-          <div>
-            <h2 className="text-[28px] tracking-[-0.03em]">Tested so far</h2>
-            <ul className="mt-6 grid gap-5 text-[17px] leading-relaxed">
-              {TESTED.map(([a, b], i) => <li key={a} data-reveal style={{ ["--d" as string]: `${i * 70}ms` }}><span className="font-medium">{a}</span> <span className={muted}>{b}</span></li>)}
-            </ul>
-            <p className={`mt-6 text-[15px] ${muted}`}>Our own tests. Tests anyone outside the team can run are next.</p>
-          </div>
-          <div>
-            <h2 className="text-[28px] tracking-[-0.03em]">Safe by design</h2>
-            <ul className="mt-6 grid gap-5 text-[17px] leading-relaxed">
-              {SAFE.map((t, i) => <li key={t} data-reveal style={{ ["--d" as string]: `${i * 70}ms` }}>{t}</li>)}
-            </ul>
-            <p className={`mt-6 text-[15px] ${muted}`}>The AI only reads the problem. Plain code decides the ward, the department and the deadline.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- Close: one sentence, one action ---------- */}
-      <section className="px-5 pb-[20svh] pt-[30svh] lg:px-8">
-        <div className="mx-auto max-w-[1240px]">
-          <p data-reveal className="max-w-[34ch] text-[22px] leading-snug">Seen something broken on your street? Send it now. It takes about twenty seconds.</p>
-          <div className="mt-6 flex flex-wrap items-center gap-6">
-            <Link href="/try" className="press inline-flex h-11 items-center rounded-full bg-[#12372A] px-5 text-[16px] font-medium text-[#F4F6F1] hover:bg-[#1E4D3B]">Try the bot</Link>
-            <a href={waLink()} target="_blank" rel="noopener noreferrer" className="press inline-flex h-11 items-center gap-2 rounded-full bg-[#25d366] px-5 text-[16px] font-medium text-[#0b3d1f] hover:bg-[#1fbe5b]"><WhatsAppIcon />Chat on WhatsApp</a>
-            <span className={`text-[14px] ${muted}`}>{WA_DISPLAY} · test number: replies only to registered testers for now</span>
-          </div>
-        </div>
-      </section>
-
-      {/* ---------- Footer: a single quiet line ---------- */}
-      <footer className="px-5 pb-8 lg:px-8">
-        <div className={`mx-auto grid max-w-[1240px] gap-2 text-[14px] md:grid-cols-[1fr_auto_1fr] md:items-baseline ${muted}`}>
-          <span>Nagrik AI, a prototype for BUILD 2036</span>
-          <span className="flex flex-wrap gap-6 text-[#12372A]">
-            <Link href="/try" className="hover:text-[#5E9A2A]">Try</Link>
-            <Link href="/map" className="hover:text-[#5E9A2A]">Map</Link>
-            <Link href="/research" className="hover:text-[#5E9A2A]">Research</Link>
-            <Link href="/officer" className="hover:text-[#5E9A2A]">Officer</Link>
-          </span>
-          <span className="md:text-right">Not an official IMC service · 2026</span>
-        </div>
-        <p className={`mx-auto mt-4 max-w-[1240px] text-[13px] ${muted}`}>
-          Photos: <a href="https://commons.wikimedia.org/w/index.php?curid=55893354" className="underline underline-offset-2">Rajwada, Indore</a> by Dusanesurbhi, CC BY-SA 4.0; <a href="https://commons.wikimedia.org/w/index.php?curid=8741900" className="underline underline-offset-2">Polluted Khan River</a> and <a href="https://commons.wikimedia.org/w/index.php?curid=8741963" className="underline underline-offset-2">Indore City Bus</a> by Abhishek Mishra, CC BY-SA 3.0; <a href="https://commons.wikimedia.org/w/index.php?curid=11921188" className="underline underline-offset-2">M G Road from foot overbridge</a> by Prateek Karandikar, CC BY-SA 4.0; via Wikimedia Commons, in greyscale.
-        </p>
       </footer>
     </main>
   );
