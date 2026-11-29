@@ -1,4 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
+import { withGemini } from "./gemini";
 import { z } from "zod";
 
 export const CATEGORIES = [
@@ -105,30 +106,19 @@ export async function triage(input: { text?: string; image?: MediaPart; audio?: 
   if (input.image) parts.push({ inlineData: input.image });
   if (input.audio) parts.push({ inlineData: input.audio });
 
-  // Try the main model, then fallbacks, on overload/timeout/rate-limit/invalid output.
-  const models = [
-    process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
-    ...(process.env.GEMINI_FALLBACK_MODELS ?? "gemini-3.1-flash-lite,gemini-3.5-flash").split(",").map((s) => s.trim()).filter(Boolean),
-  ];
-  const errors: string[] = [];
-  for (const model of models) {
-    try {
+  // Try each model in turn (see gemini.ts) on overload/timeout/rate-limit/invalid output.
+  try {
+    const { value: result, model, errors } = await withGemini(async (model, abortSignal) => {
       const res = await ai.models.generateContent({
         model,
         contents: [{ role: "user", parts }],
-        config: {
-          responseMimeType: "application/json", responseJsonSchema, temperature: 0.1,
-          abortSignal: AbortSignal.timeout(Number(process.env.GEMINI_TIMEOUT_MS ?? 15000)),
-        },
+        config: { responseMimeType: "application/json", responseJsonSchema, temperature: 0.1, abortSignal },
       });
-      const result = TriageSchema.parse(JSON.parse(res.text ?? "{}"));
-      if (!input.audio) result.transcript = null; // transcripts only exist for voice notes
-      return { ...result, ...ROUTING[result.category], model, fallback_errors: errors };
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      errors.push(`${model}: ${msg.slice(0, 160)}`);
-      if (/\b(400|401|403)\b|API key/i.test(msg)) break; // our fault: don't retry
-    }
+      return TriageSchema.parse(JSON.parse(res.text ?? "{}"));
+    }, { budgetMs: Number(process.env.GEMINI_BUDGET_MS ?? 24000), perTryMs: Number(process.env.GEMINI_TIMEOUT_MS ?? 15000) });
+    if (!input.audio) result.transcript = null; // transcripts only exist for voice notes
+    return { ...result, ...ROUTING[result.category], model, fallback_errors: errors };
+  } catch (e) {
+    throw new Error(`→ needs_review. ${e instanceof Error ? e.message : String(e)}`);
   }
-  throw new Error(`All models failed → needs_review. ${errors.join(" | ")}`);
 }

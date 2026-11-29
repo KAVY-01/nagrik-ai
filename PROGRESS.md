@@ -113,3 +113,9 @@ Stack: Next.js on Vercel · Supabase (Mumbai) · Gemini Flash · Twilio WhatsApp
 - 28 Nov night (Sid): Electrical hazards (live wire, sparking pole, transformer, "karant", "तार", "बिजली") now route to Electricity & Mechanical (outside Indore: "Street lighting / electrical") instead of Zonal Office. Plain-code word check on the message, voice transcript and AI summary.
 - 28 Nov night (Sid): POLISH_LATER.md tidied and sorted by priority (before submitting / before finale / fix-check limits / scale; done items ticked). New top item: Gemini free-tier terms say inputs may be read by human reviewers and not to send personal info → billing needed before real citizen photos. Fixed: web complaints with an unsure category no longer get stuck in "Is this about X? 1/2" (web citizens see the type before sharing the place and can correct it).
 - 29 Nov: Mobile speed pass; Clean-city green palette; pixel design system (TypeSafe/Jev-inspired) across the site and chat; thinner pixel font (DotGothic16); smooth nav glide. Mentor email sent to Hack2skill. HANDOFF.md updated.
+
+## 29 Nov 2026 (evening) — more Gemini models
+- New `src/lib/gemini.ts`: one shared model list used by triage, privacy blur and fix check. Order: 3.5-flash-lite > 3.1-flash-lite > 3.6-flash > 4-hydrogen > 3.8-flash > 3.7-flash > 3.5-flash (each has its own free-tier limit).
+- Tested each with a photo, a Hindi voice note and the blur prompt: all exist on our key; 3.8/3.7/4-hydrogen were busy (503) at times, 3.5-flash is slow (up to ~30 s). Not available on our key (404): 2.5-flash-lite, 3-flash-preview, 3.1-flash-lite-preview, *-latest aliases.
+- Time budget per call (triage 24 s, blur 20 s, fix check 35 s) so trying many models never breaks the route time limit. A model that answers busy/rate-limited/timeout is skipped for 60 s.
+- Forced-failure test (first model broken) → switched to the next model in ~2 s.

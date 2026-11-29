@@ -1,4 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
+import { withGemini } from "./gemini";
 import sharp, { type OverlayOptions } from "sharp";
 import { z } from "zod";
 import type { MediaPart } from "./triage";
@@ -17,22 +18,18 @@ async function detect(image: MediaPart) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY missing");
   const ai = new GoogleGenAI({ apiKey });
-  const models = [process.env.GEMINI_MODEL || "gemini-3.5-flash-lite", ...(process.env.GEMINI_FALLBACK_MODELS ?? "gemini-3.1-flash-lite,gemini-3.5-flash").split(",").map((s) => s.trim()).filter(Boolean)];
-  let last: unknown;
-  for (const model of models) {
-    try {
+  const { value } = await withGemini(async (model, abortSignal) => {
       const res = await ai.models.generateContent({
         model,
         contents: [{ role: "user", parts: [
           { text: "Find every human face (even small, partial or in the background) and every vehicle number plate in this photo. Return box_2d as [ymin, xmin, ymax, xmax] normalised to 0-1000. If there are none, return an empty list. Err on the side of including uncertain ones." },
           { inlineData: image },
         ] }],
-        config: { responseMimeType: "application/json", responseJsonSchema: jsonSchema, temperature: 0, abortSignal: AbortSignal.timeout(15000) },
+        config: { responseMimeType: "application/json", responseJsonSchema: jsonSchema, temperature: 0, abortSignal },
       });
       return BoxSchema.parse(JSON.parse(res.text ?? "{}")).boxes;
-    } catch (e) { last = e; }
-  }
-  throw last instanceof Error ? last : new Error("detection failed");
+  }, { budgetMs: 20000, perTryMs: 12000 });
+  return value;
 }
 
 /** Returns a JPEG with faces/plates blurred (and EXIF stripped), plus how many regions were blurred; null if detection failed. */

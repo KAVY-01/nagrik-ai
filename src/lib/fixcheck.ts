@@ -1,4 +1,5 @@
 import { GoogleGenAI } from "@google/genai";
+import { withGemini } from "./gemini";
 import exifr from "exifr";
 import { z } from "zod";
 import type { MediaPart } from "./triage";
@@ -69,23 +70,18 @@ Answer:
   const parts: Array<Record<string, unknown>> = [{ text: prompt }];
   if (before) parts.push({ inlineData: before });
   parts.push({ inlineData: after });
-  const models = [
-    process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
-    ...(process.env.GEMINI_FALLBACK_MODELS ?? "gemini-3.1-flash-lite,gemini-3.5-flash").split(",").map((s) => s.trim()).filter(Boolean),
-  ];
-  const errors: string[] = [];
-  for (const model of models) {
-    try {
+  try {
+    const { value, model } = await withGemini(async (model, abortSignal) => {
       const res = await ai.models.generateContent({
         model, contents: [{ role: "user", parts }],
-        config: { responseMimeType: "application/json", responseJsonSchema: aiJsonSchema, temperature: 0.1, abortSignal: AbortSignal.timeout(20000) },
+        config: { responseMimeType: "application/json", responseJsonSchema: aiJsonSchema, temperature: 0.1, abortSignal },
       });
-      return { ...AiSchema.parse(JSON.parse(res.text ?? "{}")), model };
-    } catch (e) {
-      errors.push(`${model}: ${String(e).slice(0, 120)}`);
-    }
+      return AiSchema.parse(JSON.parse(res.text ?? "{}"));
+    }, { budgetMs: 35000, perTryMs: 20000 });
+    return { ...value, model };
+  } catch (e) {
+    throw new Error(`AI check failed: ${e instanceof Error ? e.message : String(e)}`);
   }
-  throw new Error(`AI check failed: ${errors.join(" | ")}`);
 }
 
 export async function checkFix(input: {
