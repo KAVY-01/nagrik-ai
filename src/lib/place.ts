@@ -22,7 +22,7 @@ type Props = Record<string, string | undefined>;
 /** Photon (search results) → short name + area line. */
 export const addressLabel = (p: Props) => {
   const main = p.name || [p.housenumber, p.street].filter(Boolean).join(" ") || p.district || p.city || "Pinned place";
-  const area = [p.name && p.street !== p.name ? p.street : null, p.district || p.locality, p.city, p.state]
+  const area = [p.name && p.street !== p.name ? p.street : null, p.district || p.locality, p.city || p.county, p.state]
     .filter((x, i, a) => x && a.indexOf(x) === i && x !== main).join(", ");
   return { name: main, area };
 };

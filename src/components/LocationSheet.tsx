@@ -32,6 +32,8 @@ export default function LocationSheet({ mode, onClose, onSend }: { mode: Locatio
  const [searching, setSearching] = useState(false);
  const inputRef = useRef<HTMLInputElement>(null);
  const started = useRef(false);
+ // Where the person roughly is (only if they already allowed location): makes searches like "Sai Residency" find the nearby one.
+ const [near, setNear] = useState<{ lat: number; lng: number } | null>(null);
 
  // Turn a point into words people recognise ("Old A. B. Road, Indore").
  const describe = async (lat: number, lng: number, fallback: string) => {
@@ -56,6 +58,9 @@ export default function LocationSheet({ mode, onClose, onSend }: { mode: Locatio
   started.current = true;
   if (mode === "locate") setTimeout(locate, 0);
   if (mode === "search") setTimeout(() => inputRef.current?.focus(), 250);
+  navigator.permissions?.query({ name: "geolocation" as PermissionName }).then((st) => {
+   if (st.state === "granted") navigator.geolocation.getCurrentPosition((p) => setNear({ lat: p.coords.latitude, lng: p.coords.longitude }), () => {}, { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 });
+  }).catch(() => {});
   // eslint-disable-next-line react-hooks/exhaustive-deps
  }, []);
 
@@ -64,7 +69,8 @@ export default function LocationSheet({ mode, onClose, onSend }: { mode: Locatio
   const term = q.trim();
   if (term.length < 2) return;
   const t = setTimeout(async () => {
-   const bias = picked ? `&bias=${picked.lat},${picked.lng}` : "";
+   const at = picked ?? near;
+   const bias = at ? `&bias=${at.lat},${at.lng}` : "";
    const d = await fetch(`/api/geocode?q=${encodeURIComponent(term)}${bias}`).then((r) => r.json()).catch(() => null);
    setResults(Array.isArray(d?.results) ? d.results : []);
    setSearching(false);
@@ -103,14 +109,14 @@ export default function LocationSheet({ mode, onClose, onSend }: { mode: Locatio
      <div className="relative mt-3">
       <div className="flex h-14 items-center gap-3 border-2 border-[#12372A] bg-white px-4 focus-within:border-[#12372A]">
        <SearchIcon />
-       <input ref={inputRef} id="loc-search" value={q} onChange={(e) => { setQ(e.target.value); setSearching(e.target.value.trim().length >= 2); }} placeholder="Type an address or landmark"
+       <input ref={inputRef} id="loc-search" value={q} onChange={(e) => { setQ(e.target.value); setSearching(e.target.value.trim().length >= 2); }} placeholder="Search any address in India"
         autoComplete="off" enterKeyHint="search"
         className="h-full flex-1 bg-transparent text-[16px] outline-none placeholder:text-[#6B7A70]" />
        {searching && <span className="h-4 w-4 animate-spin border-2 border-[#e5e5e5] border-t-[#12372A]" />}
       </div>
       {q.trim().length >= 2 && !searching && (
        <ul className="mt-1.5 overflow-hidden border-2 border-[#12372A]">
-        {results.length === 0 && <li className="px-4 py-3 text-[14px] text-[#55625A]">No match. Try a nearby landmark with the city name, or tap the map.</li>}
+        {results.length === 0 && <li className="px-4 py-3 text-[14px] text-[#55625A]">No match. Add the area and city (e.g. &quot;Sai Residency, Medipally, Hyderabad&quot;), or tap the map.</li>}
         {results.map((r) => (
          <li key={`${r.lat},${r.lng}`}>
           <button onClick={() => choose(r)} className="flex w-full items-start gap-3 px-4 py-3 text-left transition hover:bg-[#E8EDE3]">
@@ -123,7 +129,8 @@ export default function LocationSheet({ mode, onClose, onSend }: { mode: Locatio
       )}
      </div>
 
-     {/* 3. Popular spots (Indore, our first city) */}
+     {/* 3. Popular spots (Indore, our first city): hidden when the person is clearly elsewhere in India */}
+     {(!near || Math.abs(near.lat - 22.72) + Math.abs(near.lng - 75.86) < 1.5) && <>
      <p className="mb-2 mt-3 text-[12.5px] font-medium text-[#6B7A70]">Popular in Indore</p>
      <div className="-mx-5 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {SPOTS.map((s) => (
@@ -133,6 +140,7 @@ export default function LocationSheet({ mode, onClose, onSend }: { mode: Locatio
        </button>
       ))}
      </div>
+     </>}
 
      {/* 4. Tap the map */}
      <p className="mb-2 mt-4 text-[13px] font-medium text-[#55625A]">Or tap the exact spot on the map</p>
