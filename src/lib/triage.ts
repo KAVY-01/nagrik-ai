@@ -151,7 +151,7 @@ export async function triage(input: { text?: string; image?: MediaPart; audio?: 
         config: { responseMimeType: "application/json", responseJsonSchema, temperature: 0.1, abortSignal, ...extra },
       });
       return TriageSchema.parse(JSON.parse(res.text ?? "{}"));
-    }, { budgetMs: Number(process.env.GEMINI_BUDGET_MS ?? 24000), hedgeMs: Number(process.env.GEMINI_HEDGE_MS ?? 3000) });
+    }, { budgetMs: Number(process.env.GEMINI_BUDGET_MS ?? 24000), hedgeMs: Number(process.env.GEMINI_HEDGE_MS ?? (textOnly ? 2000 : 3500)) }); // text answers in ~1 s; photos/voice ~2–3 s
     if (!input.audio) result.transcript = null; // transcripts only exist for voice notes
     if (textOnly) { if (textCache.size > 500) textCache.clear(); textCache.set(key, { at: Date.now(), v: { ...result, model } }); }
     return { ...result, ...ROUTING[result.category], model, fallback_errors: errors };
