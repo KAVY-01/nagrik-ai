@@ -487,6 +487,7 @@ export default function TryChat() {
 
     <div className="mt-auto grid gap-1">
      <Link href="/map" className="px-3 py-2.5 text-[14.5px] transition hover:bg-[#E8EDE3]">See the live map</Link>
+     <Link href="/officer" className="px-3 py-2.5 text-[14.5px] transition hover:bg-[#E8EDE3]">Officer view (try to fake a fix)</Link>
      <Link href="/" className="px-3 py-2.5 text-[14.5px] transition hover:bg-[#E8EDE3]">About Nagrik AI</Link>
      <p className="px-3 pb-1 pt-2 text-[12.5px] leading-snug text-[#6B7A70]">This is a working demo. Complaints filed here show up on the public live map.</p>
     </div>

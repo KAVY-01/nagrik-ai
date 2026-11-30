@@ -18,7 +18,7 @@ export default function AppTabBar({ active }: { active: "home" | "report" | "map
           Report
         </Link>
         <Link href="/map" className={tab(active === "map")}><I d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2ZM9 4v14M15 6v14" />Map</Link>
-        <Link href="/research" className={tab(false)}><I d="M4 4h12l4 4v12H4zM8 10h8M8 14h8M8 18h5" />Research</Link>
+        <Link href="/officer" className={tab(false)}><I d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z" />Officer</Link>
       </div>
     </nav>
   );

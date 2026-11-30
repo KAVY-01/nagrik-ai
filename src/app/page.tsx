@@ -6,11 +6,12 @@ import Reveal from "@/components/home/Reveal";
 import NavLinks from "@/components/home/NavLinks";
 import AppTabBar from "@/components/AppTabBar";
 import AppInstall from "@/components/AppInstall";
+import OfficerDock from "@/components/home/OfficerDock";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import { Win, PixelIcon, Bit } from "@/components/Pixel";
 import khan from "../../public/img/polluted-khan-river.jpg";
 
-const NAV = [["How it works", "#how"], ["Example", "#demo"], ["Live", "#live"], ["Map", "/map"], ["Research", "/research"]] as const;
+const NAV = [["How it works", "#how"], ["Example", "#demo"], ["Live", "#live"], ["Map", "/map"], ["Officer view", "/officer"], ["Research", "/research"]] as const;
 
 const STEPS = [
   { icon: "chat", title: "You send it", text: "Take a photo, record a voice note in Hindi, or type a message on WhatsApp. One tap shares where it is." },
@@ -46,6 +47,7 @@ export default function Home() {
     <main className="min-h-dvh bg-[#F4F6F1] pb-[76px] text-[#12372A] lg:pb-0">
       <Reveal />
       <AppTabBar active="home" />
+      <OfficerDock />
 
       {/* ---------- Top bar ---------- */}
       <header className="sticky top-0 z-30 border-b-2 border-[#12372A] bg-[#F4F6F1]/95 backdrop-blur">
@@ -158,6 +160,7 @@ export default function Home() {
                     ))}
                   </ul>
                   <p className="mt-4 text-[15.5px] leading-relaxed">Only when all five pass is the citizen asked <b>&ldquo;Is it really fixed?&rdquo;</b> If they say no, it reopens.</p>
+                  <Link href="/officer" className="px-btn mt-4 h-10 bg-[#8BCB4A] px-4 text-[15px]"><PixelIcon name="arrow" size={14} />Try it yourself as the officer</Link>
                 </div>
               </Win>
             </div>
