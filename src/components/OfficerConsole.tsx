@@ -211,6 +211,7 @@ function Detail({ c, pass, onBack, onDone }: { c: OfficerComplaint; pass: string
         <div><dt className="text-muted">Fix by</dt><dd className="font-semibold">{fmt(c.sla_due_at)}</dd></div>
       </dl>
       <a href={`https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-[16px] font-semibold text-forest underline underline-offset-4">Directions to the spot</a>
+      <AdminDelete id={c.public_id} onDeleted={() => { onDone(); onBack(); }} />
 
       <div className="mt-5 grid grid-cols-2 gap-2">
         <figure className="overflow-hidden rounded-2xl bg-sand-light">
@@ -257,5 +258,30 @@ function Detail({ c, pass, onBack, onDone }: { c: OfficerComplaint; pass: string
         </div>
       )}
     </section>
+  );
+}
+
+/** Admin only: permanently delete a complaint. Asks for the private admin passcode (not the public demo one). */
+function AdminDelete({ id, onDeleted }: { id: string; onDeleted: () => void }) {
+  const [msg, setMsg] = useState<string | null>(null);
+  const del = async () => {
+    let key = "";
+    try { key = sessionStorage.getItem("nagrik-admin-pass") ?? ""; } catch {}
+    if (!key) key = window.prompt("Admin passcode (not the demo passcode):")?.trim() ?? "";
+    if (!key) return;
+    if (!window.confirm(`Permanently delete ${id}, its photos and any repeat reports merged into it? This can't be undone.`)) return;
+    const r = await fetch(`/api/officer/complaints/${id}`, { method: "DELETE", headers: { "x-admin-pass": key } });
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 401) { try { sessionStorage.removeItem("nagrik-admin-pass"); } catch {} setMsg("Wrong admin passcode."); return; }
+    if (!r.ok) { setMsg(d.error ?? "Delete failed."); return; }
+    try { sessionStorage.setItem("nagrik-admin-pass", key); } catch {}
+    setMsg(`Deleted ${(d.deleted ?? [id]).join(", ")}.`);
+    setTimeout(onDeleted, 900);
+  };
+  return (
+    <div className="mt-3">
+      <button onClick={del} className="text-[13px] text-muted underline underline-offset-4 hover:text-alert">Delete complaint (admin only)</button>
+      {msg && <span className="ml-2 text-[13px] text-alert">{msg}</span>}
+    </div>
   );
 }

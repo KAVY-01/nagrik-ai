@@ -21,6 +21,13 @@ export const hashToken = (t: string) => createHash("sha256").update(t).digest("h
 export const sameHash = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 /** Demo officer access: one shared passcode (OFFICER_PASSCODE). Real deployment: IMC staff login. */
+/** Admin-only actions (deleting complaints). A separate, private passcode: never the public demo officer passcode. */
+export function adminOk(req: Request): boolean {
+  const want = process.env.ADMIN_PASSCODE;
+  const got = req.headers.get("x-admin-pass") ?? "";
+  return !!want && want.length >= 12 && got.length === want.length && timingSafeEqual(Buffer.from(got), Buffer.from(want));
+}
+
 export function officerOk(req: Request): boolean {
   const want = process.env.OFFICER_PASSCODE;
   const got = req.headers.get("x-officer-pass") ?? "";
