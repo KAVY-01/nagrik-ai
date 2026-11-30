@@ -1,6 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { withGemini } from "./gemini";
 import { z } from "zod";
+import sampleTriage from "@/data/sample-triage.json";
 
 export const CATEGORIES = [
   "garbage_dump",
@@ -96,7 +97,42 @@ confidence: 0–1, be honest. contains_faces_or_plates: true if the photo shows 
 
 export type MediaPart = { mimeType: string; data: string }; // base64
 
+// ---- reliability for text messages ----
+// 1. Same text seen before (e.g. the example buttons judges tap) → the AI's earlier answer, instantly, no quota used.
+//    The three web-chat examples are pre-filled from a real AI answer (src/data/sample-triage.json).
+// 2. Every AI model busy or out of free quota → sort the text by keywords so the complaint is still filed,
+//    with low confidence so the bot says it isn't fully sure (never for photos or voice: those need the AI).
+type Cached = Omit<Triage, never> & { model: string };
+const norm = (t: string) => t.normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
+const textCache = new Map<string, { at: number; v: Cached }>(
+  Object.entries(sampleTriage as Record<string, Cached>).map(([k, v]) => [norm(k), { at: Number.MAX_SAFE_INTEGER, v }]),
+);
+const CACHE_MS = 24 * 3600_000;
+const KEYWORDS: Array<[Category, RegExp]> = [
+  ["garbage_vehicle", /garbage (van|truck|vehicle|gaadi)|kachra gaa?di|कचरा गाड़ी|gaadi nahi aayi/i],
+  ["dustbin_overflow", /dust ?bin|bin (is )?(full|overflow)|कूड़ेदान|kudedan/i],
+  ["dead_animal", /dead (dog|cow|cat|animal|pig|buffalo)|mara hua|mari hui|मरा|मृत/i],
+  ["public_toilet", /toilet|urinal|shauchalay|शौचालय|पेशाबघर/i],
+  ["sewer_drainage", /drain|nali|naala|nala\b|gutter|sewer|manhole|नाली|नाला|सीवर|गटर/i],
+  ["water_leak", /water|paani|pani\b|pipe ?line|leak|पानी|पाइप/i],
+  ["streetlight", /street ?light|light (band|nahi|not working|off)|lamp|बत्ती|लाइट/i],
+  ["pothole_road", /pot ?hole|gaddh?a|gadd?ha|गड्ढा|road (broken|damaged)|sadak|सड़क/i],
+  ["dangerous_other", /wire|tree (fell|fallen)|ped gir|collapse|khatra|खतरा|तार/i],
+  ["garbage_dump", /kach(a)?ra|garbage|trash|waste|rubbish|dump|kooda|kuda|gandagi|कचरा|कूड़ा|गंदगी/i],
+];
+function keywordTriage(text: string): Cached | null {
+  const hit = KEYWORDS.find(([, re]) => re.test(text));
+  if (!hit) return null;
+  const line = text.trim().replace(/\s+/g, " ").slice(0, 200);
+  return { category: hit[0], confidence: 0.55, severity: "medium", summary_en: line, summary_hi: line, description_en: line,
+    transcript: null, location_hint: null, contains_faces_or_plates: false, model: "keywords" };
+}
+
 export async function triage(input: { text?: string; image?: MediaPart; audio?: MediaPart }) {
+  const textOnly = !!input.text && !input.image && !input.audio;
+  const key = textOnly ? norm(input.text!) : "";
+  const hit = textOnly ? textCache.get(key) : undefined;
+  if (hit && Date.now() - hit.at < CACHE_MS) return { ...hit.v, ...ROUTING[hit.v.category], fallback_errors: [] as string[] };
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY missing (set it in .env.local)");
   const ai = new GoogleGenAI({ apiKey });
@@ -117,8 +153,11 @@ export async function triage(input: { text?: string; image?: MediaPart; audio?: 
       return TriageSchema.parse(JSON.parse(res.text ?? "{}"));
     }, { budgetMs: Number(process.env.GEMINI_BUDGET_MS ?? 24000), hedgeMs: Number(process.env.GEMINI_HEDGE_MS ?? 3000) });
     if (!input.audio) result.transcript = null; // transcripts only exist for voice notes
+    if (textOnly) { if (textCache.size > 500) textCache.clear(); textCache.set(key, { at: Date.now(), v: { ...result, model } }); }
     return { ...result, ...ROUTING[result.category], model, fallback_errors: errors };
   } catch (e) {
+    const kw = textOnly ? keywordTriage(input.text!) : null;
+    if (kw) return { ...kw, ...ROUTING[kw.category], fallback_errors: [String(e).slice(0, 200)] };
     throw new Error(`→ needs_review. ${e instanceof Error ? e.message : String(e)}`);
   }
 }

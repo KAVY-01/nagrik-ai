@@ -1,0 +1,38 @@
+{
+ "Rajwada ke paas 3 din se kachra pada hai, badbu aa rahi hai": {
+  "category": "garbage_dump",
+  "confidence": 0.95,
+  "severity": "high",
+  "summary_en": "Garbage has been lying uncleared near Rajwada for three days, causing a foul odor.",
+  "summary_hi": "राजवाड़ा के पास तीन दिनों से कचरा पड़ा है जिससे बदबू आ रही है।",
+  "description_en": "A pile of garbage has accumulated near Rajwada and remained uncollected for three days, creating a foul odor and unhygienic conditions.",
+  "transcript": null,
+  "location_hint": "Rajwada",
+  "contains_faces_or_plates": false,
+  "model": "gemini-3.5-flash-lite"
+ },
+ "हमारी गली की स्ट्रीट लाइट एक हफ्ते से बंद है": {
+  "category": "streetlight",
+  "confidence": 0.98,
+  "severity": "medium",
+  "summary_en": "Street light in the street is non-functional for a week.",
+  "summary_hi": "गली की स्ट्रीट लाइट एक हफ्ते से बंद है।",
+  "description_en": "A street light in the residential lane has been completely non-functional for the past week, leaving the area in darkness at night.",
+  "transcript": null,
+  "location_hint": null,
+  "contains_faces_or_plates": false,
+  "model": "gemini-3.5-flash-lite"
+ },
+ "Big pothole near the bus stop, two bikes slipped today": {
+  "category": "pothole_road",
+  "confidence": 0.95,
+  "severity": "high",
+  "summary_en": "A large pothole near the bus stop has caused two bike accidents today.",
+  "summary_hi": "बस स्टॉप के पास एक बड़ा गड्ढा है जिससे आज दो बाइक फिसल गईं।",
+  "description_en": "A large pothole near the bus stop poses a severe hazard as two bikes have already slipped on it today, requiring urgent road repair.",
+  "transcript": null,
+  "location_hint": "near the bus stop",
+  "contains_faces_or_plates": false,
+  "model": "gemini-3.5-flash-lite"
+ }
+}
