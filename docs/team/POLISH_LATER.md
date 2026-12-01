@@ -12,6 +12,7 @@ Add to this list rather than fixing mid-build unless it blocks. Tidied 28 Nov ni
 - [ ] **Free quota on demo day**: check Gemini quota in AI Studio; 503/429s happened before (one complaint failed when all 3 models failed). Billing (above) fixes both.
 
 ## 🟠 Before the finale (14–15 Dec)
+- [ ] **Admin delete (after judging, not before 5 Dec)**: code is live (officer view → "Delete complaint (admin only)"), but Vercel has no matching `ADMIN_PASSCODE` yet (two saves didn't stick; live API returns 401). Add it as a Secret from `.env.local`, redeploy, test with a missing id (expect 404).
 - [ ] **Bot can't message officials itself**: Meta only allows business-initiated messages with approved templates, and the test number only reaches verified testers. Today the citizen forwards from their own WhatsApp. → Approved utility templates (also needed for "Is it fixed?" after 24 h and the overdue reminder) + a real business number.
 - [ ] **Verified official contacts**: `src/data/authorities.ts` → `VERIFIED_WHATSAPP` is empty. Add ward offices / councils / panchayats one by one, each with a source.
 - [ ] **Meta permanent token**: create a System User token (Business Settings → System users) with whatsapp_business_messaging + whatsapp_business_management; the 60-day token ends 27 Jan 2027.
